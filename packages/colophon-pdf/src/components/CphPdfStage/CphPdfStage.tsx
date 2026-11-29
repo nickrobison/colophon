@@ -1,4 +1,4 @@
-import { RenderLayer, Stage, useStage, type PageContextValue } from "@embedpdf/react";
+import { RenderLayer, SearchLayer, Stage, useStage, type PageContextValue } from "@embedpdf/react";
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 
 export interface CphPdfStageProps {
@@ -7,6 +7,12 @@ export interface CphPdfStageProps {
    * flow) or the whole document in one continuous scroll (`"continuous"`).
    */
   layoutMode?: "single" | "continuous";
+  /**
+   * Paint active search highlights on the page canvas via EmbedPDF's
+   * `SearchLayer`. Default `true`; disable when the consumer replaces the
+   * viewer's plugin set without `searchPlugin()`.
+   */
+  searchHighlights?: boolean;
   /**
    * Optional per-page layer slots rendered in page space (they rotate with the
    * page's display rotation; coordinates are PDF points). Receives each
@@ -32,9 +38,12 @@ const FLOW_BY_LAYOUT: Record<
  * The page canvas: EmbedPDF's `Stage` (scrolling, zoom-aware, virtualized by the
  * render plugin) with a `RenderLayer` that paints each page at every zoom.
  * Dimensions come from the consumer (`style`), matching the Kepler layout.
+ * With `searchHighlights` (the default), a `SearchLayer` paints the active
+ * match on the page canvas between render and consumer layers.
  */
 export function CphPdfStage({
   layoutMode = "single",
+  searchHighlights = true,
   children,
   className,
   style,
@@ -55,6 +64,7 @@ export function CphPdfStage({
       {(page) => (
         <>
           <RenderLayer />
+          {searchHighlights ? <SearchLayer /> : null}
           {children?.(page)}
         </>
       )}

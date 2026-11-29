@@ -91,7 +91,13 @@ function createDefaultPlugins(): AnyPlugin[] {
     stagePlugin(),
     renderPlugin(),
     selectionPlugin(),
-    searchPlugin(),
+    searchPlugin({
+      highlight: {
+        color: "#f4ded1",
+        activeColor: "#d85b2a",
+        blendMode: "multiply",
+      },
+    }),
     outlinePlugin(),
     annotationPlugin(),
   ];
