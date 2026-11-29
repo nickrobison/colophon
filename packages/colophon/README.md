@@ -16,9 +16,11 @@ import "@nickrobison/colophon/foundation.css";
 import "@nickrobison/colophon/components.css";
 ```
 
-`foundation.css` imports Tailwind and maps every Colophon token family into
-Tailwind utilities (`@theme inline`, plus named duration utilities), so the
-tokens are available in the consuming app.
+`foundation.css` imports Tailwind and maps the foundational Colophon token
+families into Tailwind utilities (`@theme inline`, plus named duration
+utilities), so the tokens are available in the consuming app. Component- and
+layout-specific tokens (for example sidebar layout tokens) remain available
+through the raw CSS variables.
 
 ## Token utilities
 

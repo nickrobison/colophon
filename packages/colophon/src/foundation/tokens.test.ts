@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
+import path from "node:path";
 
 import { compile } from "tailwindcss";
 import { describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
 const tailwindIndex = readFileSync(require.resolve("tailwindcss/index.css"), "utf8");
-const tokensCss = readFileSync(resolve(process.cwd(), "src/foundation/tokens.css"), "utf8");
+const tokensCss = readFileSync(path.join(import.meta.dirname, "tokens.css"), "utf8");
 
 // The font imports and `@import "tailwindcss"` are irrelevant to token mapping.
 const tokensWithoutImports = tokensCss
@@ -17,7 +17,7 @@ const tokensWithoutImports = tokensCss
 
 async function buildUtilities(candidates: string[]): Promise<string> {
   const compiler = await compile(`${tailwindIndex}\n${tokensWithoutImports}`, {
-    base: process.cwd(),
+    base: path.dirname(require.resolve("tailwindcss/index.css")),
   });
   return compiler.build(candidates);
 }
@@ -87,8 +87,10 @@ describe("design tokens as Tailwind utilities", () => {
     document.body.append(element);
 
     const computed = getComputedStyle(element);
-    expect(computed.padding).toBe("16px");
-    expect(computed.borderRadius).toBe("4px");
+    const fontSizePx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const toPx = (rem: number) => `${rem * fontSizePx}px`;
+    expect(computed.padding).toBe(toPx(1));
+    expect(computed.borderRadius).toBe(toPx(0.25));
     expect(computed.boxShadow).toContain("0px 1px 2px");
 
     // Density and dark theme are runtime overrides on an ancestor.
@@ -101,7 +103,7 @@ describe("design tokens as Tailwind utilities", () => {
     document.body.append(wrapper);
 
     const overriddenComputed = getComputedStyle(overridden);
-    expect(overriddenComputed.padding).toBe("13.6px");
+    expect(overriddenComputed.padding).toBe(toPx(0.85));
     expect(overriddenComputed.boxShadow).toContain("none");
 
     element.remove();
