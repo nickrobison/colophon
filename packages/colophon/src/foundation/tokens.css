@@ -30,6 +30,45 @@
   --font-cph-serif: var(--cph-font-serif);
   --font-cph-mono: var(--cph-font-mono);
   --font-cph-sans: var(--cph-font-sans);
+
+  /* spacing → p-cph-*, m-cph-*, gap-cph-*, w-cph-*, inset-cph-*, … */
+  --spacing-cph-1: var(--cph-space-1);
+  --spacing-cph-2: var(--cph-space-2);
+  --spacing-cph-3: var(--cph-space-3);
+  --spacing-cph-4: var(--cph-space-4);
+  --spacing-cph-5: var(--cph-space-5);
+  --spacing-cph-6: var(--cph-space-6);
+  --spacing-cph-8: var(--cph-space-8);
+  --spacing-cph-10: var(--cph-space-10);
+
+  /* radius → rounded-cph-* */
+  --radius-cph-sm: var(--cph-radius-sm);
+  --radius-cph-md: var(--cph-radius-md);
+
+  /* shadow → shadow-cph-* */
+  --shadow-cph-l1: var(--cph-shadow-l1);
+  --shadow-cph-l2: var(--cph-shadow-l2);
+
+  /* motion → ease-cph-out (durations use duration-cph-* below) */
+  --ease-cph-out: var(--cph-ease-out);
+}
+
+/*
+ * Tailwind v4 has no `--duration-*` @theme namespace, so motion durations are
+ * exposed as named utilities. `--tw-duration` is set so `transition-*` also
+ * picks them up, matching the built-in `duration-*` utilities.
+ */
+@utility duration-cph-sm {
+  --tw-duration: var(--cph-motion-sm);
+  transition-duration: var(--cph-motion-sm);
+}
+@utility duration-cph-md {
+  --tw-duration: var(--cph-motion-md);
+  transition-duration: var(--cph-motion-md);
+}
+@utility duration-cph-lg {
+  --tw-duration: var(--cph-motion-lg);
+  transition-duration: var(--cph-motion-lg);
 }
 
 /* ─── Colophon Design Tokens (cph- prefix) — extracted from figma/src/index.css ─── */

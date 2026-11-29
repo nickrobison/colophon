@@ -1,0 +1,124 @@
+# @nickrobison/colophon
+
+Colophon design system — calm, dense, typographic scholar's ledger. React Aria
+components styled with Tailwind CSS v4.
+
+## Status: in development (unreleased)
+
+APIs may change before the first publish.
+
+## Usage
+
+Import the foundation (tokens + Tailwind theme) before the component styles:
+
+```ts
+import "@nickrobison/colophon/foundation.css";
+import "@nickrobison/colophon/components.css";
+```
+
+`foundation.css` imports Tailwind and maps the foundational Colophon token
+families into Tailwind utilities (`@theme inline`, plus named duration
+utilities), so the tokens are available in the consuming app. Component- and
+layout-specific tokens (for example sidebar layout tokens) remain available
+through the raw CSS variables.
+
+## Token utilities
+
+All utilities keep the `cph` prefix. Values are emitted as `var(--cph-*)`
+references, so the runtime `[data-density]` and `[data-theme="dark"]` overrides
+continue to apply wherever a utility is used.
+
+### Color
+
+| Utility                             | Token                |
+| ----------------------------------- | -------------------- |
+| `bg-cph-paper`                      | `--cph-paper`        |
+| `bg-cph-paper-raised`               | `--cph-paper-raised` |
+| `bg-cph-paper-deep`                 | `--cph-paper-deep`   |
+| `text-cph-ink`                      | `--cph-ink`          |
+| `text-cph-ink-soft`                 | `--cph-ink-soft`     |
+| `text-cph-ink-faint`                | `--cph-ink-faint`    |
+| `border-cph-line`                   | `--cph-line`         |
+| `border-cph-line-dark`              | `--cph-line-dark`    |
+| `bg-cph-accent` / `text-cph-accent` | `--cph-orange`       |
+| `bg-cph-accent-soft`                | `--cph-orange-soft`  |
+| `bg-cph-accent-dark`                | `--cph-orange-dark`  |
+| `bg-cph-done` / `text-cph-done`     | `--cph-sage`         |
+| `bg-cph-done-soft`                  | `--cph-sage-soft`    |
+| `bg-cph-error` / `text-cph-error`   | `--cph-error`        |
+| `bg-cph-error-soft`                 | `--cph-error-soft`   |
+
+Any color utility that Tailwind derives from these tokens (for example
+`border-cph-accent`, `ring-cph-accent`, or `fill-cph-ink`) works too.
+
+### Font
+
+| Utility          | Token              |
+| ---------------- | ------------------ |
+| `font-cph-serif` | `--cph-font-serif` |
+| `font-cph-mono`  | `--cph-font-mono`  |
+| `font-cph-sans`  | `--cph-font-sans`  |
+
+### Spacing
+
+| Utility                                                        | Token            |
+| -------------------------------------------------------------- | ---------------- |
+| `p-cph-1`, `m-cph-1`, `gap-cph-1`, `w-cph-1`, `h-cph-1` …      | `--cph-space-1`  |
+| `p-cph-2`, `m-cph-2`, `gap-cph-2`, `w-cph-2`, `h-cph-2` …      | `--cph-space-2`  |
+| `p-cph-3`, `m-cph-3`, `gap-cph-3`, `w-cph-3`, `h-cph-3` …      | `--cph-space-3`  |
+| `p-cph-4`, `m-cph-4`, `gap-cph-4`, `w-cph-4`, `h-cph-4` …      | `--cph-space-4`  |
+| `p-cph-5`, `m-cph-5`, `gap-cph-5`, `w-cph-5`, `h-cph-5` …      | `--cph-space-5`  |
+| `p-cph-6`, `m-cph-6`, `gap-cph-6`, `w-cph-6`, `h-cph-6` …      | `--cph-space-6`  |
+| `p-cph-8`, `m-cph-8`, `gap-cph-8`, `w-cph-8`, `h-cph-8` …      | `--cph-space-8`  |
+| `p-cph-10`, `m-cph-10`, `gap-cph-10`, `w-cph-10`, `h-cph-10` … | `--cph-space-10` |
+
+The `--spacing-*` namespace also drives `px-*`, `py-*`, `pt-*`, `mx-*`,
+`my-*`, `space-x-*`, `inset-*`, `max-w-*`, `size-*`, and the other spacing and
+sizing utilities Tailwind builds from that namespace.
+
+Under `[data-density="compact"]` and `[data-density="dense"]`, the `3`, `4`,
+`5`, `6`, `8`, and `10` spacing utilities shrink automatically.
+
+### Radius
+
+| Utility          | Token             |
+| ---------------- | ----------------- |
+| `rounded-cph-sm` | `--cph-radius-sm` |
+| `rounded-cph-md` | `--cph-radius-md` |
+
+### Shadow
+
+| Utility         | Token             |
+| --------------- | ----------------- |
+| `shadow-cph-l1` | `--cph-shadow-l1` |
+| `shadow-cph-l2` | `--cph-shadow-l2` |
+
+Both shadows resolve to `none` under `[data-theme="dark"]`.
+
+### Motion
+
+| Utility           | Token             |
+| ----------------- | ----------------- |
+| `ease-cph-out`    | `--cph-ease-out`  |
+| `duration-cph-sm` | `--cph-motion-sm` |
+| `duration-cph-md` | `--cph-motion-md` |
+| `duration-cph-lg` | `--cph-motion-lg` |
+
+Tailwind v4 has no `--duration-*` theme namespace, so durations are exposed as
+named utilities. The equivalent arbitrary form also works:
+`duration-(--cph-motion-sm)`.
+
+## Scripts
+
+| Script              | Purpose                                              |
+| ------------------- | ---------------------------------------------------- |
+| `build`             | Type-check, then bundle the library with Vite.       |
+| `lint`              | `tsc --noEmit` against the package tsconfig.         |
+| `test`              | Vitest with V8 coverage.                             |
+| `storybook`         | Storybook dev server on port 6006.                   |
+| `build-storybook`   | Static Storybook build.                              |
+| `test-storybook:ci` | Serve the built Storybook and run interaction tests. |
+
+## License
+
+MIT
