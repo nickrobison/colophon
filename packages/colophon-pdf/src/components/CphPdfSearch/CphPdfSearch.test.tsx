@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => {
   const goTo = vi.fn();
   const searchState = {
     status: "idle" as string,
-    hitCount: 0,
+    hitCount: 1,
     activeHitIndex: -1,
     activeHit: null,
     getQuery: vi.fn(),
@@ -95,7 +95,7 @@ describe("CphPdfSearch", () => {
     const onResultSelect = vi.fn();
     const user = userEvent.setup();
     render(<CphPdfSearch query="invoice" status="complete" onResultSelect={onResultSelect} />);
-    await user.click(screen.getByText("Page 1").closest("button") as HTMLElement);
+    await user.click(screen.getByText("Page 1").closest("button")!);
     await waitFor(() => expect(mocks.search.goToHit).toHaveBeenCalled());
     expect(mocks.goTo).toHaveBeenCalledWith(1);
     expect(mocks.search.clear).toHaveBeenCalled();

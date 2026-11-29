@@ -164,8 +164,11 @@ export function CphPdfSearch({
       const hit = hits.find(
         (candidate) => `${candidate.pageIndex}:${candidate.start}:${candidate.count}` === result.id,
       );
-      const target = hit ? (search.goToHit(hit) ?? hit) : hit;
-      if (hit && target) goTo(target.pageIndex + 1);
+      if (hit) {
+        // goToHit sets the active highlight; goTo navigates to the page.
+        void search.goToHit(hit);
+        goTo(hit.pageIndex + 1);
+      }
       if (clearOnSelect) handleClear();
       onResultSelect?.(result);
     },
@@ -173,6 +176,10 @@ export function CphPdfSearch({
   );
 
   const status: CphSearchStatus = statusOverride ?? (localError ? "error" : searchState.status);
+
+  // Use total hit count from search state for the "N results" announcement,
+  // not just the displayed subset.
+  const totalHitCount = searchState.hitCount ?? results.length;
 
   return (
     <div className={["cph-pdf-search", className].filter(Boolean).join(" ")}>
@@ -200,7 +207,7 @@ export function CphPdfSearch({
           results={results}
           query={currentQuery}
           status={status}
-          hitCount={results.length}
+          hitCount={totalHitCount}
           maxResults={maxResults}
           activeResultIndex={searchState.activeHitIndex}
           onResultSelect={handleResultSelect}

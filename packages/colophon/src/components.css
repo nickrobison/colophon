@@ -791,8 +791,7 @@
   font-family: var(--cph-font-serif);
   font-size: 0.92rem;
 }
-.cph-search__result:hover,
-.cph-search__result[data-active] {
+.cph-search__result:hover {
   background: var(--cph-paper-raised);
 }
 .cph-search__result--active {

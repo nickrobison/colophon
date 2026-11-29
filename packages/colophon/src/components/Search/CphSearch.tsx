@@ -99,12 +99,12 @@ export function CphSearch({
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown" && results) {
       event.preventDefault();
-      onActiveResultIndexChange?.((activeResultIndex + 1) % results.length);
+      const nextIndex = Math.min(activeResultIndex + 1, results.length - 1);
+      onActiveResultIndexChange?.(nextIndex);
     } else if (event.key === "ArrowUp" && results) {
       event.preventDefault();
-      onActiveResultIndexChange?.(
-        activeResultIndex <= 0 ? results.length - 1 : activeResultIndex - 1,
-      );
+      const prevIndex = Math.max(activeResultIndex - 1, 0);
+      onActiveResultIndexChange?.(prevIndex);
     } else if (event.key === "Enter" && results) {
       const target = results[activeResultIndex];
       if (target) {
@@ -112,6 +112,15 @@ export function CphSearch({
         onResultSelect?.(target);
       }
     }
+  };
+
+  const handleClear = () => {
+    setQuery("");
+    onClear?.();
+  };
+
+  const handleSubmit = (value: string) => {
+    onSubmit?.(value);
   };
 
   return (
@@ -122,8 +131,8 @@ export function CphSearch({
         value={currentQuery}
         onChange={(value) => setQuery(value)}
         isDisabled={disabled}
-        {...(onClear ? { onClear } : {})}
-        {...(onSubmit ? { onSubmit } : {})}
+        onClear={handleClear}
+        onSubmit={handleSubmit}
       >
         <Search size={16} aria-hidden="true" />
         <Input

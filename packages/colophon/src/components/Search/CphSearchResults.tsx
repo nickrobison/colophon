@@ -117,12 +117,19 @@ export function CphSearchResults({
         {countText}
       </p>
       {failed ? null : noHits ? null : (
-        <ul className="cph-search__list">
-          {shown.map((result) => {
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
+        <ul className="cph-search__list" role="listbox" aria-label={resultsLabel}>
+          {shown.map((result, _shownIndex) => {
             const index = results.indexOf(result);
             const selected = index === activeResultIndex;
             return (
-              <li key={result.id}>
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
+              <li
+                key={result.id}
+                role="option"
+                aria-selected={selected}
+                aria-disabled={result.disabled ?? false}
+              >
                 <CphButton
                   variant="nav"
                   isDisabled={result.disabled ?? false}
@@ -132,7 +139,7 @@ export function CphSearchResults({
                   className={["cph-search__result", selected ? "cph-search__result--active" : ""]
                     .filter(Boolean)
                     .join(" ")}
-                  aria-current={selected}
+                  aria-current={selected ? "true" : "false"}
                 >
                   <span className="cph-search__result-label">{result.label}</span>
                   {renderExcerpt(result.excerpt)}
