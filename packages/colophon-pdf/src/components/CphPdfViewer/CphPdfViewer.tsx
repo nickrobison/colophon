@@ -22,6 +22,7 @@ import { CphPdfContext, type CphPdfViewerStatus } from "../../pdf/context";
 import { createCphPdfEngine } from "../../pdf/engine";
 import { CphPdfPageStateProvider } from "../../pdf/pageState";
 import { toCphPdfOpenSource, type CphPdfDocumentSource } from "../../pdf/source";
+import { createCphPdfThumbnailStagePlugin } from "../../pdf/thumbnailStage";
 import { CphPdfViewerPrefsProvider } from "../../pdf/viewerPrefs";
 import type { CphPdfDensityPreset, CphPdfTheme } from "../../pdf/viewerPrefsContext";
 
@@ -34,9 +35,9 @@ export interface CphPdfViewerProps {
    */
   engine?: Engine | EngineFactory;
   /**
-   * Replaces the default plugin set (stage, render, selection, interaction,
-   * search, outline, annotation) with your own — opt out of heavy plugins like
-   * annotation, or add link/stamp. Omit to keep the defaults.
+   * Replaces the default plugin set (stage, thumbnails, render, selection,
+   * interaction, search, outline, annotation) with your own — opt out of heavy
+   * plugins like annotation, or add link/stamp. Omit to keep the defaults.
    */
   plugins?: AnyPlugin[];
   /** Called once the document is open and children can render. */
@@ -100,6 +101,7 @@ function createDefaultPlugins(): AnyPlugin[] {
     }),
     outlinePlugin(),
     annotationPlugin(),
+    createCphPdfThumbnailStagePlugin(),
   ];
 }
 
