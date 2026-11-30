@@ -9,6 +9,7 @@ export * from "./components/Nav/BottomNav";
 export * from "./components/Nav/TopBar";
 export * from "./components/Layout/AppShell";
 export * from "./components/Layout/Content";
+export * from "./components/Layout/CphSplitPane";
 export * from "./components/Panel/Panel";
 export * from "./components/Rule/CphRule";
 export * from "./components/Badge/Badge";
