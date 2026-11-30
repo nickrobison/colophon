@@ -18,26 +18,26 @@ export interface CphSearchResult {
   label?: ReactNode;
   excerpt?: CphSearchExcerpt | ReactNode;
   meta?: ReactNode;
-  disabled?: boolean | undefined;
+  disabled?: boolean;
 }
 
 export interface CphSearchResultsProps {
-  results?: readonly CphSearchResult[] | undefined;
-  query?: string | undefined;
-  status?: CphSearchStatus | undefined;
-  hitCount?: number | undefined;
-  maxResults?: number | undefined;
-  activeResultIndex?: number | undefined;
-  onResultSelect?: ((result: CphSearchResult) => void) | undefined;
-  onActiveResultIndexChange?: ((index: number) => void) | undefined;
-  onNext?: (() => void) | undefined;
-  onPrevious?: (() => void) | undefined;
-  nextLabel?: string | undefined;
-  previousLabel?: string | undefined;
-  resultsLabel?: string | undefined;
-  noResultsMessage?: string | undefined;
-  busyMessage?: string | undefined;
-  errorMessage?: string | undefined;
+  results?: readonly CphSearchResult[];
+  query?: string;
+  status?: CphSearchStatus;
+  hitCount?: number;
+  maxResults?: number;
+  activeResultIndex?: number;
+  onResultSelect?: (result: CphSearchResult) => void;
+  onActiveResultIndexChange?: (index: number) => void;
+  onNext?: () => void;
+  onPrevious?: () => void;
+  nextLabel?: string;
+  previousLabel?: string;
+  resultsLabel?: string;
+  noResultsMessage?: string;
+  busyMessage?: string;
+  errorMessage?: string;
 }
 
 function renderExcerpt(excerpt: CphSearchResult["excerpt"] | undefined): ReactNode {

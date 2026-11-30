@@ -6,44 +6,42 @@ import { CphSearchResults, type CphSearchResult, type CphSearchStatus } from "./
 
 export interface CphSearchProps {
   /** Accessible label; default `"Search"`. */
-  label?: string | undefined;
+  label?: string;
   /** Input placeholder; default `"Search concepts, sources, people…"`. */
-  placeholder?: string | undefined;
+  placeholder?: string;
   /** Controlled current query; omit for uncontrolled (internal state). */
-  query?: string | undefined;
+  query?: string;
   /** Uncontrolled initial query. */
-  defaultQuery?: string | undefined;
+  defaultQuery?: string;
   /** Fired on every query change. */
-  onQueryChange?: ((value: string) => void) | undefined;
+  onQueryChange?: (value: string) => void;
   /** Fired on submit with the current query. */
-  onSubmit?: ((value: string) => void) | undefined;
+  onSubmit?: (value: string) => void;
   /** Fired when the clear affordance is used. */
-  onClear?: (() => void) | undefined;
-  disabled?: boolean | undefined;
-  className?: string | undefined;
+  onClear?: () => void;
+  disabled?: boolean;
+  className?: string;
   /** Matches to render; omitted/empty hides the results region. */
-  results?: readonly CphSearchResult[] | undefined;
+  results?: readonly CphSearchResult[];
   /** `"attached"` renders results inside the field container (default);
    *  `"external"` leaves placement to the consumer via `CphSearchResults`. */
-  resultsPlacement?: "attached" | "external" | undefined;
+  resultsPlacement?: "attached" | "external";
   /** Maximum results rendered; default `8`. */
-  maxResults?: number | undefined;
+  maxResults?: number;
   /** Active match index (into the full results array, `-1` = none). */
-  activeResultIndex?: number | undefined;
-  onActiveResultIndexChange?: ((index: number) => void) | undefined;
-  onResultSelect?: ((result: CphSearchResult) => void) | undefined;
+  activeResultIndex?: number;
+  onActiveResultIndexChange?: (index: number) => void;
+  onResultSelect?: (result: CphSearchResult) => void;
   /** Whether match navigation affordances render; default `false`. */
-  showMatchNavigation?: boolean | undefined;
-  onNextResult?: (() => void) | undefined;
-  onPreviousResult?: (() => void) | undefined;
-  status?: CphSearchStatus | undefined;
-  errorMessage?: string | undefined;
-  noResultsMessage?: string | undefined;
-  busyMessage?: string | undefined;
-  clearLabel?: string | undefined;
-  nextLabel?: string | undefined;
-  previousLabel?: string | undefined;
-  resultsLabel?: string | undefined;
+  showMatchNavigation?: boolean;
+  onNextResult?: () => void;
+  onPreviousResult?: () => void;
+  status?: CphSearchStatus;
+  errorMessage?: string;
+  noResultsMessage?: string;
+  busyMessage?: string;
+  clearLabel?: string;
+  resultsLabel?: string;
 }
 
 const DEFAULT_PLACEHOLDER = "Search concepts, sources, people…";
@@ -77,8 +75,6 @@ export function CphSearch({
   noResultsMessage,
   busyMessage,
   clearLabel = "Clear search",
-  nextLabel: _nextLabel,
-  previousLabel: _previousLabel,
   resultsLabel = "Search results",
 }: CphSearchProps) {
   const inputId = useId();
@@ -153,14 +149,14 @@ export function CphSearch({
           hitCount={results.length}
           maxResults={maxResults}
           activeResultIndex={activeResultIndex}
-          onResultSelect={onResultSelect}
-          onActiveResultIndexChange={onActiveResultIndexChange}
-          onNext={showMatchNavigation ? onNextResult : undefined}
-          onPrevious={showMatchNavigation ? onPreviousResult : undefined}
+          {...(onResultSelect ? { onResultSelect } : {})}
+          {...(onActiveResultIndexChange ? { onActiveResultIndexChange } : {})}
+          {...(showMatchNavigation && onNextResult ? { onNext: onNextResult } : {})}
+          {...(showMatchNavigation && onPreviousResult ? { onPrevious: onPreviousResult } : {})}
           resultsLabel={resultsLabel}
-          noResultsMessage={noResultsMessage}
-          busyMessage={busyMessage}
-          errorMessage={errorMessage}
+          {...(noResultsMessage !== undefined ? { noResultsMessage } : {})}
+          {...(busyMessage !== undefined ? { busyMessage } : {})}
+          {...(errorMessage !== undefined ? { errorMessage } : {})}
         />
       ) : null}
     </div>

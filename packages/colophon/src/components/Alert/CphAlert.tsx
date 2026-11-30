@@ -16,20 +16,20 @@ const TONE_LABEL: Record<CphAlertTone, string> = {
 
 export interface CphAlertProps {
   /** Defaults to `"neutral"`. */
-  tone?: CphAlertTone | undefined;
+  tone?: CphAlertTone;
   /** Main content. */
-  message?: ReactNode | undefined;
+  message?: ReactNode;
   /** Optional bold label rendered above the message. */
-  header?: ReactNode | undefined;
+  header?: ReactNode;
   /** Optional start icon (decorative; callers typically pass a `lucide-react` icon). */
-  icon?: ReactNode | undefined;
+  icon?: ReactNode;
   /** Render a dismiss button. Pair with `onDismiss`; without a handler the button renders but does nothing — the parent is responsible for unmounting the alert. */
-  dismiss?: boolean | undefined;
+  dismiss?: boolean;
   /** Called when the dismiss button is pressed. */
-  onDismiss?: (() => void) | undefined;
+  onDismiss?: () => void;
   /** `inline` (default) fills width; `banner` is a top-level strip. */
-  variant?: CphAlertVariant | undefined;
-  className?: string | undefined;
+  variant?: CphAlertVariant;
+  className?: string;
 }
 
 /**

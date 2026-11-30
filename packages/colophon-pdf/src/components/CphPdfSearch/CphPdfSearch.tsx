@@ -184,9 +184,9 @@ export function CphPdfSearch({
   return (
     <div className={["cph-pdf-search", className].filter(Boolean).join(" ")}>
       <CphSearch
-        label={label}
-        placeholder={placeholder}
-        query={query}
+        {...(label !== undefined ? { label } : {})}
+        {...(placeholder !== undefined ? { placeholder } : {})}
+        {...(query !== undefined ? { query } : {})}
         defaultQuery={defaultQuery}
         onQueryChange={setQuery}
         onClear={handleClear}
@@ -215,8 +215,6 @@ export function CphPdfSearch({
           onNext={handleNext}
           onPrevious={handlePrevious}
           resultsLabel="Search results"
-          noResultsMessage={undefined}
-          busyMessage={undefined}
           errorMessage={localError?.message ?? "Search failed."}
         />
       ) : null}

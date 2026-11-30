@@ -12,36 +12,36 @@ export interface CphDialogProps {
   /** Dialog content, rendered in the scrollable body region. */
   children: ReactNode;
   /** Controlled open state. */
-  isOpen?: boolean | undefined;
+  isOpen?: boolean;
   /** Uncontrolled initial open state. Defaults to `false`. */
-  defaultOpen?: boolean | undefined;
+  defaultOpen?: boolean;
   /** Called whenever the open state changes, including dismissal paths. */
-  onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  onOpenChange?: (isOpen: boolean) => void;
   /** Header title. Doubles as the accessible dialog name. */
-  title?: ReactNode | undefined;
+  title?: ReactNode;
   /** Secondary line under the title; exposed as the dialog description. */
-  description?: ReactNode | undefined;
+  description?: ReactNode;
   /** Accessible name to supply when no visible title is set. */
-  "aria-label"?: string | undefined;
+  "aria-label"?: string;
   /** Width preset for the `modal` and `right` placements. Defaults to `"md"`. */
-  size?: CphDialogSize | undefined;
+  size?: CphDialogSize;
   /** Placement preset. Defaults to `"modal"` (centred over a backdrop). */
-  placement?: CphDialogPlacement | undefined;
+  placement?: CphDialogPlacement;
   /**
    * Whether focus stays contained while the dialog is open. Defaults to
    * `true` for `modal` and `right`, and `false` for `bottom` and
    * `fullscreen`. With `false` the dialog renders as a non-modal fixed
    * layer, without a backdrop, and Tab may move focus back outside.
    */
-  focusTrap?: boolean | undefined;
+  focusTrap?: boolean;
   /** Lock body scroll while the dialog is open. Defaults to `true`. */
-  scrollLock?: boolean | undefined;
+  scrollLock?: boolean;
   /** Fired once the dialog has closed through any dismissal path. */
-  onClose?: (() => void) | undefined;
+  onClose?: () => void;
   /** Footer content, typically action buttons. */
-  footer?: ReactNode | undefined;
-  className?: string | undefined;
-  style?: CSSProperties | undefined;
+  footer?: ReactNode;
+  className?: string;
+  style?: CSSProperties;
 }
 
 /**
