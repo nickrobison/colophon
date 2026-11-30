@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useCallback, useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 
 /** Chrome and anchor preset for the dialog. */
@@ -79,18 +79,15 @@ export function CphDialog({
   const open = isControlled ? (isOpen as boolean) : internalOpen;
   const descriptionId = useId();
 
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (!isControlled) {
-        setInternalOpen(next);
-      }
-      onOpenChange?.(next);
-      if (!next) {
-        onClose?.();
-      }
-    },
-    [isControlled, onOpenChange, onClose],
-  );
+  const setOpen = (next: boolean) => {
+    if (!isControlled) {
+      setInternalOpen(next);
+    }
+    onOpenChange?.(next);
+    if (!next) {
+      onClose?.();
+    }
+  };
 
   // The non-modal layer leaves dismissal to us; the overlay handles Esc itself.
   useEffect(() => {
@@ -104,20 +101,26 @@ export function CphDialog({
     };
   }, [open, trapsFocus, scrollLock]);
 
+  // The non-modal layer leaves Escape to us; the overlay handles it itself.
   useEffect(() => {
     if (!open || trapsFocus) {
       return;
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
+      if (event.key !== "Escape") {
+        return;
       }
+      if (!isControlled) {
+        setInternalOpen(false);
+      }
+      onOpenChange?.(false);
+      onClose?.();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, trapsFocus, setOpen]);
+  }, [open, trapsFocus, isControlled, onOpenChange, onClose]);
 
   if (!open) {
     return null;

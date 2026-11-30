@@ -5,7 +5,7 @@ import {
   type CphSearchResult,
   type CphSearchStatus,
 } from "@nickrobison/colophon";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { usePdfPageState } from "../../pdf/pageStateContext";
 
@@ -84,17 +84,19 @@ export function CphPdfSearch({
   const [localError, setLocalError] = useState<Error | null>(null);
   const currentQuery = query ?? internalQuery;
 
-  const setQuery = useCallback(
-    (value: string) => {
-      if (query === undefined) setInternalQuery(value);
-      onQueryChange?.(value);
-    },
-    [query, onQueryChange],
-  );
+  const setQuery = (value: string) => {
+    if (query === undefined) setInternalQuery(value);
+    onQueryChange?.(value);
+  };
 
-  const runSearch = useCallback(
-    async (text: string) => {
-      const next: Record<string, boolean> = {
+  useEffect(() => {
+    const text = currentQuery.trim();
+    if (text.length < minQueryLength) {
+      if (text.length === 0) void search.clear();
+      return;
+    }
+    const runSearch = async () => {
+      const options: Record<string, boolean> = {
         ...(regex ? { regex: true } : {}),
         ...(matchCase ? { matchCase: true } : {}),
         ...(wholeWord ? { wholeWord: true } : {}),
@@ -106,74 +108,65 @@ export function CphPdfSearch({
         return;
       }
       try {
-        const found = await search.search({ text, ...next });
+        const found = await search.search({ text, ...options });
         if (found.status === "superseded" || found.status === "cancelled") return;
         setLocalError(null);
       } catch (cause) {
         setLocalError(toError(cause));
       }
-    },
-    [search, regex, matchCase, wholeWord, matchDiacritics, ignoreWhitespace],
-  );
-
-  useEffect(() => {
-    const text = currentQuery.trim();
-    if (text.length < minQueryLength) {
-      if (text.length === 0) void search.clear();
-      return;
-    }
+    };
     const timer = setTimeout(() => {
-      void runSearch(text);
+      void runSearch();
     }, debounceMs);
     return () => clearTimeout(timer);
-  }, [currentQuery, minQueryLength, debounceMs, runSearch, search]);
+  }, [
+    currentQuery,
+    minQueryLength,
+    debounceMs,
+    search,
+    regex,
+    matchCase,
+    wholeWord,
+    matchDiacritics,
+    ignoreWhitespace,
+  ]);
 
-  const results = useMemo(
-    () =>
-      hits.map((hit) => ({
-        id: `${hit.pageIndex}:${hit.start}:${hit.count}`,
-        label: `Page ${hit.pageIndex + 1}`,
-        ...(hit.snippet ? { excerpt: hit.snippet } : {}),
-      })),
-    [hits],
-  );
+  const results = hits.map((hit) => ({
+    id: `${hit.pageIndex}:${hit.start}:${hit.count}`,
+    label: `Page ${hit.pageIndex + 1}`,
+    ...(hit.snippet ? { excerpt: hit.snippet } : {}),
+  }));
 
-  const handleClear = useCallback(() => {
+  const handleClear = () => {
     void search.clear();
     setQuery("");
-  }, [search, setQuery]);
+  };
 
-  const handleNext = useCallback(() => {
+  const handleNext = () => {
     void search.nextHit();
-  }, [search]);
+  };
 
-  const handlePrevious = useCallback(() => {
+  const handlePrevious = () => {
     void search.previousHit();
-  }, [search]);
+  };
 
-  const handleActiveResultIndexChange = useCallback(
-    (index: number) => {
-      if (index < 0) return;
-      void search.goToHit(index);
-    },
-    [search],
-  );
+  const handleActiveResultIndexChange = (index: number) => {
+    if (index < 0) return;
+    void search.goToHit(index);
+  };
 
-  const handleResultSelect = useCallback(
-    (result: CphSearchResult) => {
-      const hit = hits.find(
-        (candidate) => `${candidate.pageIndex}:${candidate.start}:${candidate.count}` === result.id,
-      );
-      if (hit) {
-        // goToHit sets the active highlight; goTo navigates to the page.
-        void search.goToHit(hit);
-        goTo(hit.pageIndex + 1);
-      }
-      if (clearOnSelect) handleClear();
-      onResultSelect?.(result);
-    },
-    [hits, search, goTo, clearOnSelect, handleClear, onResultSelect],
-  );
+  const handleResultSelect = (result: CphSearchResult) => {
+    const hit = hits.find(
+      (candidate) => `${candidate.pageIndex}:${candidate.start}:${candidate.count}` === result.id,
+    );
+    if (hit) {
+      // goToHit sets the active highlight; goTo navigates to the page.
+      void search.goToHit(hit);
+      goTo(hit.pageIndex + 1);
+    }
+    if (clearOnSelect) handleClear();
+    onResultSelect?.(result);
+  };
 
   const status: CphSearchStatus = statusOverride ?? (localError ? "error" : searchState.status);
 
