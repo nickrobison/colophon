@@ -123,9 +123,9 @@ export function CphSearchResults({
             const index = results.indexOf(result);
             const selected = index === activeResultIndex;
             return (
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
               <li
                 key={result.id}
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
                 role="option"
                 aria-selected={selected}
                 aria-disabled={result.disabled ?? false}
