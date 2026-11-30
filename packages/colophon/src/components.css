@@ -571,6 +571,30 @@
   min-height: 2.75rem;
   min-width: 2.75rem;
 }
+.cph-icon-button[data-hovered]:not([data-disabled]) {
+  background: var(--cph-paper-deep);
+}
+.cph-icon-button[data-pressed]:not([data-disabled]) {
+  background: var(--cph-orange-whisper);
+}
+.cph-icon-button[data-focus-visible] {
+  outline: 2px solid var(--cph-orange);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.cph-icon-button[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* 2rem pointer floor keeps icon hit targets ergonomic even at smallest token spacing */
+[data-density="compact"] .cph-icon-button,
+[data-density="dense"] .cph-icon-button {
+  min-height: max(var(--cph-space-8), 2rem);
+  min-width: max(var(--cph-space-8), 2rem);
+}
+.cph-sidebar .cph-profile .cph-icon-button[data-hovered]:not([data-disabled]) {
+  background: rgba(255, 255, 255, 0.05);
+}
 .cph-menubar {
   display: flex;
   align-items: center;
