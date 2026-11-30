@@ -33,7 +33,7 @@ describe("CphRule", () => {
     expect(rule?.classList).not.toContain("cph-rule--inset");
   });
   it("forwards a className", () => {
-    const { container } = render(<CphRule className="my-rule" />);
-    expect(container.querySelector(".cph-rule.my-rule")).not.toBeNull();
+    const { container } = render(<CphRule className="cph-test-custom-rule" />);
+    expect(container.querySelector(".cph-rule.cph-test-custom-rule")).not.toBeNull();
   });
 });
