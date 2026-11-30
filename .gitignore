@@ -5,6 +5,10 @@ dist/
 storybook-static/
 coverage/
 test-results/
-.omo/evidence/
+.omo/
+.opencode/
+logs/
+opencode.json
 skills-lock.json
 .agents/
+playwright-report/

@@ -10,5 +10,9 @@ export default createStorybookE2EConfig({
       // back to chromium without complaining.
       use: { ...devices["Desktop Firefox"], browserName: "firefox" },
     },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+    },
   ],
 });

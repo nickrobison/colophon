@@ -10,5 +10,17 @@
     "stylesheet": "./packages/colophon/src/foundation/tokens.css",
     "functions": ["clsx", "cn", "cx", "tw", "twMerge", "composeRenderProps"]
   },
-  "ignorePatterns": ["pnpm-lock.yaml", "**/CHANGELOG.md"]
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "**/CHANGELOG.md",
+    ".omo/",
+    ".opencode/",
+    "logs/",
+    "opencode.json",
+    "dist/",
+    "coverage/",
+    "storybook-static/",
+    "test-results/",
+    "playwright-report/"
+  ]
 }
