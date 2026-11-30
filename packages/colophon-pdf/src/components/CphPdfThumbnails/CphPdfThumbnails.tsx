@@ -40,8 +40,6 @@ export function CphPdfThumbnails({
     onCollapsedChange?.(next);
   };
 
-  if (isCollapsed) return null;
-
   const noDocument = pageCount === 0;
 
   return (
