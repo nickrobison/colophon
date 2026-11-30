@@ -128,13 +128,12 @@ This has silently produced false "LINT=0" readings more than once in this repo.
 others are package-scoped via `pnpm --filter`, so **check which package a job
 actually covers** before assuming a change is exercised:
 
-| Job                     | Scope                                                                                                                                                                                                                                    |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lint`, `test`, `build` | Whole workspace (recursive scripts)                                                                                                                                                                                                      |
-| `storybook-tests`       | Matrix: `colophon`, `colophon-forms`, and `colophon-table`, each on ubuntu + macos, Firefox + WebKit. macOS legs are skipped unless the diff touches stories, component/foundation CSS, `.storybook` config, build tooling, or CI itself |
-| `forms-e2e`             | `@nickrobison/colophon-forms` Playwright specs (Firefox + WebKit)                                                                                                                                                                        |
-| `storybook-pdf`         | `@nickrobison/colophon-pdf` Storybook build                                                                                                                                                                                              |
-| `table-e2e`             | `@nickrobison/colophon-table` Playwright specs (Firefox + WebKit)                                                                                                                                                                        |
+| Job                     | Scope                                                                                                                                                                                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lint`, `test`, `build` | Whole workspace (recursive scripts)                                                                                                                                                                                                                      |
+| `storybook-tests`       | Matrix: `colophon`, `colophon-forms`, `colophon-table`, and `colophon-pdf`, each on ubuntu + macos, Firefox + WebKit. macOS legs are skipped unless the diff touches stories, component/foundation CSS, `.storybook` config, build tooling, or CI itself |
+| `forms-e2e`             | `@nickrobison/colophon-forms` Playwright specs (Firefox + WebKit)                                                                                                                                                                                        |
+| `table-e2e`             | `@nickrobison/colophon-table` Playwright specs (Firefox + WebKit)                                                                                                                                                                                        |
 
 All jobs share the `.github/actions/setup` composite action (checkout, pnpm,
 Node 22, `pnpm install --frozen-lockfile`) — update action versions there, not

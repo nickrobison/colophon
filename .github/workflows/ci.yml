@@ -70,6 +70,12 @@ jobs:
           - package: colophon-table
             os: macos-latest
             browsers: firefox webkit
+          - package: colophon-pdf
+            os: ubuntu-latest
+            browsers: firefox webkit
+          - package: colophon-pdf
+            os: macos-latest
+            browsers: firefox webkit
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -131,14 +137,6 @@ jobs:
       # is required here: port 6007 is taken by the apps/demo Storybook and
       # adopting it makes every test fail with a misleading NoStoryMatchError.
       - run: pnpm --filter @nickrobison/colophon-forms test:e2e
-
-  storybook-pdf:
-    name: Storybook PDF
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: pnpm --filter @nickrobison/colophon-pdf build-storybook
 
   table-e2e:
     name: Table E2E (Firefox, WebKit)
