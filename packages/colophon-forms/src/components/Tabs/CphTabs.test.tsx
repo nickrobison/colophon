@@ -68,6 +68,55 @@ describe("CphTabs", () => {
     expect(screen.getByText("Drop a directory of files to import in bulk.")).toBeVisible();
   });
 
+  it("renders the tablist vertically when orientation is vertical", () => {
+    render(<CphTabs tabs={tabs} orientation="vertical" aria-label="Import mode" />);
+    expect(screen.getByRole("tablist", { name: "Import mode" })).toHaveAttribute(
+      "data-orientation",
+      "vertical",
+    );
+  });
+
+  it("defaults the tablist to horizontal orientation", () => {
+    render(<CphTabs tabs={tabs} aria-label="Import mode" />);
+    expect(screen.getByRole("tablist", { name: "Import mode" })).toHaveAttribute(
+      "data-orientation",
+      "horizontal",
+    );
+  });
+
+  it("does not select or fire onChange for a disabled tab", async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    const lockedTabs = [
+      { id: "single", label: "Single file", content: "Upload a single metadata file to begin." },
+      {
+        id: "bulk",
+        label: "Bulk directory",
+        isDisabled: true,
+        content: "Drop a directory of files to import in bulk.",
+      },
+    ];
+    render(
+      <CphTabs
+        tabs={lockedTabs}
+        defaultValue="single"
+        onChange={onChange}
+        aria-label="Import mode"
+      />,
+    );
+
+    const bulkTab = screen.getByRole("tab", { name: "Bulk directory" });
+    expect(bulkTab).toHaveAttribute("data-disabled");
+
+    // A disabled tab cannot be selected, so the current panel is untouched.
+    await user.click(bulkTab);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByText("Upload a single metadata file to begin.")).toBeVisible();
+    expect(
+      screen.queryByText("Drop a directory of files to import in bulk."),
+    ).not.toBeInTheDocument();
+  });
+
   it("supports arrow key navigation between tabs", async () => {
     const user = userEvent.setup();
     render(<CphTabs tabs={tabs} aria-label="Import mode" />);

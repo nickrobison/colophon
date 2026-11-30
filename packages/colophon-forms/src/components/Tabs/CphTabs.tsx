@@ -18,6 +18,8 @@ export interface CphTabItem {
   label: string;
   /** Panel content rendered while this tab is selected. */
   content: ReactNode;
+  /** Whether the tab is disabled and cannot be selected. */
+  isDisabled?: boolean;
 }
 
 export interface CphTabsProps {
@@ -31,6 +33,8 @@ export interface CphTabsProps {
   onChange?: (id: string) => void;
   /** Accessible name for the tab list. */
   "aria-label": string;
+  /** Tab list orientation. Defaults to "horizontal". */
+  orientation?: "horizontal" | "vertical";
   className?: string;
 }
 
@@ -39,12 +43,13 @@ export function CphTabs({
   value,
   defaultValue,
   onChange,
+  orientation = "horizontal",
   className,
   "aria-label": ariaLabel,
 }: CphTabsProps): ReactElement {
   return (
     <Tabs
-      orientation="horizontal"
+      orientation={orientation}
       {...(value !== undefined ? { selectedKey: value } : {})}
       {...(defaultValue !== undefined ? { defaultSelectedKey: defaultValue } : {})}
       onSelectionChange={(key: Key) => {
@@ -54,7 +59,12 @@ export function CphTabs({
     >
       <TabList aria-label={ariaLabel} className="cph-tabs__list">
         {tabs.map((tab) => (
-          <Tab key={tab.id} id={tab.id} className="cph-tabs__tab">
+          <Tab
+            key={tab.id}
+            id={tab.id}
+            className="cph-tabs__tab"
+            {...(tab.isDisabled !== undefined && { isDisabled: tab.isDisabled })}
+          >
             {tab.label}
           </Tab>
         ))}
