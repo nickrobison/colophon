@@ -59,37 +59,32 @@ export function CphDataTable<TData extends RowData>({
 }: CphDataTableProps<TData>) {
   const density = useCphTableDensity();
   // Collect all visible leaf columns in visual order: start, center, end
-  const visibleLeafColumns = useMemo(
-    () => [
-      ...table.getStartVisibleLeafColumns(),
-      ...table.getCenterVisibleLeafColumns(),
-      ...table.getEndVisibleLeafColumns(),
-    ],
-    [table],
-  );
+  const visibleLeafColumns = [
+    ...table.getStartVisibleLeafColumns(),
+    ...table.getCenterVisibleLeafColumns(),
+    ...table.getEndVisibleLeafColumns(),
+  ];
 
   // Get pinned leaf headers for offset computation (start walks forward,
   // end walks in reverse inside computePinnedOffsets)
-  const startLeafHeaders = useMemo(() => table.getStartLeafHeaders(), [table]);
-  const endLeafHeaders = useMemo(() => table.getEndLeafHeaders(), [table]);
+  const startLeafHeaders = table.getStartLeafHeaders();
+  const endLeafHeaders = table.getEndLeafHeaders();
 
   // Map TanStack headers to our minimal interface for offset computation
-  const offsetHeaders = useMemo(
-    () =>
-      [...startLeafHeaders, ...endLeafHeaders].map((header): PinnedOffsetHeader => ({
-        id: header.id,
-        getSize: () => header.getSize(),
-        column: {
-          getIsPinned: () => header.column.getIsPinned(),
-          getIsLastColumn: (position?: ColumnPinningPosition | "center") =>
-            header.column.getIsLastColumn(position),
-        },
-      })),
-    [startLeafHeaders, endLeafHeaders],
+  const offsetHeaders = [...startLeafHeaders, ...endLeafHeaders].map(
+    (header): PinnedOffsetHeader => ({
+      id: header.id,
+      getSize: () => header.getSize(),
+      column: {
+        getIsPinned: () => header.column.getIsPinned(),
+        getIsLastColumn: (position?: ColumnPinningPosition | "center") =>
+          header.column.getIsLastColumn(position),
+      },
+    }),
   );
 
   // Compute pinned offsets and publish via context
-  const pinnedOffsets = useMemo(() => computePinnedOffsets(offsetHeaders), [offsetHeaders]);
+  const pinnedOffsets = computePinnedOffsets(offsetHeaders);
 
   const contextValue = useMemo(() => ({ offsets: pinnedOffsets }), [pinnedOffsets]);
 
