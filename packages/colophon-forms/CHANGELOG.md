@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`validateOn: "change"` opts into change timing).
 - `cphFieldId` helper: the `<name>-field` field-id convention shared by field
   bindings and error-summary links.
+- `CphTabs`: controlled tab list + panel pair for import-style content switching
+  (e.g. single-file vs bulk-directory import modes). Controlled via `value` +
+  `onChange`; pass `defaultValue` for uncontrolled usage. Built on the
+  react-aria-components `Tabs` primitives with full keyboard + ARIA wiring, and
+  styled after the menubar tab language.
 
 ### Changed
 

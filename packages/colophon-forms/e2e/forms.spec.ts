@@ -160,6 +160,37 @@ test.describe("Colophon Forms E2E", () => {
     await expect(page.getByText("Step 2 of 3")).toBeVisible();
   });
 
+  test("Tabs switch panels on selection and navigate with arrow keys", async ({ page }) => {
+    await page.goto(STORY("colophon-forms-cphtabs--default"));
+
+    const tablist = page.getByRole("tablist", { name: "Import mode" });
+    const singlePanel = page.getByText("Upload a single metadata file to begin.");
+    const bulkPanel = page.getByText("Drop a directory of files to import in bulk.");
+
+    await expect(tablist).toBeVisible();
+    await expect(singlePanel).toBeVisible();
+    await expect(bulkPanel).toHaveCount(0);
+
+    // Selecting a tab swaps the mounted panel.
+    await page.getByRole("tab", { name: "Bulk directory" }).click();
+    await expect(bulkPanel).toBeVisible();
+    await expect(singlePanel).toHaveCount(0);
+
+    // Arrow keys move + select within the tablist.
+    const singleTab = page.getByRole("tab", { name: "Single file" });
+    await singleTab.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "Bulk directory" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(bulkPanel).toBeVisible();
+
+    await page.keyboard.press("ArrowLeft");
+    await expect(singleTab).toHaveAttribute("aria-selected", "true");
+    await expect(singlePanel).toBeVisible();
+  });
+
   test("Keyboard-only operation", async ({ page }) => {
     await page.goto(STORY("colophon-forms-cphfield--validation"));
 
