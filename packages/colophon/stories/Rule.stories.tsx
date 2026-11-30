@@ -30,3 +30,6 @@ export const Strong: S = {
 export const Inset: S = {
   args: { inset: true },
 };
+export const StrongInset: S = {
+  args: { strong: true, inset: true },
+};

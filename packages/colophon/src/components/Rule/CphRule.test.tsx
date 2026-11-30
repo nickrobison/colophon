@@ -20,6 +20,12 @@ describe("CphRule", () => {
     const rule = container.querySelector(".cph-rule");
     expect(rule?.classList.contains("cph-rule--inset")).toBe(true);
   });
+  it("applies the strong and inset variants together", () => {
+    const { container } = render(<CphRule strong inset />);
+    const rule = container.querySelector(".cph-rule");
+    expect(rule?.classList.contains("cph-rule--strong")).toBe(true);
+    expect(rule?.classList.contains("cph-rule--inset")).toBe(true);
+  });
   it("omits variant classes when not set", () => {
     const { container } = render(<CphRule />);
     const rule = container.querySelector(".cph-rule");

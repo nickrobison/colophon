@@ -266,7 +266,7 @@
 }
 
 /* ─── Rule ─── */
-.cph-rule {
+:where(.cph-rule) {
   display: block;
   width: 100%;
   height: 0;
@@ -276,10 +276,10 @@
   padding: 0;
   transition: border-top-color var(--cph-motion-sm) var(--cph-ease-out);
 }
-.cph-rule--strong {
+:where(.cph-rule--strong) {
   border-top-color: var(--cph-line-dark);
 }
-.cph-rule--inset {
+:where(.cph-rule--inset) {
   margin-inline: 1.5rem;
 }
 /* Layout shell — sidebar, main, bottom-nav */
