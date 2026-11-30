@@ -7,7 +7,7 @@ export interface CphPdfOutlineProps {
   /** Collapses the whole panel; omit for uncontrolled default. */
   collapsed?: boolean;
   /** Fired when the panel collapse toggle is used. */
-  onCollapsedChange?: ((collapsed: boolean) => void) | undefined;
+  onCollapsedChange?: (collapsed: boolean) => void;
   className?: string;
 }
 
