@@ -16,10 +16,15 @@ permissions:
   pull-requests: read
 
 jobs:
+  # actions/checkout runs before the local setup action in every job: the
+  # runner resolves `uses: ./.github/actions/setup` from the checked-out
+  # workspace, so a job whose first step IS that action has nothing to load
+  # it from. Keep the checkout pin in sync across jobs if it is ever bumped.
   lint:
     name: Lint
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm run format:check
       - run: pnpm run lint
@@ -28,6 +33,7 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm run test
 
@@ -35,6 +41,7 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm run build
 
@@ -64,6 +71,7 @@ jobs:
             os: macos-latest
             browsers: firefox webkit
     steps:
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       # GitHub-hosted macOS runners cost roughly 10x their Linux equivalent, so
       # skip the macOS legs unless the diff can affect Storybook output. Every
@@ -115,6 +123,7 @@ jobs:
     name: Forms E2E (Firefox, WebKit)
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @nickrobison/colophon-forms playwright:install
       # The Playwright config builds and serves Storybook on 6407 itself, so no
@@ -127,6 +136,7 @@ jobs:
     name: Storybook PDF
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @nickrobison/colophon-pdf build-storybook
 
@@ -134,6 +144,7 @@ jobs:
     name: Table E2E (Firefox, WebKit)
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @nickrobison/colophon-table playwright:install
       - run: pnpm --filter @nickrobison/colophon-table test:e2e

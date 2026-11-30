@@ -1,10 +1,9 @@
 name: "Setup"
-description: "Checkout, set up pnpm and Node, and install workspace dependencies"
+description: "Set up pnpm and Node, and install workspace dependencies. Requires actions/checkout to have run first: the runner loads this action from the checked-out workspace, so checkout must be a prior workflow step."
 
 runs:
   using: "composite"
   steps:
-    - uses: actions/checkout@v7
     - uses: pnpm/action-setup@v6
     - uses: actions/setup-node@v7
       with:
