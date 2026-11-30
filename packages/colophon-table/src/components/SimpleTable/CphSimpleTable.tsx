@@ -1,7 +1,7 @@
 /** @packageDocumentation Simple generic sortable/selectable data table. */
 
 import type { ColumnDef, RowSelectionState, SortingState, TableState } from "@tanstack/react-table";
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Selection, SortDescriptor } from "react-aria-components";
 
 import { cphColumnHelper, type CphColumnMeta } from "../../table/column";
@@ -133,7 +133,7 @@ export function CphSimpleTable<T extends { id: string | number }>({
   const isSortControlled = sortDescriptor !== undefined || onSortChange !== undefined;
   const isSelectionControlled = selectedKeys !== undefined || onSelectionChange !== undefined;
 
-  const tanstackColumns: ColumnDef<CphTableFeatures, T, unknown>[] = useMemo(() => {
+  const tanstackColumns = () => {
     const helper = cphColumnHelper<T>();
     const built: ColumnDef<CphTableFeatures, T, unknown>[] = [];
 
@@ -183,11 +183,11 @@ export function CphSimpleTable<T extends { id: string | number }>({
     }
 
     return built;
-  }, [columns, isSelectionEnabled]);
+  };
 
   const table = useCphTable<T, TableState<CphTableFeatures>>({
     data: rows,
-    columns: tanstackColumns,
+    columns: tanstackColumns(),
     getRowId: (row) => String(row.id),
     enableSortingRemoval: false,
     ...(selectionMode === "single" ? { enableMultiRowSelection: false } : {}),

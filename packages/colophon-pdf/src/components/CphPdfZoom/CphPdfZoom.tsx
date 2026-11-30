@@ -1,7 +1,6 @@
 import { useStage } from "@embedpdf/react";
 import { CphButton } from "@nickrobison/colophon";
 import { Minus, Plus } from "lucide-react";
-import { useCallback } from "react";
 
 import { useCphPdfViewerPrefs } from "../../pdf/viewerPrefsContext";
 
@@ -43,18 +42,15 @@ export function CphPdfZoom({ minZoom, maxZoom, step, className }: CphPdfZoomProp
 
   // Additive stepping for a custom step: from `zoom`, a click lands on
   // `zoom ± step` exactly (zoomBy multiplies, so the factor is the ratio).
-  const zoomByStep = useCallback(
-    (direction: 1 | -1) => {
-      if (step === undefined) {
-        if (direction === 1) zoomIn();
-        else zoomOut();
-        return;
-      }
-      const next = Math.max(0.05, zoom + direction * step);
-      stage.zoomBy(next / zoom);
-    },
-    [step, zoom, zoomIn, zoomOut, stage],
-  );
+  const zoomByStep = (direction: 1 | -1) => {
+    if (step === undefined) {
+      if (direction === 1) zoomIn();
+      else zoomOut();
+      return;
+    }
+    const next = Math.max(0.05, zoom + direction * step);
+    stage.zoomBy(next / zoom);
+  };
 
   return (
     <div

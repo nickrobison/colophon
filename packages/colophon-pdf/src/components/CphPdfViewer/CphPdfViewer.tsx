@@ -322,12 +322,9 @@ export function CphPdfViewer({
   children,
   className,
 }: CphPdfViewerProps) {
-  const defaultPlugins = useMemo(() => createDefaultPlugins(), []);
+  const defaultPlugins = createDefaultPlugins();
   const activePlugins = plugins ?? defaultPlugins;
-  const engineValue = useMemo<Engine | EngineFactory>(
-    () => engine ?? createCphPdfEngine(),
-    [engine],
-  );
+  const engineValue = engine ?? createCphPdfEngine();
 
   return (
     <Viewer

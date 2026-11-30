@@ -16,7 +16,7 @@ import {
   type PageSize,
 } from "@nickrobison/colophon-table";
 import { useTable } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { Selection, SortDescriptor } from "react-aria-components";
 
 import { rows as sourceRows } from "../data";
@@ -55,11 +55,10 @@ const handleSimplePreviousPage = () => {};
 
 export function TablesPage() {
   const [search, setSearch] = useState("");
-  const data = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return sourceRows;
-    return sourceRows.filter((row) => row.inquiry.toLowerCase().includes(query));
-  }, [search]);
+  const query = search.trim().toLowerCase();
+  const data = query
+    ? sourceRows.filter((row) => row.inquiry.toLowerCase().includes(query))
+    : sourceRows;
 
   const tableState = useCphTableState({});
   const table = useTable(
