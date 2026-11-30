@@ -4,8 +4,11 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 const pkg = path.resolve(__dirname, "../../packages/colophon");
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ command }) => ({
+  plugins: [
+    react({ compiler: command === "build" ? { logDiagnostics: true } : false }),
+    tailwindcss(),
+  ],
   resolve: {
     alias: [
       {
@@ -36,4 +39,4 @@ export default defineConfig({
     ],
   },
   server: { port: 5173 },
-});
+}));

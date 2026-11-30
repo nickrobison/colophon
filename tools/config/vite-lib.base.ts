@@ -5,8 +5,11 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export function createLibViteConfig(options: { dirname: string; external: string[] }) {
-  return defineConfig({
-    plugins: [react(), tailwindcss()],
+  return defineConfig(({ command }) => ({
+    plugins: [
+      react({ compiler: command === "build" ? { logDiagnostics: true } : false }),
+      tailwindcss(),
+    ],
     build: {
       lib: {
         entry: path.resolve(options.dirname, "src/index.ts"),
@@ -15,5 +18,5 @@ export function createLibViteConfig(options: { dirname: string; external: string
       },
       rollupOptions: { external: options.external },
     },
-  });
+  }));
 }
