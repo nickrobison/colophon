@@ -96,6 +96,19 @@ All of the above must be clean before committing. If `format:check` fails, run
 Do not commit generated output. These are gitignored and CI rebuilds them:
 `dist/`, `coverage/`, `storybook-static/`, `test-results/`, `playwright-report/`.
 
+### Generated and ignored paths
+
+These paths are tooling-generated and should never be committed or formatted:
+
+- `.omo/` — agent run artifacts (evidence)
+- `.opencode/` — OpenCode agent config
+- `logs/` — agent session logs
+- `opencode.json` — generated tooling config
+
+`oxfmt` (`format:check`) is configured via `ignorePatterns` in
+`.oxfmtrc.json` to skip generated paths, so the quality gate does not fail on
+untracked artifacts.
+
 ### Verifying commands correctly
 
 **Never pipe `pnpm` through `head` or `tail` to read its exit code.** The
@@ -115,13 +128,16 @@ This has silently produced false "LINT=0" readings more than once in this repo.
 others are package-scoped via `pnpm --filter`, so **check which package a job
 actually covers** before assuming a change is exercised:
 
-| Job                     | Scope                                                                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `lint`, `test`, `build` | Whole workspace (recursive scripts)                                                                                       |
-| `storybook-tests`       | Matrix: `@nickrobison/colophon` (ubuntu firefox/webkit, macos webkit) and `@nickrobison/colophon-forms` (ubuntu chromium) |
-| `forms-e2e`             | `@nickrobison/colophon-forms` Playwright specs                                                                            |
-| `storybook-table`       | `@nickrobison/colophon-table` Storybook build                                                                             |
-| `table-e2e`             | `@nickrobison/colophon-table` Playwright specs                                                                            |
+| Job                     | Scope                                                                                                                                                                                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lint`, `test`, `build` | Whole workspace (recursive scripts)                                                                                                                                                                                                                      |
+| `storybook-tests`       | Matrix: `colophon`, `colophon-forms`, `colophon-table`, and `colophon-pdf`, each on ubuntu + macos, Firefox + WebKit. macOS legs are skipped unless the diff touches stories, component/foundation CSS, `.storybook` config, build tooling, or CI itself |
+| `forms-e2e`             | `@nickrobison/colophon-forms` Playwright specs (Firefox + WebKit)                                                                                                                                                                                        |
+| `table-e2e`             | `@nickrobison/colophon-table` Playwright specs (Firefox + WebKit)                                                                                                                                                                                        |
+
+All jobs share the `.github/actions/setup` composite action (checkout, pnpm,
+Node 22, `pnpm install --frozen-lockfile`) — update action versions there, not
+per job.
 
 Adding tests to a package does **not** automatically add a CI job for them. The
 root `test` script does not run Playwright, so a green local `pnpm run test`

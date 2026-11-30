@@ -3,25 +3,29 @@ name: CI
 on:
   push:
     branches: [master, main]
-  # Must stay unfiltered so PRs stacked on feature branches still trigger checks.
+  # Must stay unfiltered so PRs stacked on feature branches still trigger
+  # checks. Per-path gating (skipping the expensive macOS Storybook legs when
+  # nothing story-relevant changed) happens at step level inside the
+  # storybook-tests matrix instead.
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+  # dorny/paths-filter lists PR files through the REST API.
+  pull-requests: read
 
 jobs:
+  # actions/checkout runs before the local setup action in every job: the
+  # runner resolves `uses: ./.github/actions/setup` from the checked-out
+  # workspace, so a job whose first step IS that action has nothing to load
+  # it from. Keep the checkout pin in sync across jobs if it is ever bumped.
   lint:
     name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm run format:check
       - run: pnpm run lint
 
@@ -30,12 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm run test
 
   build:
@@ -43,12 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm run build
 
   storybook-tests:
@@ -61,46 +55,82 @@ jobs:
           - package: colophon
             os: ubuntu-latest
             browsers: firefox webkit
-            install: firefox webkit
-          - package: colophon-forms
-            os: ubuntu-latest
-            browsers: chromium
-            install: chromium
           - package: colophon
             os: macos-latest
-            browsers: webkit
-            install: webkit
+            browsers: firefox webkit
+          - package: colophon-forms
+            os: ubuntu-latest
+            browsers: firefox webkit
+          - package: colophon-forms
+            os: macos-latest
+            browsers: firefox webkit
+          - package: colophon-table
+            os: ubuntu-latest
+            browsers: firefox webkit
+          - package: colophon-table
+            os: macos-latest
+            browsers: firefox webkit
+          - package: colophon-pdf
+            os: ubuntu-latest
+            browsers: firefox webkit
+          - package: colophon-pdf
+            os: macos-latest
+            browsers: firefox webkit
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup
+      # GitHub-hosted macOS runners cost roughly 10x their Linux equivalent, so
+      # skip the macOS legs unless the diff can affect Storybook output. Every
+      # gated step below repeats the same condition; Linux legs always run, and
+      # manual dispatches bypass the gate as an escape hatch. The filter lives
+      # at step level because a job- or event-level paths filter would drop the
+      # whole matrix (and CI entirely for stacked PRs).
+      - name: Detect story-relevant changes
+        id: relevant
+        if: matrix.os == 'macos-latest'
+        uses: dorny/paths-filter@v4
         with:
-          node-version: 22
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
-      # Installed per leg rather than via each package's playwright:install
-      # script, because those now serve different consumers: colophon-forms
-      # needs firefox for test:e2e but chromium for test-storybook.
-      - if: runner.os == 'Linux'
-        run: pnpm --filter @nickrobison/${{ matrix.package }} exec playwright install --with-deps ${{ matrix.install }}
-      # macOS images already carry the deps, and brew-based --with-deps is slow.
-      - if: runner.os != 'Linux'
-        run: pnpm --filter @nickrobison/${{ matrix.package }} exec playwright install ${{ matrix.install }}
-      # test-storybook:ci only serves storybook-static, it does not build it.
-      - run: pnpm --filter @nickrobison/${{ matrix.package }} build-storybook
-      - run: pnpm --filter @nickrobison/${{ matrix.package }} test-storybook:ci --browsers ${{ matrix.browsers }}
+          filters: |
+            stories:
+              - "packages/*/stories/**"
+              - "packages/*/src/**/*.stories.ts"
+              - "packages/*/src/**/*.stories.tsx"
+              - "packages/*/src/**/*.css"
+              - "packages/*/.storybook/**"
+              - "packages/*/vite.config.ts"
+              - "tools/**"
+              - "pnpm-lock.yaml"
+              - "pnpm-workspace.yaml"
+              - "package.json"
+              - ".github/workflows/ci.yml"
+              - ".github/actions/setup/**"
+      - name: Install Playwright browsers
+        run: pnpm --filter @nickrobison/${{ matrix.package }} playwright:install
+        if: >-
+          matrix.os != 'macos-latest' || github.event_name == 'workflow_dispatch' ||
+          steps.relevant.outputs.stories == 'true'
+      - name: Install Playwright browsers (macOS)
+        run: pnpm --filter @nickrobison/${{ matrix.package }} playwright:install:macos
+        if: >-
+          matrix.os == 'macos-latest' && (github.event_name == 'workflow_dispatch' ||
+          steps.relevant.outputs.stories == 'true')
+      - name: Build Storybook
+        run: pnpm --filter @nickrobison/${{ matrix.package }} build-storybook
+        if: >-
+          matrix.os != 'macos-latest' || github.event_name == 'workflow_dispatch' ||
+          steps.relevant.outputs.stories == 'true'
+      - name: Test Storybook
+        run: pnpm --filter @nickrobison/${{ matrix.package }} test-storybook:ci --browsers ${{ matrix.browsers }}
+        if: >-
+          matrix.os != 'macos-latest' || github.event_name == 'workflow_dispatch' ||
+          steps.relevant.outputs.stories == 'true'
 
   forms-e2e:
-    name: Forms E2E (Firefox)
+    name: Forms E2E (Firefox, WebKit)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm --filter @nickrobison/colophon-forms playwright:install
       # The Playwright config builds and serves Storybook on 6407 itself, so no
       # separate build-storybook step. reuseExistingServer is off under CI, which
@@ -108,42 +138,11 @@ jobs:
       # adopting it makes every test fail with a misleading NoStoryMatchError.
       - run: pnpm --filter @nickrobison/colophon-forms test:e2e
 
-  storybook-pdf:
-    name: Storybook PDF
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @nickrobison/colophon-pdf build-storybook
-
-  storybook-table:
-    name: Storybook Table
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @nickrobison/colophon-table build-storybook
-
   table-e2e:
-    name: Table E2E
+    name: Table E2E (Firefox, WebKit)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm --filter @nickrobison/colophon-table playwright:install
       - run: pnpm --filter @nickrobison/colophon-table test:e2e

@@ -4,8 +4,12 @@ export default createStorybookE2EConfig({
   port: 6408,
   projects: [
     {
-      name: "chromium",
-      use: { ...devices["chromium"] },
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"], browserName: "firefox" },
+    },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
     },
   ],
 });

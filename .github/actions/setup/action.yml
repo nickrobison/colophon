@@ -1,0 +1,13 @@
+name: "Setup"
+description: "Set up pnpm and Node, and install workspace dependencies. Requires actions/checkout to have run first: the runner loads this action from the checked-out workspace, so checkout must be a prior workflow step."
+
+runs:
+  using: "composite"
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: "pnpm"
+    - run: pnpm install --frozen-lockfile
+      shell: bash
