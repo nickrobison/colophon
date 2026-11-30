@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useCallback, useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 
 /** Chrome and anchor preset for the dialog. */
@@ -12,36 +12,36 @@ export interface CphDialogProps {
   /** Dialog content, rendered in the scrollable body region. */
   children: ReactNode;
   /** Controlled open state. */
-  isOpen?: boolean | undefined;
+  isOpen?: boolean;
   /** Uncontrolled initial open state. Defaults to `false`. */
-  defaultOpen?: boolean | undefined;
+  defaultOpen?: boolean;
   /** Called whenever the open state changes, including dismissal paths. */
-  onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  onOpenChange?: (isOpen: boolean) => void;
   /** Header title. Doubles as the accessible dialog name. */
-  title?: ReactNode | undefined;
+  title?: ReactNode;
   /** Secondary line under the title; exposed as the dialog description. */
-  description?: ReactNode | undefined;
+  description?: ReactNode;
   /** Accessible name to supply when no visible title is set. */
-  "aria-label"?: string | undefined;
+  "aria-label"?: string;
   /** Width preset for the `modal` and `right` placements. Defaults to `"md"`. */
-  size?: CphDialogSize | undefined;
+  size?: CphDialogSize;
   /** Placement preset. Defaults to `"modal"` (centred over a backdrop). */
-  placement?: CphDialogPlacement | undefined;
+  placement?: CphDialogPlacement;
   /**
    * Whether focus stays contained while the dialog is open. Defaults to
    * `true` for `modal` and `right`, and `false` for `bottom` and
    * `fullscreen`. With `false` the dialog renders as a non-modal fixed
    * layer, without a backdrop, and Tab may move focus back outside.
    */
-  focusTrap?: boolean | undefined;
+  focusTrap?: boolean;
   /** Lock body scroll while the dialog is open. Defaults to `true`. */
-  scrollLock?: boolean | undefined;
+  scrollLock?: boolean;
   /** Fired once the dialog has closed through any dismissal path. */
-  onClose?: (() => void) | undefined;
+  onClose?: () => void;
   /** Footer content, typically action buttons. */
-  footer?: ReactNode | undefined;
-  className?: string | undefined;
-  style?: CSSProperties | undefined;
+  footer?: ReactNode;
+  className?: string;
+  style?: CSSProperties;
 }
 
 /**
@@ -79,18 +79,15 @@ export function CphDialog({
   const open = isControlled ? (isOpen as boolean) : internalOpen;
   const descriptionId = useId();
 
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (!isControlled) {
-        setInternalOpen(next);
-      }
-      onOpenChange?.(next);
-      if (!next) {
-        onClose?.();
-      }
-    },
-    [isControlled, onOpenChange, onClose],
-  );
+  const setOpen = (next: boolean) => {
+    if (!isControlled) {
+      setInternalOpen(next);
+    }
+    onOpenChange?.(next);
+    if (!next) {
+      onClose?.();
+    }
+  };
 
   // The non-modal layer leaves dismissal to us; the overlay handles Esc itself.
   useEffect(() => {
@@ -104,20 +101,26 @@ export function CphDialog({
     };
   }, [open, trapsFocus, scrollLock]);
 
+  // The non-modal layer leaves Escape to us; the overlay handles it itself.
   useEffect(() => {
     if (!open || trapsFocus) {
       return;
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
+      if (event.key !== "Escape") {
+        return;
       }
+      if (!isControlled) {
+        setInternalOpen(false);
+      }
+      onOpenChange?.(false);
+      onClose?.();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, trapsFocus, setOpen]);
+  }, [open, trapsFocus, isControlled, onOpenChange, onClose]);
 
   if (!open) {
     return null;

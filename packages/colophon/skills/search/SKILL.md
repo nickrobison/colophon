@@ -1,8 +1,9 @@
 ---
 name: search
-description: Use CphSearch for command-bar search with placeholder and quiet submit. Never the loudest element.
+description: Use CphSearch for search with placeholder and live results. Never the loudest element.
 sources:
-  - ../../src/components/Search/Search.tsx
+  - ../../src/components/Search/CphSearch.tsx
+  - ../../src/components/Search/CphSearchResults.tsx
 metadata:
   type: skill
   library: "@nickrobison/colophon"
@@ -17,5 +18,17 @@ Visible placeholder required (e.g. "Search concepts, sources, people…"). Submi
 
 ```tsx
 import { CphSearch } from "@nickrobison/colophon";
+
 <CphSearch placeholder="Search concepts, sources, people…" onSubmit={run} />;
 ```
+
+## Results
+
+`CphSearch` renders attached results when `query` + `status` are set and
+`results` are provided. `CphSearchResults` is the pure list for external
+placement. Count is a polite live region. Empty query hides results.
+
+## Do not
+
+- Do not add PDF/document logic to core. Consumers own query + search work.
+- Do not reintroduce the built-in shortcut button. Clear is explicit.

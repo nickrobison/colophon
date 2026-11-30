@@ -2,6 +2,7 @@
 
 export { CphPdfViewer, type CphPdfViewerProps } from "./components/CphPdfViewer/CphPdfViewer";
 export { CphPdfPageNav, type CphPdfPageNavProps } from "./components/CphPdfPageNav/CphPdfPageNav";
+export { CphPdfSearch, type CphPdfSearchProps } from "./components/CphPdfSearch/CphPdfSearch";
 export { CphPdfStage, type CphPdfStageProps } from "./components/CphPdfStage/CphPdfStage";
 export {
   CphPdfToolGroup,

@@ -10,10 +10,10 @@ export interface CphProcessingBadgeProps {
   /** Document identifier or short label rendered inside the chip. */
   label: ReactNode;
   /** Error detail rendered in the failed state; falls back to `label`. */
-  message?: ReactNode | undefined;
+  message?: ReactNode;
   /** Retry handler; renders a retry control only while the status is `failed`. */
-  onRetry?: (() => void) | undefined;
-  className?: string | undefined;
+  onRetry?: () => void;
+  className?: string;
 }
 
 /**

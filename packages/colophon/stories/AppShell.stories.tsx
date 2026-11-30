@@ -4,7 +4,7 @@ import { CphButton } from "../src/components/Button/CphButton";
 import { CphDensityToggle, CphThemeToggle } from "../src/components/DensityToggle/DensityToggle";
 import { CphAppShell } from "../src/components/Layout/AppShell";
 import { CphPanel } from "../src/components/Panel/Panel";
-import { CphSearch } from "../src/components/Search/Search";
+import { CphSearch } from "../src/components/Search/CphSearch";
 import { CphSignalTile } from "../src/components/SignalTile/SignalTile";
 const navItems = [
   { id: "overview", label: "Overview", icon: "grid" as const },

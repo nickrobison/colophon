@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { CphButton } from "../src/components/Button/CphButton";
 import { CphDensityToggle, CphThemeToggle } from "../src/components/DensityToggle/DensityToggle";
 import { CphTopBar } from "../src/components/Nav/TopBar";
-import { CphSearch } from "../src/components/Search/Search";
+import { CphSearch } from "../src/components/Search/CphSearch";
 const meta: Meta<typeof CphTopBar> = { title: "Colophon/Navigation/TopBar", component: CphTopBar };
 export default meta;
 type S = StoryObj<typeof CphTopBar>;

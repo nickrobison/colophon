@@ -91,7 +91,13 @@ function createDefaultPlugins(): AnyPlugin[] {
     stagePlugin(),
     renderPlugin(),
     selectionPlugin(),
-    searchPlugin(),
+    searchPlugin({
+      highlight: {
+        color: "#f4ded1",
+        activeColor: "#d85b2a",
+        blendMode: "multiply",
+      },
+    }),
     outlinePlugin(),
     annotationPlugin(),
   ];
@@ -158,70 +164,76 @@ function CphPdfDocumentHost({
   // read inside `open`, where reading render-time state would re-run the effect.
   const readyDocumentId = useRef<string | null>(null);
 
-  const open = useCallback(async () => {
-    inflight.current?.abort();
-    const controller = new AbortController();
-    inflight.current = controller;
+  // The latest open attempt lives here so the retry handler (an event, not an
+  // effect) can kick off a fresh attempt without holding stale closures.
+  const openRef = useRef<() => void>(() => {});
 
-    setStatus("loading");
-    setError(null);
-    setDocumentId(null);
-
-    // A source change replaces the document: release the previously opened one
-    // so resources don't accumulate while the viewer stays mounted. Retry and
-    // mount paths have nothing to close (the ref was cleared on success/fail).
-    // Best-effort: children had access to that id and may have closed it first.
-    const closingId = readyDocumentId.current;
-    readyDocumentId.current = null;
-    if (closingId) void documents.close(closingId).catch(() => {});
-
-    const before = new Set(documents.getOrder());
-    const fail = (cause: unknown) => {
-      if (controller.signal.aborted) return;
-      const next = toError(cause);
-      setDocumentId(null);
-      setError(next);
-      setStatus("error");
-      callbacks.current.onError?.(next);
-    };
-
-    try {
-      const { document } = await documents.open(toCphPdfOpenSource(source), {
-        signal: controller.signal,
-      });
-      if (controller.signal.aborted) return;
-      if (document.status === "ready") {
-        setDocumentId(document.id);
-        readyDocumentId.current = document.id;
-        setStatus("ready");
-        callbacks.current.onReady?.(documents);
-        return;
-      }
-      if (document.status === "locked") {
-        // Not a failure to close: password entry lands in a later release, and
-        // closing keeps a retry from stacking tabs on the same source.
-        void documents.close(document.id);
-        fail(
-          new Error(
-            "This document is password-protected. Password entry lands in a later Colophon PDF release.",
-          ),
-        );
-        return;
-      }
-      void documents.close(document.id);
-      fail(new Error(document.error?.message ?? "The document could not be opened."));
-    } catch (cause) {
-      if (controller.signal.aborted || isCancelled(cause)) return;
-      // Drop the failed tab so a retry starts clean instead of stacking errors.
-      const failedId = documents.getOrder().find((id) => !before.has(id));
-      if (failedId) void documents.close(failedId);
-      fail(cause);
-    }
-  }, [documents, source]);
-
-  // Defer the first open off the synchronous effect body so state only ever
-  // changes from async completions (or the retry event handler).
+  // Defer the open off the synchronous effect body so state only ever changes
+  // from async completions (or the retry event handler). `open` resets to
+  // loading when it starts, so retry only has to call it again.
   useEffect(() => {
+    const open = async () => {
+      inflight.current?.abort();
+      const controller = new AbortController();
+      inflight.current = controller;
+
+      setStatus("loading");
+      setError(null);
+      setDocumentId(null);
+
+      // A source change replaces the document: release the previously opened
+      // one so resources don't accumulate while the viewer stays mounted.
+      // Retry and mount paths have nothing to close (the ref was cleared on
+      // success/fail). Best-effort: children had access to that id and may
+      // have closed it first.
+      const closingId = readyDocumentId.current;
+      readyDocumentId.current = null;
+      if (closingId) void documents.close(closingId).catch(() => {});
+
+      const before = new Set(documents.getOrder());
+      const fail = (cause: unknown) => {
+        if (controller.signal.aborted) return;
+        const next = toError(cause);
+        setDocumentId(null);
+        setError(next);
+        setStatus("error");
+        callbacks.current.onError?.(next);
+      };
+
+      try {
+        const { document } = await documents.open(toCphPdfOpenSource(source), {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (document.status === "ready") {
+          setDocumentId(document.id);
+          readyDocumentId.current = document.id;
+          setStatus("ready");
+          callbacks.current.onReady?.(documents);
+          return;
+        }
+        if (document.status === "locked") {
+          // Not a failure to close: password entry lands in a later release,
+          // and closing keeps a retry from stacking tabs on the same source.
+          void documents.close(document.id);
+          fail(
+            new Error(
+              "This document is password-protected. Password entry lands in a later Colophon PDF release.",
+            ),
+          );
+          return;
+        }
+        void documents.close(document.id);
+        fail(new Error(document.error?.message ?? "The document could not be opened."));
+      } catch (cause) {
+        if (controller.signal.aborted || isCancelled(cause)) return;
+        // Drop the failed tab so a retry starts clean instead of stacking errors.
+        const failedId = documents.getOrder().find((id) => !before.has(id));
+        if (failedId) void documents.close(failedId);
+        fail(cause);
+      }
+    };
+    openRef.current = open;
     const timer = setTimeout(() => {
       void open();
     }, 0);
@@ -229,14 +241,16 @@ function CphPdfDocumentHost({
       clearTimeout(timer);
       inflight.current?.abort();
     };
-  }, [open]);
+  }, [documents, source]);
 
-  // `open` resets to loading when it starts, so retry (an event handler,
-  // not an effect) only has to kick off a fresh attempt.
+  // Stable for the context value; the target lives in openRef (see above).
   const retry = useCallback(() => {
-    void open();
-  }, [open]);
+    void openRef.current();
+  }, []);
 
+  // Context providers are the sanctioned manual-memoization exception
+  // (see CphProvider, usePdfPageState, usePdfViewerPrefs): identity feeds
+  // every consumer, and oxlint's jsx-no-constructed-context-values enforces it.
   const contextValue = useMemo(
     () => ({ documents, documentId, status, error, retry }),
     [documents, documentId, status, error, retry],

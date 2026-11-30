@@ -4,7 +4,7 @@ export interface CphSignal {
   value: string;
   delta: string;
   mark: string;
-  urgent?: boolean | undefined;
+  urgent?: boolean;
 }
 export function CphSignalTile({ label, value, delta, mark, urgent = false }: CphSignal) {
   return (
