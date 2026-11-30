@@ -32,6 +32,8 @@ export interface CphSplitPaneProps {
  * Resizable two-pane layout with an accessible drag divider and keyboard
  * resizing. The primary pane width is tracked as a percentage of the container
  * so it survives parent resizes and can be persisted by the consumer.
+ * Pointer Events unify mouse, touch, and pen input, so one set of handlers
+ * covers all drag input modalities.
  */
 export function CphSplitPane({
   primary,
@@ -61,15 +63,6 @@ export function CphSplitPane({
 
   const handleDividerPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const container = containerRef.current;
-    const primaryPane = primaryRef.current;
-    if (container === null || primaryPane === null) {
-      return;
-    }
-    const containerWidth = container.getBoundingClientRect().width;
-    if (containerWidth <= 0) {
-      return;
-    }
     setIsDragging(true);
   };
 
@@ -86,6 +79,8 @@ export function CphSplitPane({
     if (containerWidth <= 0) {
       return;
     }
+    // The divider hugs the leading edge of the primary pane in the flex row,
+    // so pointer x relative to the container maps linearly onto the percent.
     const next =
       ((event.clientX - primaryPane.getBoundingClientRect().left) / containerWidth) * 100;
     commit(next);
@@ -96,6 +91,16 @@ export function CphSplitPane({
   };
 
   const handleDividerKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Home") {
+      event.preventDefault();
+      commit(minPrimaryPercent);
+      return;
+    }
+    if (event.key === "End") {
+      event.preventDefault();
+      commit(maxPrimaryPercent);
+      return;
+    }
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
       return;
     }
