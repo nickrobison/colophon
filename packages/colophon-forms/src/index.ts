@@ -3,6 +3,7 @@ export * from "./components/Textarea/CphTextarea";
 export * from "./components/Choice/CphCheckbox";
 export * from "./components/Choice/CphRadio";
 export * from "./components/Select/CphSelect";
+export * from "./components/Tabs/CphTabs";
 export * from "./components/FormSection/CphFormSection";
 export * from "./components/FieldRow/CphFieldRow";
 export * from "./components/StepIndicator/CphStepIndicator";
