@@ -31,4 +31,6 @@ const meta: Meta<typeof DocumentSearch> = {
 };
 export default meta;
 type S = StoryObj<typeof DocumentSearch>;
-export const Ready: S = {};
+export const Ready: S = {
+  render: () => <DocumentSearch />,
+};
