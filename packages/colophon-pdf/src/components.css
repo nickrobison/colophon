@@ -189,3 +189,125 @@
 .cph-pdf-theme-toggle:hover {
   background: color-mix(in srgb, var(--cph-ink) 6%, transparent);
 }
+
+/* Outline panel — the document TOC sidebar. */
+.cph-pdf-outline {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--cph-space-3);
+  width: 16rem;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  padding: var(--cph-space-4);
+  border-right: 1px solid var(--cph-line);
+}
+
+.cph-pdf-outline__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cph-space-2);
+}
+
+.cph-pdf-outline__title {
+  font-size: var(--cph-pdf-type);
+  font-weight: 600;
+  line-height: var(--cph-pdf-leading);
+  color: var(--cph-ink);
+}
+
+.cph-pdf-outline__toggle {
+  min-height: 1.75rem;
+  padding: 0 var(--cph-space-2);
+  font-size: var(--cph-pdf-type);
+  color: var(--cph-ink-soft);
+}
+
+.cph-pdf-outline__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cph-pdf-outline__list[role="tree"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.cph-pdf-outline__entry {
+  justify-content: flex-start;
+  text-align: left;
+  color: var(--cph-ink-soft);
+  font-size: var(--cph-pdf-type);
+  line-height: var(--cph-pdf-leading);
+}
+
+.cph-pdf-outline__empty {
+  margin: 0;
+  color: var(--cph-ink-soft);
+  font-size: var(--cph-pdf-type);
+  line-height: var(--cph-pdf-leading);
+}
+
+/* Thumbnail panel — the page-thumbnail sidebar over a second stage lens. */
+.cph-pdf-thumbnails {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 7.5rem;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+}
+
+.cph-pdf-thumbnails__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cph-space-2);
+}
+
+.cph-pdf-thumbnails__title {
+  font-size: var(--cph-pdf-type);
+  font-weight: 600;
+  line-height: var(--cph-pdf-leading);
+  color: var(--cph-ink);
+}
+
+.cph-pdf-thumbnails__toggle {
+  min-height: 1.75rem;
+  padding: 0 var(--cph-space-2);
+  font-size: var(--cph-pdf-type);
+  color: var(--cph-ink-soft);
+}
+
+.cph-pdf-thumbnails__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.cph-pdf-thumbnails__thumb {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.cph-pdf-thumbnails__label {
+  position: absolute;
+  inset: auto 0 auto 0;
+  padding: var(--cph-space-1) var(--cph-space-2);
+  background: color-mix(in srgb, var(--cph-ink) 8%, transparent);
+  color: var(--cph-ink);
+  font-size: 0.625rem;
+  line-height: 1.2;
+}

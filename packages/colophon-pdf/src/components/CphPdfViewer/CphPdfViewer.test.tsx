@@ -54,6 +54,7 @@ vi.mock("@embedpdf/react", () => ({
   searchPlugin: () => ({}),
   outlinePlugin: () => ({}),
   annotationPlugin: () => ({}),
+  createCapabilityToken: () => ({ id: "cph-pdf-thumbnails" }),
 }));
 
 const readyDocument = {

@@ -9,6 +9,12 @@ export {
   type CphPdfToolGroupProps,
 } from "./components/CphPdfToolGroup/CphPdfToolGroup";
 export { CphPdfZoom, type CphPdfZoomProps } from "./components/CphPdfZoom/CphPdfZoom";
+export { CphPdfOutline, type CphPdfOutlineProps } from "./components/CphPdfOutline/CphPdfOutline";
+export {
+  CphPdfThumbnails,
+  type CphPdfThumbnailsProps,
+} from "./components/CphPdfThumbnails/CphPdfThumbnails";
+export { CPH_PDF_THUMBNAIL_TOKEN, createCphPdfThumbnailStagePlugin } from "./pdf/thumbnailStage";
 export { CphPdfDensity, type CphPdfDensityProps } from "./components/CphPdfDensity/CphPdfDensity";
 export {
   CphPdfThemeToggle,

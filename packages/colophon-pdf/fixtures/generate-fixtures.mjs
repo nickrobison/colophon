@@ -17,6 +17,7 @@ import {
   PDFHexString,
   PDFName,
   PDFNull,
+  PDFNumber,
   StandardFonts,
   rgb,
 } from "pdf-lib";
@@ -51,6 +52,25 @@ const PAGES = [
   },
 ];
 
+/** Nested outline tree: chapters with page-level entries beneath them. */
+const OUTLINE_TREE = [
+  {
+    title: "I · On the architecture of inquiry",
+    children: [{ title: "Knowledge does not arrive alone.", page: 1 }],
+  },
+  {
+    title: "II · Evidence and interpretation",
+    children: [
+      { title: "The ledger and the constellation.", page: 2 },
+      { title: "Neither view is sufficient by itself.", page: 2 },
+    ],
+  },
+  {
+    title: "III · A durable scholarly record",
+    children: [{ title: "Revision is part of the evidence.", page: 3 }],
+  },
+];
+
 const PAGE_WIDTH = 612;
 const PAGE_HEIGHT = 792;
 const MARGIN = 72;
@@ -74,29 +94,65 @@ function wrapText(text, font, size, maxWidth) {
   return lines;
 }
 
-/** Adds a flat, one-level outline pointing each item at its page. */
-function addOutline(document, titles) {
+/** Adds one outline item and its children; wires sibling links. */
+function addOutlineItem(context, parentRef, itemRef, node, pages, previousRef, nextRef) {
+  const item = PDFDict.withContext(context);
+  item.set(PDFName.of("Title"), PDFHexString.fromText(node.title));
+  item.set(PDFName.of("Parent"), parentRef);
+  if (previousRef !== null && previousRef !== undefined) item.set(PDFName.of("Prev"), previousRef);
+  if (nextRef !== null && nextRef !== undefined) item.set(PDFName.of("Next"), nextRef);
+
+  const children = node.children ?? [];
+  const childRefs = [];
+  children.forEach((child, childIndex) => {
+    const childRef = context.nextRef();
+    const lastIndex = children.length - 1;
+    addOutlineItem(
+      context,
+      itemRef,
+      childRef,
+      child,
+      pages,
+      childIndex > 0 ? childRefs[childIndex - 1] : null,
+      childIndex < lastIndex ? (childRefs[childIndex + 1] ?? null) : null,
+    );
+    childRefs.push(childRef);
+  });
+  if (childRefs.length > 0) {
+    item.set(PDFName.of("First"), childRefs[0]);
+    item.set(PDFName.of("Last"), childRefs[childRefs.length - 1]);
+    item.set(PDFName.of("Count"), PDFNumber.of(childRefs.length));
+  }
+
+  if (node.page != null) {
+    const destination = PDFArray.withContext(context);
+    destination.push(pages[node.page - 1].ref, PDFName.of("XYZ"), PDFNull, PDFNull, PDFNull);
+    item.set(PDFName.of("Dest"), destination);
+  }
+
+  context.assign(itemRef, item);
+}
+
+/** Adds the document's nested outline tree. */
+function addOutline(document, tree) {
   const { context, catalog } = document;
   const pages = document.getPages();
   const rootRef = context.nextRef();
-  const itemRefs = titles.map(() => context.nextRef());
+  const root = context.obj({ Type: PDFName.of("Outlines"), Count: tree.length });
 
-  const root = context.obj({ Type: PDFName.of("Outlines"), Count: titles.length });
-
-  titles.forEach((title, index) => {
-    const item = PDFDict.withContext(context);
-    item.set(PDFName.of("Title"), PDFHexString.fromText(title));
-    item.set(PDFName.of("Parent"), rootRef);
-    const destination = PDFArray.withContext(context);
-    destination.push(pages[index].ref, PDFName.of("XYZ"), PDFNull, PDFNull, PDFNull);
-    item.set(PDFName.of("Dest"), destination);
-    if (index > 0) item.set(PDFName.of("Prev"), itemRefs[index - 1]);
-    if (index < titles.length - 1) item.set(PDFName.of("Next"), itemRefs[index + 1]);
-    context.assign(itemRefs[index], item);
+  const topLevelRefs = tree.map(() => context.nextRef());
+  topLevelRefs.forEach((ref, index) => {
+    addOutlineItem(
+      context,
+      rootRef,
+      ref,
+      tree[index],
+      pages,
+      index > 0 ? topLevelRefs[index - 1] : null,
+      index < tree.length - 1 ? topLevelRefs[index + 1] : null,
+    );
   });
 
-  root.set(PDFName.of("First"), itemRefs[0]);
-  root.set(PDFName.of("Last"), itemRefs[itemRefs.length - 1]);
   context.assign(rootRef, root);
   catalog.set(PDFName.of("Outlines"), rootRef);
   catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));
@@ -146,10 +202,7 @@ async function buildBasicPdf() {
     });
   }
 
-  addOutline(
-    document,
-    PAGES.map((page) => page.title),
-  );
+  addOutline(document, OUTLINE_TREE);
 
   return document.save();
 }
