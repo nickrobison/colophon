@@ -91,16 +91,18 @@ describe("CphPdfViewerPrefsProvider", () => {
     expect(shell).toHaveAttribute("data-theme", "light");
   });
 
-  it("registers the placeholder tools only when the interaction plugin lacks them", () => {
+  it("registers the comment placeholder only when the interaction plugin lacks it", () => {
     mocks.interaction.hasTool.mockImplementation((id) => id === "pointer");
     renderPrefs();
     expect(mocks.interaction.registerTool).toHaveBeenCalledWith({
-      id: "highlight",
-      cursor: "crosshair",
-    });
-    expect(mocks.interaction.registerTool).toHaveBeenCalledWith({
       id: "comment",
       cursor: "pointer",
+    });
+    // The real highlight tool is registered by the annotation plugin itself;
+    // the prefs provider no longer registers placeholder tools for it.
+    expect(mocks.interaction.registerTool).not.toHaveBeenCalledWith({
+      id: "highlight",
+      cursor: "crosshair",
     });
 
     mocks.interaction.hasTool.mockReset();
@@ -117,6 +119,17 @@ describe("CphPdfViewerPrefsProvider", () => {
 
     await user.click(screen.getByText("tool-highlight"));
     expect(mocks.interaction.activateTool).toHaveBeenCalledWith("highlight");
+  });
+
+  it("keeps the current tool when the plugin set lacks the requested one", async () => {
+    const user = userEvent.setup();
+    mocks.interaction.hasTool.mockImplementation((id) => id !== "highlight");
+    renderPrefs();
+    expect(screen.getByTestId("tool")).toHaveTextContent("read");
+
+    await user.click(screen.getByText("tool-highlight"));
+    expect(mocks.interaction.activateTool).not.toHaveBeenCalled();
+    expect(screen.getByTestId("tool")).toHaveTextContent("read");
   });
 
   it("reports null while a non-v1 tool is active", () => {

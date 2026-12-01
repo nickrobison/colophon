@@ -10,9 +10,9 @@ export type CphPdfTheme = "light" | "dark";
 /**
  * The single source of the v1 tool → interaction-plugin tool-id mapping. `read`
  * maps to the interaction plugin's built-in `pointer` tool (text selection +
- * link navigation). `highlight`/`comment` are placeholder ids registered by
- * `CphPdfViewerPrefsProvider` so the switcher works before plans 08–09 add
- * real tool behavior — they carry no pointer handlers yet.
+ * link navigation). The `highlight` tool id is the annotation plugin's real
+ * markup tool; the `comment` id is a bare placeholder until plan 09 adds the
+ * comment behavior.
  */
 export const TOOL_IDS: Record<CphPdfTool, string> = {
   read: "pointer",
