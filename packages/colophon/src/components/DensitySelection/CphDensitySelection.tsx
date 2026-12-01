@@ -33,7 +33,7 @@ export function CphDensitySelection({
   onDensityChange,
   label = "Density",
   className,
-}: CphDensitySelectionProps) {
+}: Readonly<CphDensitySelectionProps>) {
   const { density: contextDensity, setDensity } = useCphDensity();
   const isControlled = density !== undefined;
   const selectedValue = isControlled ? density : contextDensity;
