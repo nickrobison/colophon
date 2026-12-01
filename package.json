@@ -2,6 +2,9 @@
   "name": "@nickrobison/colophon-workspace",
   "version": "0.0.0",
   "private": true,
+  "keywords": [
+    "tanstack-intent"
+  ],
   "type": "module",
   "scripts": {
     "build": "pnpm -r build",
@@ -14,7 +17,7 @@
     "test:storybook": "pnpm --filter @nickrobison/colophon test-storybook",
     "storybook:demo": "pnpm --filter @nickrobison/colophon-demo storybook",
     "demo": "pnpm --filter @nickrobison/colophon-demo dev",
-    "validate:skills": "intent validate ./packages/colophon/skills"
+    "validate:skills": "intent validate ./packages"
   },
   "devDependencies": {
     "@tailwindcss/vite": "catalog:",

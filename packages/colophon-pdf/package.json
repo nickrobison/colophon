@@ -6,11 +6,13 @@
     "design-system",
     "document-viewer",
     "embedpdf",
-    "pdf"
+    "pdf",
+    "tanstack-intent"
   ],
   "license": "MIT",
   "files": [
     "src",
+    "skills",
     "README.md",
     "LICENSE.md"
   ],
