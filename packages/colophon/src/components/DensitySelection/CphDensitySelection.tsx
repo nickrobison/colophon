@@ -18,7 +18,7 @@ export interface CphDensitySelectionProps {
   onDensityChange?: (density: CphDensity) => void;
   /** Accessible name for the group; default `"Density"`. */
   label?: string;
-  /** Extra class names for the group. Default `"cph-density"`. */
+  /** Extra class names for the group; merged with the base `cph-density` class. */
   className?: string | undefined;
 }
 
@@ -32,7 +32,7 @@ export function CphDensitySelection({
   density,
   onDensityChange,
   label = "Density",
-  className = "cph-density",
+  className,
 }: CphDensitySelectionProps) {
   const { density: contextDensity, setDensity } = useCphDensity();
   const isControlled = density !== undefined;
@@ -43,12 +43,14 @@ export function CphDensitySelection({
     onDensityChange?.(next);
   };
 
+  const groupClassName = ["cph-density", className].filter(Boolean).join(" ");
+
   const groupProps: CphToggleButtonGroupProps<CphDensity> = {
     label,
     value: selectedValue,
     onChange: handleChange,
     options: DENSITY_OPTIONS,
-    className,
+    className: groupClassName,
   };
 
   return <CphToggleButtonGroup {...groupProps} />;

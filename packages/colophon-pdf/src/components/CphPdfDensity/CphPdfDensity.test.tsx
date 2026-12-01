@@ -1,3 +1,4 @@
+import { CphProvider } from "@nickrobison/colophon";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,9 +28,11 @@ vi.mock("@embedpdf/react", () => ({
 
 function renderDensity(props: Record<string, unknown> = {}) {
   const { container } = render(
-    <CphPdfViewerPrefsProvider {...props}>
-      <CphPdfDensity />
-    </CphPdfViewerPrefsProvider>,
+    <CphProvider>
+      <CphPdfViewerPrefsProvider {...props}>
+        <CphPdfDensity />
+      </CphPdfViewerPrefsProvider>
+    </CphProvider>,
   );
   return { shell: container.querySelector(".cph-pdf-viewer__shell") };
 }

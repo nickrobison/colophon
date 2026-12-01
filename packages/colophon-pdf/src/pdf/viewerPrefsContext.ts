@@ -1,9 +1,10 @@
+import type { CphDensity } from "@nickrobison/colophon";
 import { createContext, useContext } from "react";
 
 /** The v1 annotation tools (behavior itself lands in plans 08–09). */
 export type CphPdfTool = "read" | "highlight" | "comment";
 /** Density presets; the values colophon's tokens respond to via `data-density`. */
-export type CphPdfDensityPreset = "comfortable" | "compact" | "dense";
+export type CphPdfDensityPreset = CphDensity;
 export type CphPdfTheme = "light" | "dark";
 
 /**

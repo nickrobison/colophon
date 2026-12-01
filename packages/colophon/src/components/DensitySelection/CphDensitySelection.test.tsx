@@ -19,11 +19,21 @@ describe("CphDensitySelection", () => {
     expect(screen.getByRole("radio", { name: "Dense density" })).toBeInTheDocument();
   });
 
-  it("marks Comfortable selected by default and switches via the group", async () => {
-    const user = userEvent.setup();
+  it("renders a radiogroup labelled with a custom label", () => {
     render(
       <CphProvider>
-        <CphDensitySelection />
+        <CphDensitySelection label="Display density" />
+      </CphProvider>,
+    );
+    expect(screen.getByRole("radiogroup", { name: "Display density" })).toBeInTheDocument();
+  });
+
+  it("marks Comfortable selected by default and switches via the group", async () => {
+    const user = userEvent.setup();
+    const onDensityChange = vi.fn();
+    render(
+      <CphProvider>
+        <CphDensitySelection onDensityChange={onDensityChange} />
       </CphProvider>,
     );
     expect(screen.getByRole("radio", { name: "Relaxed density" })).toHaveAttribute(
@@ -32,6 +42,7 @@ describe("CphDensitySelection", () => {
     );
 
     await user.click(screen.getByRole("radio", { name: "Dense density" }));
+    expect(onDensityChange).toHaveBeenCalledWith("dense");
     expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "dense");
     expect(screen.getByRole("radio", { name: "Dense density" })).toHaveAttribute(
       "aria-checked",
