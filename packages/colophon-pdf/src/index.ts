@@ -58,6 +58,10 @@ export {
   CphPdfSaveState,
   type CphPdfSaveStateProps,
 } from "./components/CphPdfSaveState/CphPdfSaveState";
+export {
+  CphPdfComments,
+  type CphPdfCommentsProps,
+} from "./components/CphPdfComments/CphPdfComments";
 
 // EmbedPDF headless hooks, re-exported so consumers never import the engine
 // package directly. These must be used inside <CphPdfViewer>.
