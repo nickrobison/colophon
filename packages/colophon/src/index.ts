@@ -24,6 +24,7 @@ export * from "./components/SignalTile/SignalTile";
 export * from "./components/KnowledgeGraph/KnowledgeGraph";
 export * from "./components/InsightPanel/InsightPanel";
 export * from "./components/DensityToggle/DensityToggle";
+export * from "./components/DensitySelection/CphDensitySelection";
 export * from "./components/ToggleButtonGroup/CphToggleButtonGroup";
 export * from "./components/FieldNote/FieldNote";
 export * from "./components/Meter/Meter";

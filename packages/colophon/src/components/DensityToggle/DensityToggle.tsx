@@ -1,31 +1,11 @@
 import { ToggleButton } from "react-aria-components";
 
-import { useCphDensity, useCphTheme, type CphDensity } from "../../theme/cphContext";
+import { useCphTheme } from "../../theme/cphContext";
+import { CphDensitySelection } from "../DensitySelection/CphDensitySelection";
 import { CphIcon } from "../Icon/CphIcon";
-import { CphToggleButtonGroup } from "../ToggleButtonGroup/CphToggleButtonGroup";
-
-const DENSITIES: { mode: CphDensity; label: string; aria: string }[] = [
-  { mode: "comfortable", label: "R", aria: "Relaxed density" },
-  { mode: "compact", label: "C", aria: "Compact density" },
-  { mode: "dense", label: "D", aria: "Dense density" },
-];
 
 export function CphDensityToggle() {
-  const { density, setDensity } = useCphDensity();
-  return (
-    <CphToggleButtonGroup<CphDensity>
-      label="Display density"
-      value={density}
-      onChange={setDensity}
-      className="cph-density"
-      options={DENSITIES.map(({ mode, label, aria }) => ({
-        value: mode,
-        label,
-        ariaLabel: aria,
-        className: "cph-density__btn",
-      }))}
-    />
-  );
+  return <CphDensitySelection label="Display density" />;
 }
 
 export function CphThemeToggle() {

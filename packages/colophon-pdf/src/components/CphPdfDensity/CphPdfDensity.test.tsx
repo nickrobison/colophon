@@ -39,15 +39,17 @@ beforeEach(() => {
 });
 
 describe("CphPdfDensity", () => {
-  it("renders a select labelled Density with the three presets", async () => {
-    const user = userEvent.setup();
+  it("renders a radiogroup labelled Density with the three presets", () => {
     renderDensity();
-    expect(screen.getByRole("group", { name: "Density" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Density" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button"));
-    expect(screen.getByRole("option", { name: "Comfortable" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Compact" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Dense" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Relaxed density" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Compact density" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Dense density" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Relaxed density" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   });
 
   it("writes the choice to the shell as data-density", async () => {
@@ -55,9 +57,8 @@ describe("CphPdfDensity", () => {
     const { shell } = renderDensity();
     expect(shell).toHaveAttribute("data-density", "comfortable");
 
-    await user.click(screen.getByRole("button"));
-    await user.click(screen.getByRole("option", { name: "Compact" }));
-    expect(shell).toHaveAttribute("data-density", "compact");
+    await user.click(screen.getByRole("radio", { name: "Dense density" }));
+    expect(shell).toHaveAttribute("data-density", "dense");
   });
 
   it("lets a controlled density prop win and reports changes", async () => {
@@ -66,8 +67,7 @@ describe("CphPdfDensity", () => {
     const { shell } = renderDensity({ density: "dense", onDensityChange });
     expect(shell).toHaveAttribute("data-density", "dense");
 
-    await user.click(screen.getByRole("button"));
-    await user.click(screen.getByRole("option", { name: "Compact" }));
+    await user.click(screen.getByRole("radio", { name: "Compact density" }));
     expect(onDensityChange).toHaveBeenCalledWith("compact");
     expect(shell).toHaveAttribute("data-density", "dense"); // controlled: unchanged
   });
