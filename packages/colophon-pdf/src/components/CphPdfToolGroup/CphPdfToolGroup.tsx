@@ -5,7 +5,7 @@ import { useCphPdfViewerPrefs, type CphPdfTool } from "../../pdf/viewerPrefsCont
 export interface CphPdfToolGroupProps {
   /**
    * Controlled active tool; omit for the context default (the interaction
-   * plugin's active tool). `undefined` selects nothing.
+   * plugin's active tool). `null` selects nothing.
    */
   tool?: CphPdfTool | null;
   /** Controlled: fired when the user activates a tool. */
@@ -36,7 +36,6 @@ const DEFAULT_LABELS: Record<CphPdfTool, string> = {
 export function CphPdfToolGroup({ tool, onToolChange, labels, className }: CphPdfToolGroupProps) {
   const { tool: contextTool, setTool } = useCphPdfViewerPrefs();
   const effectiveTool = tool !== undefined ? tool : contextTool;
-  const selectedValue = effectiveTool ?? undefined;
 
   const handleChange = (next: CphPdfTool) => {
     setTool(next);
@@ -54,7 +53,7 @@ export function CphPdfToolGroup({ tool, onToolChange, labels, className }: CphPd
   return (
     <CphToggleButtonGroup<CphPdfTool>
       label="Tools"
-      value={selectedValue}
+      value={effectiveTool}
       onChange={handleChange}
       orientation="horizontal"
       className={["cph-pdf-tool-group", className].filter(Boolean).join(" ")}

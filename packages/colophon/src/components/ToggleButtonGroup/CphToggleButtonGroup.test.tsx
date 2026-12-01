@@ -62,6 +62,18 @@ describe("CphToggleButtonGroup", () => {
     expect(screen.getByRole("radio", { name: "C" })).toHaveAttribute("aria-checked", "true");
   });
 
+  it("ignores re-selection of the already-selected option", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderGroup({ defaultValue: "comfortable", onChange });
+    const radio = screen.getByRole("radio", { name: "R" });
+    expect(radio).toHaveAttribute("aria-checked", "true");
+
+    await user.click(radio);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(radio).toHaveAttribute("aria-checked", "true");
+  });
+
   it("supports per-option accessible labels", () => {
     render(
       <CphToggleButtonGroup<string>

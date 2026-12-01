@@ -113,6 +113,19 @@ describe("CphPdfToolGroup", () => {
     expect(screen.getByRole("radio", { name: "Comment" })).toHaveAttribute("aria-checked", "true");
   });
 
+  it("treats a controlled null tool as an empty selection", async () => {
+    const user = userEvent.setup();
+    const onToolChange = vi.fn();
+    renderGroup({ tool: null, onToolChange });
+
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).toHaveAttribute("aria-checked", "false");
+    }
+
+    await user.click(screen.getByRole("radio", { name: "Highlight" }));
+    expect(onToolChange).toHaveBeenCalledWith("highlight");
+  });
+
   it("exposes custom labels when provided", () => {
     renderGroup({ labels: { read: "Browse" } });
     expect(screen.getByRole("radio", { name: "Browse" })).toBeInTheDocument();

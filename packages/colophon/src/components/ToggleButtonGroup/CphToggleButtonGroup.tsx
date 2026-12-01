@@ -15,8 +15,8 @@ export interface CphToggleButtonOption<T extends string = string> {
 export interface CphToggleButtonGroupProps<T extends string = string> {
   /** Accessible name for the group. */
   label: string;
-  /** Controlled selected value; omit for uncontrolled (uses {@link CphToggleButtonGroupProps.defaultValue}). */
-  value?: T | undefined;
+  /** Controlled selected value; `null` for none; omit for uncontrolled (uses {@link CphToggleButtonGroupProps.defaultValue}). */
+  value?: T | null | undefined;
   /** Uncontrolled initial value. */
   defaultValue?: T | undefined;
   /** Fired when a value is selected. */
@@ -56,7 +56,7 @@ export function CphToggleButtonGroup<T extends string>({
     onChange?.(next);
   };
 
-  const selectedKeys = selectedValue === undefined ? [] : [selectedValue];
+  const selectedKeys = selectedValue === null || selectedValue === undefined ? [] : [selectedValue];
 
   return (
     <ToggleButtonGroup
@@ -71,7 +71,7 @@ export function CphToggleButtonGroup<T extends string>({
         <ToggleButton
           key={option.value}
           id={option.value}
-          aria-label={option.ariaLabel ?? option.label}
+          {...(option.ariaLabel !== undefined ? { "aria-label": option.ariaLabel } : {})}
           {...(option.className !== undefined ? { className: option.className } : {})}
         >
           {option.label}
