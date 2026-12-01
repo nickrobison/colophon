@@ -82,7 +82,7 @@ describe("CphSearchResults", () => {
     }));
     render(<CphSearchResults query="invoice" status="complete" results={many} maxResults={2} />);
     expect(screen.getByText("5 results")).toBeVisible();
-    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(screen.getAllByRole("option")).toHaveLength(2);
   });
 
   it("navigates matches through the next/previous handlers", async () => {

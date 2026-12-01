@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { TabPanel } from "react-aria-components";
 
 import { CphMenubar } from "../src/components/Nav/Menubar";
 const items = [
@@ -14,4 +15,14 @@ const meta: Meta<typeof CphMenubar> = {
 };
 export default meta;
 type S = StoryObj<typeof CphMenubar>;
-export const Default: S = {};
+export const Default: S = {
+  render: (args) => (
+    <CphMenubar {...args}>
+      {items.map((item) => (
+        <TabPanel key={item.id} id={item.id}>
+          {item.label} actions
+        </TabPanel>
+      ))}
+    </CphMenubar>
+  ),
+};

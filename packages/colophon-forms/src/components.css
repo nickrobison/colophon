@@ -424,7 +424,7 @@
 
 .cph-steps__item--current .cph-steps__marker {
   border-color: var(--cph-orange);
-  color: var(--cph-orange);
+  color: var(--cph-orange-dark);
 }
 
 .cph-steps__label {
@@ -440,7 +440,7 @@
 }
 
 .cph-steps__item--current .cph-steps__label {
-  color: var(--cph-orange);
+  color: var(--cph-orange-dark);
   font-weight: 600;
 }
 
@@ -486,14 +486,14 @@
 }
 
 .cph-form__submit {
-  background: var(--cph-orange);
-  border: 1px solid var(--cph-orange);
+  background: var(--cph-orange-dark);
+  border: 1px solid var(--cph-orange-dark);
   color: var(--cph-paper-raised);
 }
 
 .cph-form__submit:hover:not([data-disabled]) {
-  background: var(--cph-orange-dark);
-  border-color: var(--cph-orange-dark);
+  background: color-mix(in srgb, var(--cph-orange-dark) 88%, var(--cph-ink));
+  border-color: color-mix(in srgb, var(--cph-orange-dark) 88%, var(--cph-ink));
 }
 
 .cph-form__submit:focus-visible,

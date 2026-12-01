@@ -95,7 +95,7 @@ describe("CphPdfSearch", () => {
     const onResultSelect = vi.fn();
     const user = userEvent.setup();
     render(<CphPdfSearch query="invoice" status="complete" onResultSelect={onResultSelect} />);
-    await user.click(screen.getByText("Page 1").closest("button")!);
+    await user.click(screen.getByText("Page 1").closest("li")!);
     await waitFor(() => expect(mocks.search.goToHit).toHaveBeenCalled());
     expect(mocks.goTo).toHaveBeenCalledWith(1);
     expect(mocks.search.clear).toHaveBeenCalled();

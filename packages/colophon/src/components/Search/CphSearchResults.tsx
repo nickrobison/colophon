@@ -129,13 +129,17 @@ export function CphSearchResults({
                 role="option"
                 aria-selected={selected}
                 aria-disabled={result.disabled ?? false}
-              >
-                <CphButton
-                  variant="nav"
-                  isDisabled={result.disabled ?? false}
-                  onPress={() => {
+                onClick={() => {
+                  if (!result.disabled) onResultSelect?.(result);
+                }}
+                onKeyDown={(event) => {
+                  if ((event.key === "Enter" || event.key === " ") && !result.disabled) {
+                    event.preventDefault();
                     onResultSelect?.(result);
-                  }}
+                  }
+                }}
+              >
+                <div
                   className={["cph-search__result", selected ? "cph-search__result--active" : ""]
                     .filter(Boolean)
                     .join(" ")}
@@ -146,7 +150,7 @@ export function CphSearchResults({
                   {result.meta ? (
                     <span className="cph-search__result-meta">{result.meta}</span>
                   ) : null}
-                </CphButton>
+                </div>
               </li>
             );
           })}
