@@ -87,7 +87,7 @@ export function CphSortFilterSheet({
         className={composeClassName("cph-table__sheet-overlay", undefined)}
       >
         <Modal className={composeClassName("cph-table__sheet-modal", undefined)}>
-          <div aria-modal="true" data-testid="sort-filter-sheet-modal">
+          <div data-testid="sort-filter-sheet-modal">
             <Dialog
               {...dataAttrs}
               className={dialogClassName}
@@ -116,9 +116,7 @@ export function CphSortFilterSheet({
                   {description}
                 </p>
               )}
-              <div className="cph-table__sheet-content" aria-modal="true">
-                {children}
-              </div>
+              <div className="cph-table__sheet-content">{children}</div>
               <div className="cph-table__sheet-actions">
                 <Button className="cph-table__sheet-action-btn" onPress={handleClose} slot="close">
                   Done

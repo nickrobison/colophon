@@ -1,4 +1,4 @@
-import type { Key } from "react";
+import type { Key, ReactNode } from "react";
 import { Tab, TabList, Tabs } from "react-aria-components";
 
 import { CphIcon, type CphIconName } from "../Icon/CphIcon";
@@ -13,6 +13,8 @@ export interface CphMenubarProps {
   "aria-label": string;
   selectedId?: string;
   onSelect?: (id: string) => void;
+  /** Optional tab panels, keyed by item id, rendered inside the Tabs. */
+  children?: ReactNode;
 }
 
 /**
@@ -24,6 +26,7 @@ export function CphMenubar({
   "aria-label": ariaLabel,
   selectedId,
   onSelect,
+  children,
 }: CphMenubarProps) {
   return (
     <Tabs
@@ -42,6 +45,7 @@ export function CphMenubar({
           </Tab>
         ))}
       </TabList>
+      {children}
     </Tabs>
   );
 }

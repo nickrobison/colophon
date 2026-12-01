@@ -22,13 +22,14 @@ describe("CphSortFilterSheet", () => {
     expect(screen.getByTestId("sort-filter-sheet")).toBeInTheDocument();
   });
 
-  it("sheet has aria-modal=true when open", async () => {
+  it("renders dialog semantics when open", async () => {
     const user = userEvent.setup();
     render(<CphSortFilterSheet {...defaultProps} />);
     await user.click(screen.getByTestId("trigger"));
     const sheet = screen.getByTestId("sort-filter-sheet");
-    // React Aria Components places aria-modal on Modal and role=dialog on Dialog.
-    expect(screen.getByTestId("sort-filter-sheet-modal")).toHaveAttribute("aria-modal", "true");
+    // axe's aria-allowed-attr rejects aria-modal on plain divs; modal behavior
+    // (focus trap, Escape, sibling aria-hidden) comes from RAC's ModalOverlay.
+    expect(screen.getByTestId("sort-filter-sheet-modal")).not.toHaveAttribute("aria-modal");
     expect(sheet).toHaveAttribute("role", "dialog");
   });
 

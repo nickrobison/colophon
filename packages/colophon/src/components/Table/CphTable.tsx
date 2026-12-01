@@ -27,7 +27,9 @@ export function CphTable({ rows }: { rows: CphRow[] }) {
         </colgroup>
         <thead>
           <tr>
-            <th aria-label="Expand" />
+            <th>
+              <span className="cph-sr-only">Expand</span>
+            </th>
             <th>Inquiry</th>
             <th>Researcher</th>
             <th>Sources</th>

@@ -12,6 +12,6 @@ const preview: Preview = {
       </CphProvider>
     ),
   ],
-  parameters: { a11y: { test: "todo" } },
+  parameters: { a11y: { test: "error" } },
 };
 export default preview;
