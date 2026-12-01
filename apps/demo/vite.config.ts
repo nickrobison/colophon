@@ -3,7 +3,7 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-const pkg = path.resolve(__dirname, "../../packages/colophon");
+const pkg = path.resolve(import.meta.dirname, "../../packages/colophon");
 export default defineConfig(({ command }) => ({
   plugins: [
     react({ compiler: command === "build" ? { logDiagnostics: true } : false }),
@@ -21,19 +21,31 @@ export default defineConfig(({ command }) => ({
       },
       {
         find: "@nickrobison/colophon-forms",
-        replacement: path.resolve(__dirname, "../../packages/colophon-forms/src/index.ts"),
+        replacement: path.resolve(
+          import.meta.dirname,
+          "../../packages/colophon-forms/src/index.ts",
+        ),
       },
       {
         find: "@nickrobison/colophon-table/components.css",
-        replacement: path.resolve(__dirname, "../../packages/colophon-table/src/components.css"),
+        replacement: path.resolve(
+          import.meta.dirname,
+          "../../packages/colophon-table/src/components.css",
+        ),
       },
       {
         find: "@nickrobison/colophon-table/table-tokens.css",
-        replacement: path.resolve(__dirname, "../../packages/colophon-table/src/table-tokens.css"),
+        replacement: path.resolve(
+          import.meta.dirname,
+          "../../packages/colophon-table/src/table-tokens.css",
+        ),
       },
       {
         find: "@nickrobison/colophon-table",
-        replacement: path.resolve(__dirname, "../../packages/colophon-table/src/index.ts"),
+        replacement: path.resolve(
+          import.meta.dirname,
+          "../../packages/colophon-table/src/index.ts",
+        ),
       },
       { find: "@nickrobison/colophon", replacement: path.join(pkg, "src/index.ts") },
     ],
