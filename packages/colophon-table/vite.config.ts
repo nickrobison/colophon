@@ -1,4 +1,4 @@
-import { createLibViteConfig } from "../../tools/config/vite-lib.base";
+import { createLibViteConfig } from "../../tools/config/vite-lib.base.ts";
 
 export default createLibViteConfig({
   dirname: import.meta.dirname,
