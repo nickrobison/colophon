@@ -44,7 +44,7 @@ export function CphToggleButtonGroup<T extends string>({
   options,
   orientation = "horizontal",
   className,
-}: CphToggleButtonGroupProps<T>) {
+}: Readonly<CphToggleButtonGroupProps<T>>) {
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState<T | undefined>(defaultValue);
   const selectedValue = isControlled ? value : internalValue;
