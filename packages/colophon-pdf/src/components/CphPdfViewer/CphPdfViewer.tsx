@@ -18,6 +18,8 @@ import {
 import { CphButton } from "@nickrobison/colophon";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { CphPdfAnnotationsProvider } from "../../pdf/annotations";
+import type { CphPdfAnnotationAdapter } from "../../pdf/annotationsContext";
 import { CphPdfContext, type CphPdfViewerStatus } from "../../pdf/context";
 import { createCphPdfEngine } from "../../pdf/engine";
 import { CphPdfPageStateProvider } from "../../pdf/pageState";
@@ -72,6 +74,10 @@ export interface CphPdfViewerProps {
    */
   children?: ReactNode;
   className?: string;
+  /**
+   * Consumer-supplied annotation persistence backend. Default: in-memory.
+   */
+  annotationAdapter?: CphPdfAnnotationAdapter | undefined;
 }
 
 // The error case is deliberately absent: failures are announced by the
@@ -127,6 +133,7 @@ interface CphPdfDocumentHostProps {
   maxZoom?: number;
   children?: ReactNode;
   className?: string;
+  annotationAdapter?: CphPdfAnnotationAdapter | undefined;
 }
 
 /**
@@ -148,6 +155,7 @@ function CphPdfDocumentHost({
   maxZoom,
   children,
   className,
+  annotationAdapter,
 }: CphPdfDocumentHostProps) {
   const documents = useDocuments();
   const [status, setStatus] = useState<CphPdfViewerStatus>("loading");
@@ -289,16 +297,18 @@ function CphPdfDocumentHost({
               {...(page === undefined ? {} : { page })}
               {...(onPageChange === undefined ? {} : { onPageChange })}
             >
-              <CphPdfViewerPrefsProvider
-                {...(density === undefined ? {} : { density })}
-                {...(onDensityChange === undefined ? {} : { onDensityChange })}
-                {...(theme === undefined ? {} : { theme })}
-                {...(onThemeChange === undefined ? {} : { onThemeChange })}
-                {...(minZoom === undefined ? {} : { minZoom })}
-                {...(maxZoom === undefined ? {} : { maxZoom })}
-              >
-                {children}
-              </CphPdfViewerPrefsProvider>
+              <CphPdfAnnotationsProvider adapter={annotationAdapter}>
+                <CphPdfViewerPrefsProvider
+                  {...(density === undefined ? {} : { density })}
+                  {...(onDensityChange === undefined ? {} : { onDensityChange })}
+                  {...(theme === undefined ? {} : { theme })}
+                  {...(onThemeChange === undefined ? {} : { onThemeChange })}
+                  {...(minZoom === undefined ? {} : { minZoom })}
+                  {...(maxZoom === undefined ? {} : { maxZoom })}
+                >
+                  {children}
+                </CphPdfViewerPrefsProvider>
+              </CphPdfAnnotationsProvider>
             </CphPdfPageStateProvider>
           </DocumentScope>
         </CphPdfContext.Provider>
@@ -337,6 +347,7 @@ export function CphPdfViewer({
   maxZoom,
   children,
   className,
+  annotationAdapter,
 }: CphPdfViewerProps) {
   const defaultPlugins = createDefaultPlugins();
   const activePlugins = plugins ?? defaultPlugins;
@@ -361,6 +372,7 @@ export function CphPdfViewer({
         {...(minZoom === undefined ? {} : { minZoom })}
         {...(maxZoom === undefined ? {} : { maxZoom })}
         {...(className === undefined ? {} : { className })}
+        annotationAdapter={annotationAdapter}
       >
         {children}
       </CphPdfDocumentHost>

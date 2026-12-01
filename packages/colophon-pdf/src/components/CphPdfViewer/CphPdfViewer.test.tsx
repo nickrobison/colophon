@@ -54,6 +54,23 @@ vi.mock("@embedpdf/react", () => ({
   searchPlugin: () => ({}),
   outlinePlugin: () => ({}),
   annotationPlugin: () => ({}),
+  useAnnotation: () => ({
+    list: vi.fn(() => [] as unknown[]),
+    get: vi.fn(),
+    getStatus: vi.fn(),
+  }),
+  useAnnotationEvent: () => () => {},
+  usePageList: () => [
+    {
+      ref: { kind: "objectNumber", objectNumber: 11 },
+      index: 0,
+      size: { width: 612, height: 792 },
+    },
+  ],
+  annotationKey: (ref: { kind: string; objectNumber?: number; baseIndex?: number }) =>
+    ref.kind === "objectNumber" ? `obj:${ref.objectNumber}` : `base:?`,
+  encodePageKey: (ref: { kind: string; objectNumber?: number }) =>
+    ref.kind === "objectNumber" ? `obj:${ref.objectNumber}` : "?",
   createCapabilityToken: () => ({ id: "cph-pdf-thumbnails" }),
 }));
 

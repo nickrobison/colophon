@@ -36,6 +36,14 @@
   clip-path: inset(50%);
 }
 
+.cph-pdf-save-state {
+  margin: 0;
+  padding: var(--cph-space-3) var(--cph-space-4);
+  color: var(--cph-ink-soft);
+  font-size: var(--cph-pdf-type);
+  line-height: var(--cph-pdf-leading);
+}
+
 .cph-pdf-viewer__error {
   display: flex;
   flex-direction: column;
