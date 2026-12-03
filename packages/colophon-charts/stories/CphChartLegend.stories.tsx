@@ -1,3 +1,4 @@
+import { CphProvider } from "@nickrobison/colophon";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { CphChartLegend } from "../src/index";
@@ -31,4 +32,13 @@ export const Hidden: Story = {
       ]}
     />
   ),
+};
+
+export const Dark: Story = {
+  render: (args) => (
+    <CphProvider defaultTheme="dark">
+      <CphChartLegend {...args} />
+    </CphProvider>
+  ),
+  args: { series: visibleSeries },
 };
