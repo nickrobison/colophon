@@ -4,7 +4,9 @@ import { useState } from "react";
 import fixtureUrl from "../fixtures/basic.pdf?url";
 import {
   CphPdfDensity,
+  CphPdfFullscreen,
   CphPdfPageNav,
+  CphPdfRotate,
   CphPdfStage,
   CphPdfThemeToggle,
   CphPdfToolGroup,
@@ -37,6 +39,8 @@ function Toolbar({ minZoom, maxZoom, step, tool, onToolChange }: ToolbarProps) {
       />
       <CphPdfDensity />
       <CphPdfThemeToggle />
+      <CphPdfRotate />
+      <CphPdfFullscreen />
     </div>
   );
 }

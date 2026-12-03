@@ -1,5 +1,5 @@
 import type { DocumentsCapability } from "@embedpdf/react";
-import { createContext, useContext } from "react";
+import { createContext, useContext, type RefObject } from "react";
 
 /** Lifecycle of the document the viewer is opening. */
 export type CphPdfViewerStatus = "loading" | "ready" | "error";
@@ -15,6 +15,8 @@ export interface CphPdfViewerContextValue {
   error: Error | null;
   /** Re-open the document after a failure. */
   retry: () => void;
+  /** Ref to the viewer root element, for the fullscreen host. */
+  viewerHostRef: RefObject<HTMLDivElement | null>;
 }
 
 export const CphPdfContext = createContext<CphPdfViewerContextValue | null>(null);

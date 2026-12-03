@@ -9,6 +9,15 @@ export {
   type CphPdfToolGroupProps,
 } from "./components/CphPdfToolGroup/CphPdfToolGroup";
 export { CphPdfZoom, type CphPdfZoomProps } from "./components/CphPdfZoom/CphPdfZoom";
+export {
+  CphPdfRotate,
+  type CphPdfRotateProps,
+  type CphPdfRotation,
+} from "./components/CphPdfRotate/CphPdfRotate";
+export {
+  CphPdfFullscreen,
+  type CphPdfFullscreenProps,
+} from "./components/CphPdfFullscreen/CphPdfFullscreen";
 export { CphPdfOutline, type CphPdfOutlineProps } from "./components/CphPdfOutline/CphPdfOutline";
 export {
   CphPdfThumbnails,
