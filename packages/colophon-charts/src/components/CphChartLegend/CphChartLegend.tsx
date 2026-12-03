@@ -36,6 +36,10 @@ export interface CphChartLegendProps {
  *
  * The surrounding chart scales over `--cph-motion-md`; this component never
  * animates on its own.
+ *
+ * Visibility is seeded from the `series` prop at mount and then adopted
+ * locally, so a parent that reshapes the series list at runtime should drive
+ * visibility back through `onToggle` to stay authoritative.
  */
 export function CphChartLegend({ series, onToggle, className }: CphChartLegendProps) {
   const groupName = useId();

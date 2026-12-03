@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-export function createLibViteConfig(options: { dirname: string; external: string[] }) {
+export function createLibViteConfig(options: { dirname: string; external: (string | RegExp)[] }) {
   return defineConfig(({ command }) => ({
     plugins: [
       react({ compiler: command === "build" ? { logDiagnostics: true } : false }),
