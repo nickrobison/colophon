@@ -1,0 +1,68 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { CPH_CHART_PALETTES, cphSeriesNeutralToken, cphSeriesToken } from "./palette";
+
+const tokensCss = readFileSync(path.join(import.meta.dirname, "../chart-tokens.css"), "utf8");
+
+describe("chart palette tokens", () => {
+  it("defines the default Ledger Ink series tokens", () => {
+    expect(tokensCss).toContain("--cph-series-1: #33526e;");
+    expect(tokensCss).toContain("--cph-series-2: #3f7d7a;");
+    expect(tokensCss).toContain("--cph-series-3: #b98a3a;");
+    expect(tokensCss).toContain("--cph-series-4: #7d5a72;");
+  });
+
+  it("defines the winning Ledger Ink palette as the default", () => {
+    expect(tokensCss).toContain(":root");
+    expect(tokensCss).toContain("--cph-series-1: #33526e;");
+    expect(tokensCss).toContain("--cph-series-2: #3f7d7a;");
+    expect(tokensCss).toContain("--cph-series-3: #b98a3a;");
+    expect(tokensCss).toContain("--cph-series-4: #7d5a72;");
+    expect(tokensCss).not.toContain('[data-chart-palette="b"]');
+    expect(tokensCss).not.toContain('[data-chart-palette="c"]');
+  });
+
+  it("overrides series tokens in dark theme", () => {
+    expect(tokensCss).toContain('[data-theme="dark"]');
+    expect(tokensCss).toContain("--cph-series-1: #7ea3c0;");
+    expect(tokensCss).toContain("--cph-series-2: #6fb3ac;");
+    expect(tokensCss).toContain("--cph-series-3: #d9b36a;");
+    expect(tokensCss).toContain("--cph-series-4: #b58aa9;");
+    expect(tokensCss).not.toContain('[data-chart-palette="b"][data-theme="dark"]');
+    expect(tokensCss).not.toContain('[data-chart-palette="c"][data-theme="dark"]');
+  });
+
+  it("derives neutral series tokens from core ink tokens", () => {
+    expect(tokensCss).toContain("--cph-series-neutral-1: var(--cph-ink-soft);");
+    expect(tokensCss).toContain("--cph-series-neutral-2: var(--cph-ink-faint);");
+    expect(tokensCss).toContain("--cph-series-neutral-3: var(--cph-line-dark);");
+  });
+
+  it("restyles the TanStack tooltip on the chart host", () => {
+    expect(tokensCss).toContain(".cph-chart-host");
+    expect(tokensCss).toContain("--ts-chart-tooltip-background: var(--cph-paper-raised);");
+    expect(tokensCss).toContain("--ts-chart-tooltip-color: var(--cph-ink);");
+    expect(tokensCss).toContain("--ts-chart-tooltip-border: var(--cph-line);");
+    expect(tokensCss).toContain("--ts-chart-tooltip-border-radius: var(--cph-radius-md);");
+    expect(tokensCss).toContain("--ts-chart-tooltip-shadow: var(--cph-shadow-l2);");
+    expect(tokensCss).toContain("--ts-chart-tooltip-font: var(--cph-font-mono);");
+    expect(tokensCss).toContain("--ts-chart-tooltip-max-width: 16rem;");
+  });
+});
+
+describe("chart palette helpers", () => {
+  it("maps series indexes to token names", () => {
+    expect(cphSeriesToken(0)).toBe("var(--cph-series-1)");
+    expect(cphSeriesToken(3)).toBe("var(--cph-series-4)");
+    expect(cphSeriesNeutralToken(0)).toBe("var(--cph-series-neutral-1)");
+  });
+
+  it("exposes the winning Ledger Ink palette", () => {
+    expect(Object.keys(CPH_CHART_PALETTES)).toEqual(["a"]);
+    expect(CPH_CHART_PALETTES.a.name).toBe("Ledger Ink");
+    expect(CPH_CHART_PALETTES.a.series).toHaveLength(4);
+  });
+});
