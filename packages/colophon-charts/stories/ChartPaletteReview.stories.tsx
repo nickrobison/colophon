@@ -271,11 +271,11 @@ function StatusSwatches({ palette }: { palette: CphChartPaletteId }) {
   );
 }
 
-function PaletteBlock({ palette }: { palette: CphChartPaletteId }) {
+function PaletteBlock({ palette, theme }: { palette: CphChartPaletteId; theme: string }) {
   const paletteMeta = CPH_CHART_PALETTES[palette];
 
   return (
-    <section aria-label={`${paletteMeta.name} palette preview`}>
+    <section aria-label={`${paletteMeta.name} palette preview — ${theme}`}>
       <h3>{paletteMeta.name}</h3>
       <LineBlock palette={palette} />
       <BarBlock palette={palette} />
@@ -294,7 +294,7 @@ export const Default: Story = {
         {PALETTE_IDS.map((palette) => (
           <div key={palette} style={{ marginBottom: "var(--cph-space-8)" }}>
             <CphProvider>
-              <PaletteBlock palette={palette} />
+              <PaletteBlock palette={palette} theme="Light" />
             </CphProvider>
           </div>
         ))}
@@ -304,7 +304,7 @@ export const Default: Story = {
         {PALETTE_IDS.map((palette) => (
           <div key={palette} style={{ marginBottom: "var(--cph-space-8)" }}>
             <CphProvider defaultTheme="dark">
-              <PaletteBlock palette={palette} />
+              <PaletteBlock palette={palette} theme="Dark" />
             </CphProvider>
           </div>
         ))}
