@@ -76,6 +76,12 @@ jobs:
           - package: colophon-pdf
             os: macos-latest
             browsers: firefox webkit
+          - package: colophon-charts
+            os: ubuntu-latest
+            browsers: firefox webkit
+          - package: colophon-charts
+            os: macos-latest
+            browsers: firefox webkit
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -146,3 +152,12 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm --filter @nickrobison/colophon-table playwright:install
       - run: pnpm --filter @nickrobison/colophon-table test:e2e
+
+  charts-e2e:
+    name: Charts E2E (Firefox, WebKit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @nickrobison/colophon-charts playwright:install
+      - run: pnpm --filter @nickrobison/colophon-charts test:e2e
