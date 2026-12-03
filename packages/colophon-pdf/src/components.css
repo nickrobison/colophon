@@ -63,6 +63,128 @@
   line-height: var(--cph-pdf-leading);
 }
 
+/* Comments panel — page-anchored thread list, composer, resolve action. */
+.cph-pdf-comments {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--cph-space-3);
+  min-height: 0;
+  overflow: auto;
+  padding: var(--cph-space-4);
+}
+
+.cph-pdf-comments__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cph-space-2);
+}
+
+.cph-pdf-comments__title {
+  margin: 0;
+  font-size: var(--cph-pdf-type);
+  font-weight: 600;
+  line-height: var(--cph-pdf-leading);
+  color: var(--cph-ink);
+}
+
+.cph-pdf-comments__collapse {
+  min-height: 1.75rem;
+  padding: 0 var(--cph-space-2);
+  font-family: inherit;
+  font-size: var(--cph-pdf-type);
+  text-transform: none;
+  color: var(--cph-ink-soft);
+}
+
+.cph-pdf-comments__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cph-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cph-pdf-comments__entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cph-space-2);
+  padding: var(--cph-space-3);
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-sm);
+}
+
+.cph-pdf-comments__text {
+  font-size: var(--cph-pdf-type);
+  line-height: var(--cph-pdf-leading);
+  color: var(--cph-ink-soft);
+}
+
+.cph-pdf-comments__select {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  text-transform: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cph-pdf-comments__badge {
+  align-self: flex-start;
+}
+
+.cph-pdf-comments__error {
+  margin: 0;
+  color: var(--cph-danger, var(--cph-ink));
+  font-size: var(--cph-pdf-type);
+  line-height: var(--cph-pdf-leading);
+}
+
+.cph-pdf-comments__resolve {
+  align-self: flex-start;
+  min-height: 1.75rem;
+  padding: 0 var(--cph-space-2);
+  font-family: inherit;
+  font-size: var(--cph-pdf-type);
+  text-transform: none;
+  color: var(--cph-ink-soft);
+}
+
+.cph-pdf-comments__empty {
+  margin: 0;
+  color: var(--cph-ink-soft);
+  font-size: var(--cph-pdf-type);
+  line-height: var(--cph-pdf-leading);
+}
+
+.cph-pdf-comments__composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cph-space-2);
+}
+
+.cph-pdf-comments__label {
+  font-size: var(--cph-pdf-type);
+  color: var(--cph-ink-soft);
+}
+
+.cph-pdf-comments__textarea {
+  font: inherit;
+  font-size: var(--cph-pdf-type);
+  line-height: var(--cph-pdf-leading);
+  padding: var(--cph-space-2);
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-sm);
+  background: transparent;
+  color: var(--cph-ink);
+}
+
 /* Stage — the page canvas. EmbedPDF's <Stage> surfaces its own viewport
    (overflow hidden, camera-scrolled, virtualized); this only sizes it to its
    parent. Give it a height via the component's `style` prop. */
