@@ -2,5 +2,5 @@
    Every value derives from a core `--cph-*` token; no literal colours live here.
    Populated by sub-issue #169 (series palette tokens + review). */
 
-:root {
-}
+/* Gridlines, axis, ticks, and the TanStack tooltip host are added here as
+   the palette and chrome land in the stacked sub-issues. */

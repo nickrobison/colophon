@@ -6,9 +6,9 @@ export type CphChartShape = "bar" | "donut" | "heatmap" | "line" | "scatter";
 /** Props for {@link CphChartEmpty}. */
 export interface CphChartEmptyProps extends HTMLAttributes<HTMLDivElement> {
   /** Short sentence explaining the empty state. */
-  label: string;
+  readonly label: string;
   /** Marks which empty axis/gridline scaffolding to render. */
-  chartShape?: CphChartShape;
+  readonly chartShape?: CphChartShape;
 }
 
 /**

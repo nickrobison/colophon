@@ -5,16 +5,16 @@ import { composeClassName } from "../../../utils/composeClassName";
 /** Props for {@link CphChartFrame}. */
 export interface CphChartFrameProps {
   /** Small mono eyebrow above the title, e.g. "A / Time series". */
-  index?: string;
+  readonly index?: string;
   /** Serif chart title stating what the chart shows, in plain language. */
-  title: string;
+  readonly title: string;
   /** Supporting sentence under the title, right-aligned on wide cards. */
-  description?: string;
+  readonly description?: string;
   /** Optional content for the top-right of the header. */
-  headerActions?: ReactNode;
-  children?: ReactNode;
+  readonly headerActions?: ReactNode;
+  readonly children?: ReactNode;
   /** Optional class name for the outer element. */
-  className?: string;
+  readonly className?: string;
 }
 
 /**

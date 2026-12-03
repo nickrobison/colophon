@@ -6,23 +6,23 @@ import { composeClassName } from "../../utils/composeClassName";
 /** One entry in a chart legend. */
 export interface CphLegendSeries {
   /** Stable series key, e.g. "sources". */
-  key: string;
+  readonly key: string;
   /** Human-readable series label. */
-  label: string;
+  readonly label: string;
   /** Series color used as the swatch background. */
-  color: string;
+  readonly color: string;
   /** Whether the series starts visible. Defaults to true. */
-  visible?: boolean;
+  readonly visible?: boolean;
 }
 
 /** Props for {@link CphChartLegend}. */
 export interface CphChartLegendProps {
   /** Entries, one per series. */
-  series: readonly CphLegendSeries[];
+  readonly series: readonly CphLegendSeries[];
   /** Called when a legend entry is toggled, with the next visibility. */
-  onToggle?: (key: string, visible: boolean) => void;
+  readonly onToggle?: (key: string, visible: boolean) => void;
   /** Optional class name for the outer element. */
-  className?: string;
+  readonly className?: string;
 }
 
 /**
@@ -50,7 +50,7 @@ export function CphChartLegend({ series, onToggle, className }: CphChartLegendPr
   const classes = composeClassName("cph-chart-legend", className);
 
   return (
-    <div className={classes} role="group" aria-label="Chart series">
+    <fieldset className={classes} aria-label="Chart series">
       {series.map((entry) => (
         <ToggleButton
           key={entry.key}
@@ -58,7 +58,7 @@ export function CphChartLegend({ series, onToggle, className }: CphChartLegendPr
           className="cph-chart-legend__entry"
           isSelected={visible[entry.key] !== false}
           onPress={() => {
-            const next = !(visible[entry.key] === true);
+            const next = visible[entry.key] !== true;
             setVisible((current) => ({ ...current, [entry.key]: next }));
             onToggle?.(entry.key, next);
           }}
@@ -73,6 +73,6 @@ export function CphChartLegend({ series, onToggle, className }: CphChartLegendPr
           <span className="cph-chart-legend__label">{entry.label}</span>
         </ToggleButton>
       ))}
-    </div>
+    </fieldset>
   );
 }

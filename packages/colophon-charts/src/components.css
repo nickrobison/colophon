@@ -83,6 +83,9 @@
   font-size: 0.68rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
 }
 
 .cph-chart-legend__entry {

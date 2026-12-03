@@ -6,7 +6,7 @@ export type CphSkeletonShape = "bar" | "donut" | "heatmap" | "line" | "scatter";
 /** Props for {@link CphChartSkeleton}. */
 export interface CphChartSkeletonProps extends HTMLAttributes<HTMLDivElement> {
   /** Marks which loading shape to draw. */
-  chartShape?: CphSkeletonShape;
+  readonly chartShape?: CphSkeletonShape;
 }
 
 /**
