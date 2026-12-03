@@ -72,7 +72,7 @@ const REVIEW_SERIES: readonly ReviewSeries[] = [
   { key: "events", label: "Events", values: [4, 6, 9, 8, 11, 10, 14, 13, 16, 15, 18, 17] },
 ];
 
-const PALETTE_IDS = ["a", "b", "c"] as const;
+const PALETTE_IDS = ["a"] as const;
 
 /** Neutral slice colour for the donut's fifth "Other" slice. */
 const NEUTRAL_SLICE_COLOR = "#67635c";
