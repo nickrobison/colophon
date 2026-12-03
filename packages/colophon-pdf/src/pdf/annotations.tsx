@@ -77,13 +77,13 @@ export function CphPdfAnnotationsProvider({
   // internal list. `save` persists this so a controlled list never diverges
   // from what reaches the adapter.
   const annotationsValueRef = useRef<readonly CphPdfAnnotation[]>([]);
-  const dirtyRef = useRef(false);
   // Synchronous mirror of `mutationTick`: lets `save` detect a mutation that
   // lands while the awaited adapter save is in flight.
   const mutationTickRef = useRef(0);
   const saveRef = useRef<() => Promise<void>>(async () => {});
   const onAnnotationsChangeRef = useRef(onAnnotationsChange);
 
+  // Keep the callback ref current without re-running the load/refresh effects.
   useEffect(() => {
     onAnnotationsChangeRef.current = onAnnotationsChange;
   }, [onAnnotationsChange]);
@@ -92,10 +92,14 @@ export function CphPdfAnnotationsProvider({
   const annotationsValue =
     isControlled && controlledAnnotations !== undefined ? controlledAnnotations : annotations;
 
+  // Mirror internal state into a ref so `save` can read the latest list without
+  // re-creating its callback (which would restart the autosave debounce).
   useEffect(() => {
     annotationsRef.current = annotations;
   }, [annotations]);
 
+  // Mirror the consumer-visible list (`controlled` prop or internal state) so
+  // `save` persists exactly what is rendered.
   useEffect(() => {
     annotationsValueRef.current = annotationsValue;
   }, [annotationsValue]);
@@ -124,7 +128,6 @@ export function CphPdfAnnotationsProvider({
       // Deliberate no-op: keep `dirty` (and the "Unsaved changes." signal)
       // so the change is retried by the next save; rethrowing would leak an
       // unhandled rejection from the autosave timer.
-      dirtyRef.current = true;
       setDirty(true);
       return;
     }
@@ -132,20 +135,21 @@ export function CphPdfAnnotationsProvider({
     // A mutation that landed during the awaited save re-marked dirty (and
     // re-armed the autosave); only clear when nothing newer is pending.
     if (mutationTickRef.current === startTick) {
-      dirtyRef.current = false;
       setDirty(false);
     }
   }, [resolvedAdapter, documentId, isControlled]);
 
+  // Keep the autosave timer's callback current without re-arming the timer.
   useEffect(() => {
     saveRef.current = save;
   }, [save]);
 
+  // Load annotations for the open document; guards against a stale response
+  // landing after the document changed or the provider unmounted.
   useEffect(() => {
     let cancelled = false;
     const apply = (list: readonly CphPdfAnnotation[]) => {
       savedRef.current = list;
-      dirtyRef.current = false;
       setAnnotations(list);
       setStatus("ready");
       setDirty(false);
@@ -178,7 +182,6 @@ export function CphPdfAnnotationsProvider({
 
   const refresh = useCallback(() => {
     const next = annotation.list().map((item) => toCphPdfAnnotation(item, resolvePage));
-    dirtyRef.current = true;
     mutationTickRef.current += 1;
     setDirty(true);
     setMutationTick((tick) => tick + 1);
@@ -207,7 +210,6 @@ export function CphPdfAnnotationsProvider({
 
   const rollback = useCallback(() => {
     const restored = [...savedRef.current];
-    dirtyRef.current = false;
     mutationTickRef.current += 1;
     setDirty(false);
     setMutationTick((tick) => tick + 1);
