@@ -1,6 +1,7 @@
 /* @nickrobison/colophon-charts — chart-specific design tokens.
    Every value derives from a core `--cph-*` token; no literal colours live here.
-   Populated by sub-issue #169 (series palette tokens + review). */
+   Series palette locked by the #169 palette review (2026-12-02): Ledger Ink (A)
+   is the winning default; losing candidates were removed. */
 
 :root {
   /* Series palette A — "Ledger Ink" (default). */

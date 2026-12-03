@@ -60,10 +60,9 @@ describe("chart palette helpers", () => {
     expect(cphSeriesNeutralToken(0)).toBe("var(--cph-series-neutral-1)");
   });
 
-  it("exposes the candidate palette hex maps", () => {
-    expect(Object.keys(CPH_CHART_PALETTES)).toEqual(["a", "b", "c"]);
+  it("exposes the winning Ledger Ink palette", () => {
+    expect(Object.keys(CPH_CHART_PALETTES)).toEqual(["a"]);
+    expect(CPH_CHART_PALETTES.a.name).toBe("Ledger Ink");
     expect(CPH_CHART_PALETTES.a.series).toHaveLength(4);
-    expect(CPH_CHART_PALETTES.b.series).toHaveLength(4);
-    expect(CPH_CHART_PALETTES.c.series).toHaveLength(4);
   });
 });
