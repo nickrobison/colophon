@@ -21,42 +21,12 @@
   --cph-chart-tick-size: 0.65rem;
 }
 
-/* Series palette B — "Warm Archive". */
-[data-chart-palette="b"] {
-  --cph-series-1: #3f5a78;
-  --cph-series-2: #35747d;
-  --cph-series-3: #d29a4e;
-  --cph-series-4: #9a6a55;
-}
-
-/* Series palette C — "Graphite Scholar". */
-[data-chart-palette="c"] {
-  --cph-series-1: #2e4a62;
-  --cph-series-2: #3d6b66;
-  --cph-series-3: #8f6c2c;
-  --cph-series-4: #5d4a52;
-}
-
 /* Series palette overrides for dark theme (spec: per-option dark hexes). */
 [data-theme="dark"] {
   --cph-series-1: #7ea3c0;
   --cph-series-2: #6fb3ac;
   --cph-series-3: #d9b36a;
   --cph-series-4: #b58aa9;
-}
-
-[data-chart-palette="b"][data-theme="dark"] {
-  --cph-series-1: #8fa9cd;
-  --cph-series-2: #71b0b7;
-  --cph-series-3: #ecc288;
-  --cph-series-4: #c9957a;
-}
-
-[data-chart-palette="c"][data-theme="dark"] {
-  --cph-series-1: #7fa6c4;
-  --cph-series-2: #7ab5ab;
-  --cph-series-3: #c09a58;
-  --cph-series-4: #9a8298;
 }
 
 /* TanStack chart tooltip restyle, applied on the chart host. */
