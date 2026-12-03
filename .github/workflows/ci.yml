@@ -146,3 +146,15 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm --filter @nickrobison/colophon-table playwright:install
       - run: pnpm --filter @nickrobison/colophon-table test:e2e
+
+  pdf-e2e:
+    name: PDF E2E (Firefox, WebKit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @nickrobison/colophon-pdf playwright:install
+      # The Playwright config builds and serves Storybook itself, so no separate
+      # build-storybook step. reuseExistingServer is off under CI, which is
+      # required here: port 6411 is dedicated to this job's webServer.
+      - run: pnpm --filter @nickrobison/colophon-pdf test:e2e
