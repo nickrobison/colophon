@@ -92,6 +92,15 @@
   min-height: 2.75rem;
   border-radius: var(--cph-radius-sm);
 }
+.cph-btn[data-focus-visible] {
+  outline: 2px solid var(--cph-orange);
+  outline-offset: 2px;
+}
+.cph-btn:disabled,
+.cph-btn[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .cph-btn--loading {
   opacity: 0.6;
   cursor: not-allowed;
@@ -104,14 +113,33 @@
 .cph-spin {
   animation: spin 1s linear infinite;
 }
-.cph-btn--primary {
-  background: var(--cph-orange-dark);
-  color: var(--cph-white);
+.cph-btn--primary,
+.cph-btn--destructive {
   padding: 0.65rem var(--cph-space-4);
   font-family: var(--cph-font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+.cph-btn--primary {
+  background: var(--cph-orange-dark);
+  color: var(--cph-white);
+}
+.cph-btn--primary[data-hovered]:not([data-disabled]),
+.cph-btn--primary[data-pressed]:not([data-disabled]) {
+  background: var(--cph-orange-deep);
+}
+.cph-btn--primary:disabled,
+.cph-btn--primary[data-disabled] {
+  opacity: 0.6;
+}
+.cph-btn--destructive {
+  background: var(--cph-error);
+  color: var(--cph-white);
+}
+.cph-btn--destructive[data-hovered]:not([data-disabled]),
+.cph-btn--destructive[data-pressed]:not([data-disabled]) {
+  background: var(--cph-destructive-hover);
 }
 .cph-btn--secondary {
   width: 100%;
