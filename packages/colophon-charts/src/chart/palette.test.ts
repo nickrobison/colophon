@@ -15,17 +15,14 @@ describe("chart palette tokens", () => {
     expect(tokensCss).toContain("--cph-series-4: #7d5a72;");
   });
 
-  it("defines candidate palettes behind data-chart-palette", () => {
-    expect(tokensCss).toContain('[data-chart-palette="b"]');
-    expect(tokensCss).toContain('[data-chart-palette="c"]');
-    expect(tokensCss).toContain("--cph-series-1: #3f5a78;");
-    expect(tokensCss).toContain("--cph-series-2: #35747d;");
-    expect(tokensCss).toContain("--cph-series-3: #d29a4e;");
-    expect(tokensCss).toContain("--cph-series-4: #9a6a55;");
-    expect(tokensCss).toContain("--cph-series-1: #2e4a62;");
-    expect(tokensCss).toContain("--cph-series-2: #3d6b66;");
-    expect(tokensCss).toContain("--cph-series-3: #8f6c2c;");
-    expect(tokensCss).toContain("--cph-series-4: #5d4a52;");
+  it("defines the winning Ledger Ink palette as the default", () => {
+    expect(tokensCss).toContain(":root");
+    expect(tokensCss).toContain("--cph-series-1: #33526e;");
+    expect(tokensCss).toContain("--cph-series-2: #3f7d7a;");
+    expect(tokensCss).toContain("--cph-series-3: #b98a3a;");
+    expect(tokensCss).toContain("--cph-series-4: #7d5a72;");
+    expect(tokensCss).not.toContain('[data-chart-palette="b"]');
+    expect(tokensCss).not.toContain('[data-chart-palette="c"]');
   });
 
   it("overrides series tokens in dark theme", () => {
@@ -34,11 +31,8 @@ describe("chart palette tokens", () => {
     expect(tokensCss).toContain("--cph-series-2: #6fb3ac;");
     expect(tokensCss).toContain("--cph-series-3: #d9b36a;");
     expect(tokensCss).toContain("--cph-series-4: #b58aa9;");
-    expect(tokensCss).toContain('[data-chart-palette="b"][data-theme="dark"]');
-    expect(tokensCss).toContain("--cph-series-1: #8fa9cd;");
-    expect(tokensCss).toContain("--cph-series-3: #ecc288;");
-    expect(tokensCss).toContain('[data-chart-palette="c"][data-theme="dark"]');
-    expect(tokensCss).toContain("--cph-series-4: #9a8298;");
+    expect(tokensCss).not.toContain('[data-chart-palette="b"][data-theme="dark"]');
+    expect(tokensCss).not.toContain('[data-chart-palette="c"][data-theme="dark"]');
   });
 
   it("derives neutral series tokens from core ink tokens", () => {
