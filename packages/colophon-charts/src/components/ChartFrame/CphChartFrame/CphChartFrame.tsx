@@ -30,21 +30,21 @@ export function CphChartFrame({
   children,
   className,
 }: CphChartFrameProps) {
-  const classes = composeClassName("cph-chart-frame", className);
+  const classes = composeClassName("cph-chart-card", className);
 
   return (
     <section className={classes}>
-      <header className="cph-chart-frame__heading">
-        <div className="cph-chart-frame__heading-main">
-          {index ? <p className="cph-chart-frame__index">{index}</p> : null}
-          <h2 className="cph-chart-frame__title">{title}</h2>
+      <header className="cph-chart-card__heading">
+        <div className="cph-chart-card__heading-main">
+          {index ? <p className="cph-chart-card__index">{index}</p> : null}
+          <h2 className="cph-chart-card__title">{title}</h2>
         </div>
         {headerActions ? (
-          <div className="cph-chart-frame__heading-actions">{headerActions}</div>
+          <div className="cph-chart-card__heading-actions">{headerActions}</div>
         ) : null}
       </header>
-      {description ? <p className="cph-chart-frame__description">{description}</p> : null}
-      <div className="cph-chart-frame__body">{children}</div>
+      {description ? <p className="cph-chart-card__description">{description}</p> : null}
+      <div className="cph-chart-card__body">{children}</div>
     </section>
   );
 }
