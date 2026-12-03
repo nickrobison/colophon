@@ -43,6 +43,21 @@ export {
 } from "./pdf/viewerPrefsContext";
 export { CphPdfViewerPrefsProvider, type CphPdfViewerPrefsProviderProps } from "./pdf/viewerPrefs";
 export { toCphPdfOpenSource, type CphPdfDocumentSource } from "./pdf/source";
+export { CphPdfAnnotationsProvider, type CphPdfAnnotationsProviderProps } from "./pdf/annotations";
+export { InMemoryAdapter } from "./pdf/inMemoryAdapter";
+export { CphPdfAnnotationsContext, useCphPdfAnnotations } from "./pdf/annotationsContext";
+export type {
+  CphPdfAnnotation,
+  CphPdfAnnotationAdapter,
+  CphPdfAnnotationAutoSave,
+  CphPdfAnnotationRect,
+  CphPdfAnnotationStatus,
+  CphPdfAnnotations,
+} from "./pdf/annotationsContext";
+export {
+  CphPdfSaveState,
+  type CphPdfSaveStateProps,
+} from "./components/CphPdfSaveState/CphPdfSaveState";
 
 // EmbedPDF headless hooks, re-exported so consumers never import the engine
 // package directly. These must be used inside <CphPdfViewer>.
