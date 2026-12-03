@@ -1,0 +1,6 @@
+/* @nickrobison/colophon-charts — chart-specific design tokens.
+   Every value derives from a core `--cph-*` token; no literal colours live here.
+   Populated by sub-issue #169 (series palette tokens + review). */
+
+:root {
+}

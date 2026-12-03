@@ -1,0 +1,339 @@
+/* @nickrobison/colophon-charts — chart component layer.
+   Ported from the Figma ChartsPage card/legend/empty/skeleton styles; every
+   class is renamed into the cph-chart-* namespace and every colour resolves
+   to a --cph-* token. Pure CSS; no Tailwind inside this package. */
+
+/* ── Frame (CphChartFrame) ─────────────────────────────────────────── */
+
+.cph-chart-frame {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-md);
+  background: var(--cph-paper-raised);
+  box-shadow: var(--cph-shadow-l1);
+}
+
+.cph-chart-frame__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cph-space-6);
+  padding: var(--cph-space-5) var(--cph-space-6);
+  border-bottom: 1px solid var(--cph-line);
+}
+
+.cph-chart-frame__heading-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cph-space-2);
+  min-width: 0;
+}
+
+.cph-chart-frame__index {
+  margin: 0;
+  color: var(--cph-ink-faint);
+  font-family: var(--cph-font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cph-chart-frame__title {
+  margin: 0;
+  font-family: var(--cph-font-serif);
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.cph-chart-frame__heading-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cph-space-3);
+}
+
+.cph-chart-frame__description {
+  max-width: 24rem;
+  margin: 0;
+  padding: 0 var(--cph-space-6);
+  color: var(--cph-ink-soft);
+  font-family: var(--cph-font-sans);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.cph-chart-frame__body {
+  display: grid;
+  min-width: 0;
+  padding: var(--cph-space-6);
+}
+
+/* ── Legend (CphChartLegend) ───────────────────────────────────────── */
+
+.cph-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cph-space-5);
+  margin-bottom: var(--cph-space-5);
+  color: var(--cph-ink-soft);
+  font-family: var(--cph-font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cph-chart-legend__entry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cph-space-2);
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.cph-chart-legend__entry[data-pressed="false"] {
+  color: var(--cph-ink-faint);
+}
+
+.cph-chart-legend__swatch {
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: var(--cph-radius-sm);
+  box-shadow: inset 0 0 0 1px var(--cph-line-dark);
+}
+
+.cph-chart-legend__entry[data-pressed="false"] .cph-chart-legend__swatch {
+  opacity: 0.45;
+}
+
+.cph-chart-legend__label {
+  white-space: nowrap;
+}
+
+/* ── Empty (CphChartEmpty) ─────────────────────────────────────────── */
+
+.cph-chart-empty {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: var(--cph-space-4);
+  min-height: 12rem;
+}
+
+.cph-chart-empty__scaffold {
+  width: 100%;
+  max-width: 32rem;
+  aspect-ratio: 16 / 9;
+}
+
+/* One shared scaffold: a rule-drawn frame plus per-shape marks. */
+
+.cph-chart-empty__scaffold[data-shape="line"] {
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-sm);
+  background: repeating-linear-gradient(to bottom, transparent 0 19px, var(--cph-line) 19px 21px);
+}
+
+.cph-chart-empty__scaffold[data-shape="bar"] {
+  position: relative;
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-sm);
+}
+
+.cph-chart-empty__scaffold[data-shape="bar"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: linear-gradient(
+    to top,
+    transparent 62%,
+    var(--cph-line) 62% 66%,
+    transparent 66% 78%,
+    var(--cph-line) 78% 82%,
+    transparent 82%
+  );
+}
+
+.cph-chart-empty__scaffold[data-shape="donut"] {
+  position: relative;
+  width: min(45%, 12rem);
+  aspect-ratio: 1;
+  border: 0.45rem solid var(--cph-line);
+  border-radius: 50%;
+  margin-inline: auto;
+}
+
+.cph-chart-empty__scaffold[data-shape="scatter"] {
+  position: relative;
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-sm);
+  background:
+    radial-gradient(circle 2px at 24% 40%, var(--cph-line-dark), transparent),
+    radial-gradient(circle 2px at 46% 66%, var(--cph-line-dark), transparent),
+    radial-gradient(circle 2px at 68% 30%, var(--cph-line-dark), transparent),
+    radial-gradient(circle 2px at 82% 60%, var(--cph-line-dark), transparent);
+  background-repeat: no-repeat;
+  background-size: 45% 45%;
+  background-position:
+    12% 38%,
+    32% 65%,
+    54% 28%,
+    72% 58%;
+}
+
+.cph-chart-empty__scaffold[data-shape="heatmap"] {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0.35rem;
+  align-content: center;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-sm);
+}
+
+.cph-chart-empty__label {
+  margin: 0;
+  color: var(--cph-ink-soft);
+  font-family: var(--cph-font-serif);
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+/* ── Skeleton (CphChartSkeleton) ───────────────────────────────────── */
+
+.cph-chart-skeleton {
+  display: grid;
+  width: 100%;
+  min-height: 12rem;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+}
+
+.cph-chart-skeleton__marks {
+  width: 100%;
+  height: 100%;
+  min-height: 9rem;
+  opacity: 0.6;
+  background: repeating-linear-gradient(to bottom, transparent 0 19px, var(--cph-line) 19px 21px);
+  animation: cph-chart-pulse var(--cph-motion-lg) var(--cph-ease-out) infinite;
+}
+
+.cph-chart-skeleton__marks[data-shape="bar"] {
+  height: 55%;
+  aspect-ratio: auto;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  gap: 0.5rem;
+  opacity: 1;
+  background: var(--cph-line);
+}
+
+.cph-chart-skeleton__marks:nth-child(3n + 1) {
+  height: 45%;
+}
+
+.cph-chart-skeleton__marks:nth-child(3n + 2) {
+  height: 65%;
+}
+
+.cph-chart-skeleton__marks[data-shape="line"] {
+  height: 55%;
+  aspect-ratio: auto;
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-sm);
+  background: linear-gradient(
+    90deg,
+    transparent 0 8%,
+    var(--cph-line) 8% 12%,
+    transparent 12% 26%,
+    var(--cph-line) 26% 30%,
+    transparent 30% 44%,
+    var(--cph-line) 44% 48%,
+    transparent 48% 62%,
+    var(--cph-line) 62% 66%,
+    transparent 66% 82%,
+    var(--cph-line) 82% 88%,
+    transparent 88%
+  );
+}
+
+.cph-chart-skeleton__marks[data-shape="donut"] {
+  width: 26%;
+  height: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.45rem solid var(--cph-line);
+  background: var(--cph-paper-deep);
+  animation: none;
+}
+
+.cph-chart-skeleton__marks[data-shape="scatter"] {
+  height: 55%;
+  aspect-ratio: auto;
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-sm);
+  background:
+    radial-gradient(circle 2px at 24% 40%, var(--cph-line-dark), transparent),
+    radial-gradient(circle 2px at 46% 66%, var(--cph-line-dark), transparent),
+    radial-gradient(circle 2px at 68% 30%, var(--cph-line-dark), transparent),
+    radial-gradient(circle 2px at 82% 60%, var(--cph-line-dark), transparent);
+  background-repeat: no-repeat;
+  background-size: 45% 45%;
+  background-position:
+    12% 38%,
+    32% 65%,
+    54% 28%,
+    72% 58%;
+  animation: none;
+}
+
+.cph-chart-skeleton__marks[data-shape="heatmap"] {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0.35rem;
+  height: 55%;
+  aspect-ratio: auto;
+  opacity: 1;
+  background:
+    var(--cph-line-dark) 0 0 / 30% 30% no-repeat,
+    var(--cph-line) 30% 0 / 30% 30% no-repeat,
+    var(--cph-line-dark) 60% 0 / 30% 30% no-repeat,
+    var(--cph-line) 0 30% / 30% 30% no-repeat,
+    var(--cph-line-dark) 30% 30% / 30% 30% no-repeat,
+    var(--cph-line) 60% 30% / 30% 30% no-repeat,
+    var(--cph-line-dark) 0 60% / 30% 30% no-repeat,
+    var(--cph-line) 30% 60% / 30% 30% no-repeat,
+    var(--cph-line-dark) 60% 60% / 30% 30% no-repeat;
+}
+
+@keyframes cph-chart-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cph-chart-skeleton__marks {
+    animation: none;
+  }
+}
