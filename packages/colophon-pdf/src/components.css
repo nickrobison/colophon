@@ -92,7 +92,9 @@
 .cph-pdf-comments__collapse {
   min-height: 1.75rem;
   padding: 0 var(--cph-space-2);
+  font-family: inherit;
   font-size: var(--cph-pdf-type);
+  text-transform: none;
   color: var(--cph-ink-soft);
 }
 
@@ -128,17 +130,13 @@
   background: none;
   font: inherit;
   text-align: left;
+  text-transform: none;
   color: inherit;
   cursor: pointer;
 }
 
 .cph-pdf-comments__badge {
   align-self: flex-start;
-  padding: 0 var(--cph-space-2);
-  border-radius: var(--cph-radius-sm);
-  background: var(--cph-surface-sunken, var(--cph-surface));
-  color: var(--cph-ink-soft);
-  font-size: var(--cph-pdf-type);
 }
 
 .cph-pdf-comments__error {
@@ -152,7 +150,9 @@
   align-self: flex-start;
   min-height: 1.75rem;
   padding: 0 var(--cph-space-2);
+  font-family: inherit;
   font-size: var(--cph-pdf-type);
+  text-transform: none;
   color: var(--cph-ink-soft);
 }
 

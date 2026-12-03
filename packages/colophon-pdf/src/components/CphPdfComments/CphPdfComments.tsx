@@ -4,7 +4,7 @@ import {
   useComments,
   type CommentThreadView,
 } from "@embedpdf/react";
-import { CphButton } from "@nickrobison/colophon";
+import { CphBadge, CphButton } from "@nickrobison/colophon";
 import { useId, useState, type ChangeEvent, type KeyboardEvent } from "react";
 
 import { usePdfPageState } from "../../pdf/pageStateContext";
@@ -29,6 +29,90 @@ function isResolved(thread: CommentThreadView): boolean {
 
 function threadKey(thread: CommentThreadView): string {
   return JSON.stringify(thread.root.ref);
+}
+
+interface CommentThreadRowProps {
+  thread: CommentThreadView;
+  selected: boolean;
+  pending: boolean;
+  onSelect: () => void;
+  onToggleResolved: () => void;
+}
+
+function CommentThreadRow({
+  thread,
+  selected,
+  pending,
+  onSelect,
+  onToggleResolved,
+}: Readonly<CommentThreadRowProps>) {
+  const resolved = isResolved(thread);
+  return (
+    <li className="cph-pdf-comments__entry" {...(selected ? { "data-selected": "" } : {})}>
+      <CphButton
+        variant="text"
+        className="cph-pdf-comments__select"
+        aria-pressed={selected}
+        onPress={onSelect}
+      >
+        <span className="cph-pdf-comments__text">{thread.root.contents}</span>
+      </CphButton>
+      {resolved ? (
+        <CphBadge tone="sage" className="cph-pdf-comments__badge">
+          Resolved
+        </CphBadge>
+      ) : null}
+      <CphButton
+        variant="text"
+        className="cph-pdf-comments__resolve"
+        isDisabled={pending}
+        onPress={onToggleResolved}
+      >
+        {resolved ? "Reopen" : "Resolve"}
+      </CphButton>
+    </li>
+  );
+}
+
+interface CommentComposerProps {
+  draftId: string;
+  draft: string;
+  pending: boolean;
+  onDraftChange: (event: ChangeEvent<HTMLTextAreaElement>) => void;
+  onDraftKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+  onSubmit: () => void;
+}
+
+function CommentComposer({
+  draftId,
+  draft,
+  pending,
+  onDraftChange,
+  onDraftKeyDown,
+  onSubmit,
+}: Readonly<CommentComposerProps>) {
+  return (
+    <div className="cph-pdf-comments__composer">
+      <label className="cph-pdf-comments__label" htmlFor={draftId}>
+        Add comment
+      </label>
+      <textarea
+        id={draftId}
+        className="cph-pdf-comments__textarea"
+        value={draft}
+        onChange={onDraftChange}
+        onKeyDown={onDraftKeyDown}
+        rows={3}
+      />
+      <CphButton
+        variant="primary"
+        onPress={onSubmit}
+        isDisabled={draft.trim().length === 0 || pending}
+      >
+        Add comment
+      </CphButton>
+    </div>
+  );
 }
 
 /**
@@ -109,14 +193,14 @@ export function CphPdfComments({ page, className }: CphPdfCommentsProps) {
     <section className={["cph-pdf-comments", className].filter(Boolean).join(" ")} data-open={open}>
       <div className="cph-pdf-comments__header">
         <h2 className="cph-pdf-comments__title">Comments</h2>
-        <button
-          type="button"
+        <CphButton
+          variant="text"
           className="cph-pdf-comments__collapse"
           aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
+          onPress={() => setOpen((value) => !value)}
         >
           {open ? "Collapse" : "Expand"}
-        </button>
+        </CphButton>
       </div>
       {open ? (
         <>
@@ -126,31 +210,15 @@ export function CphPdfComments({ page, className }: CphPdfCommentsProps) {
             ) : (
               visible.map((thread) => {
                 const key = threadKey(thread);
-                const resolved = isResolved(thread);
                 return (
-                  <li
+                  <CommentThreadRow
                     key={key}
-                    className="cph-pdf-comments__entry"
-                    {...(key === selected ? { "data-selected": "" } : {})}
-                  >
-                    <button
-                      type="button"
-                      className="cph-pdf-comments__select"
-                      aria-pressed={key === selected}
-                      onClick={() => setSelected(key)}
-                    >
-                      <span className="cph-pdf-comments__text">{thread.root.contents}</span>
-                    </button>
-                    {resolved ? <span className="cph-pdf-comments__badge">Resolved</span> : null}
-                    <button
-                      type="button"
-                      className="cph-pdf-comments__resolve"
-                      disabled={pending}
-                      onClick={() => void toggleResolved(thread)}
-                    >
-                      {resolved ? "Reopen" : "Resolve"}
-                    </button>
-                  </li>
+                    thread={thread}
+                    selected={key === selected}
+                    pending={pending}
+                    onSelect={() => setSelected(key)}
+                    onToggleResolved={() => void toggleResolved(thread)}
+                  />
                 );
               })
             )}
@@ -160,26 +228,14 @@ export function CphPdfComments({ page, className }: CphPdfCommentsProps) {
               {error}
             </p>
           ) : null}
-          <div className="cph-pdf-comments__composer">
-            <label className="cph-pdf-comments__label" htmlFor={draftId}>
-              Add comment
-            </label>
-            <textarea
-              id={draftId}
-              className="cph-pdf-comments__textarea"
-              value={draft}
-              onChange={onDraftChange}
-              onKeyDown={onDraftKeyDown}
-              rows={3}
-            />
-            <CphButton
-              variant="primary"
-              onPress={() => void submit()}
-              isDisabled={draft.trim().length === 0 || pending}
-            >
-              Add comment
-            </CphButton>
-          </div>
+          <CommentComposer
+            draftId={draftId}
+            draft={draft}
+            pending={pending}
+            onDraftChange={onDraftChange}
+            onDraftKeyDown={onDraftKeyDown}
+            onSubmit={() => void submit()}
+          />
         </>
       ) : null}
     </section>
