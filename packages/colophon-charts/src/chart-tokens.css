@@ -3,4 +3,77 @@
    Populated by sub-issue #169 (series palette tokens + review). */
 
 :root {
+  /* Series palette A — "Ledger Ink" (default). */
+  --cph-series-1: #33526e;
+  --cph-series-2: #3f7d7a;
+  --cph-series-3: #b98a3a;
+  --cph-series-4: #7d5a72;
+
+  /* Categorical fallback series: 5th+ series and aggregated "Other". */
+  --cph-series-neutral-1: var(--cph-ink-soft);
+  --cph-series-neutral-2: var(--cph-ink-faint);
+  --cph-series-neutral-3: var(--cph-line-dark);
+
+  /* Chart grid + axis. */
+  --cph-chart-gridline: var(--cph-line);
+  --cph-chart-axis-baseline: var(--cph-line-dark);
+  --cph-chart-tick-text: var(--cph-ink-soft);
+  --cph-chart-tick-size: 0.65rem;
+}
+
+/* Series palette B — "Warm Archive". */
+[data-chart-palette="b"] {
+  --cph-series-1: #3f5a78;
+  --cph-series-2: #35747d;
+  --cph-series-3: #c2913f;
+  --cph-series-4: #8a5f6d;
+}
+
+/* Series palette C — "Graphite Scholar". */
+[data-chart-palette="c"] {
+  --cph-series-1: #2e4a62;
+  --cph-series-2: #3d6b66;
+  --cph-series-3: #a67c34;
+  --cph-series-4: #6e4d63;
+}
+
+/* Series palette overrides for dark theme (spec: per-option dark hexes). */
+[data-theme="dark"] {
+  --cph-series-1: #7ea3c0;
+  --cph-series-2: #6fb3ac;
+  --cph-series-3: #d9b36a;
+  --cph-series-4: #b58aa9;
+}
+
+[data-chart-palette="b"][data-theme="dark"] {
+  --cph-series-1: #8fa9cd;
+  --cph-series-2: #71b0b7;
+  --cph-series-3: #e0bd72;
+  --cph-series-4: #c795a3;
+}
+
+[data-chart-palette="c"][data-theme="dark"] {
+  --cph-series-1: #7fa6c4;
+  --cph-series-2: #7ab5ab;
+  --cph-series-3: #d4b168;
+  --cph-series-4: #b18fa8;
+}
+
+/* TanStack chart tooltip restyle, applied on the chart host. */
+.cph-chart-host {
+  --ts-chart-tooltip-background: var(--cph-paper-raised);
+  --ts-chart-tooltip-color: var(--cph-ink);
+  --ts-chart-tooltip-border: var(--cph-line);
+  --ts-chart-tooltip-border-radius: var(--cph-radius-md);
+  --ts-chart-tooltip-shadow: var(--cph-shadow-l2);
+  --ts-chart-tooltip-font: var(--cph-font-mono);
+  --ts-chart-tooltip-max-width: 16rem;
+  --ts-chart-tooltip-padding: var(--cph-space-4);
+
+  /* Active tooltip row (focused / hovered point). */
+  --ts-chart-tooltip-active-row-background: color-mix(in srgb, var(--cph-ink) 12%, transparent);
+  --ts-chart-tooltip-active-row-border-radius: var(--cph-radius-sm);
+  --ts-chart-tooltip-active-row-font-weight: 700;
+  --ts-chart-tooltip-active-row-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--cph-ink) 12%, transparent);
 }
