@@ -10,12 +10,12 @@ export const CPH_CHART_PALETTES = {
   /** "Warm Archive" — candidate option. */
   b: {
     name: "Warm Archive",
-    series: ["#3f5a78", "#35747d", "#c2913f", "#8a5f6d"],
+    series: ["#3f5a78", "#35747d", "#d29a4e", "#9a6a55"],
   },
   /** "Graphite Scholar" — candidate option. */
   c: {
     name: "Graphite Scholar",
-    series: ["#2e4a62", "#3d6b66", "#a67c34", "#6e4d63"],
+    series: ["#2e4a62", "#3d6b66", "#8f6c2c", "#5d4a52"],
   },
 } as const;
 

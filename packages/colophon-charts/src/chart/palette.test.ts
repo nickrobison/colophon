@@ -20,12 +20,12 @@ describe("chart palette tokens", () => {
     expect(tokensCss).toContain('[data-chart-palette="c"]');
     expect(tokensCss).toContain("--cph-series-1: #3f5a78;");
     expect(tokensCss).toContain("--cph-series-2: #35747d;");
-    expect(tokensCss).toContain("--cph-series-3: #c2913f;");
-    expect(tokensCss).toContain("--cph-series-4: #8a5f6d;");
+    expect(tokensCss).toContain("--cph-series-3: #d29a4e;");
+    expect(tokensCss).toContain("--cph-series-4: #9a6a55;");
     expect(tokensCss).toContain("--cph-series-1: #2e4a62;");
     expect(tokensCss).toContain("--cph-series-2: #3d6b66;");
-    expect(tokensCss).toContain("--cph-series-3: #a67c34;");
-    expect(tokensCss).toContain("--cph-series-4: #6e4d63;");
+    expect(tokensCss).toContain("--cph-series-3: #8f6c2c;");
+    expect(tokensCss).toContain("--cph-series-4: #5d4a52;");
   });
 
   it("overrides series tokens in dark theme", () => {
@@ -36,8 +36,9 @@ describe("chart palette tokens", () => {
     expect(tokensCss).toContain("--cph-series-4: #b58aa9;");
     expect(tokensCss).toContain('[data-chart-palette="b"][data-theme="dark"]');
     expect(tokensCss).toContain("--cph-series-1: #8fa9cd;");
+    expect(tokensCss).toContain("--cph-series-3: #ecc288;");
     expect(tokensCss).toContain('[data-chart-palette="c"][data-theme="dark"]');
-    expect(tokensCss).toContain("--cph-series-4: #b18fa8;");
+    expect(tokensCss).toContain("--cph-series-4: #9a8298;");
   });
 
   it("derives neutral series tokens from core ink tokens", () => {
