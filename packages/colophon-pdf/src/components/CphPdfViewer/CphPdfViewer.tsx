@@ -106,7 +106,14 @@ function createDefaultPlugins(): AnyPlugin[] {
       },
     }),
     outlinePlugin(),
-    annotationPlugin(),
+    annotationPlugin({
+      tools: [
+        {
+          id: "highlight",
+          defaults: { color: "#f4ded1", blendMode: "multiply" },
+        },
+      ],
+    }),
     createCphPdfThumbnailStagePlugin(),
   ];
 }

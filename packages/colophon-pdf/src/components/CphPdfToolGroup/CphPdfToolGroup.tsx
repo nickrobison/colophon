@@ -30,8 +30,9 @@ const DEFAULT_LABELS: Record<CphPdfTool, string> = {
  * `[data-selected]`), the ARIA pattern for mutually-exclusive single
  * selection — not `aria-pressed` toggle buttons — so the CSS targets
  * `[aria-checked]`.
- * Tool behavior itself (highlighting, commenting) lands in plans 08–09; this
- * delivers the switching mechanism only.
+ * The `highlight` tool drives EmbedPDF's annotation markup bridge (text
+ * selection → highlight); comment behavior lands later. Read stays the
+ * selection/copy tool and never annotates.
  */
 export function CphPdfToolGroup({ tool, onToolChange, labels, className }: CphPdfToolGroupProps) {
   const { tool: contextTool, setTool } = useCphPdfViewerPrefs();

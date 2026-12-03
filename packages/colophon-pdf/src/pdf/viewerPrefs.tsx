@@ -44,14 +44,12 @@ export interface CphPdfViewerPrefsProviderProps {
 export const DEFAULT_MIN_ZOOM = 0.75;
 export const DEFAULT_MAX_ZOOM = 1.5;
 
-// v1 placeholder tools. Plans 08–09 register real highlight/comment tools with
-// pointer behavior; until then these only make the tool switcher's
-// activateTool() calls resolve (an unregistered id throws not-found). They
-// carry no pointer handlers, so selecting them just changes the active tool.
-const PLACEHOLDER_TOOLS: readonly Tool[] = [
-  { id: "highlight", cursor: "crosshair" },
-  { id: "comment", cursor: "pointer" },
-];
+// v1 placeholder tool. The real highlight tool is registered by the annotation
+// plugin itself (its markup bridge lights up on the `highlight` tool id), so
+// only the comment tool lacks behavior yet (plans 09+ add it). Until then this
+// bare tool makes the switcher's `activateTool()` call resolve (an unregistered
+// id throws not-found).
+const PLACEHOLDER_TOOLS: readonly Tool[] = [{ id: "comment", cursor: "pointer" }];
 
 /**
  * Shares the toolbar state (tool, zoom, density, theme) with everything under
@@ -110,7 +108,12 @@ export function CphPdfViewerPrefsProvider({
   const setTool = useCallback(
     (next: CphPdfTool) => {
       const id = TOOL_IDS[next];
-      if (interaction.getActiveToolId() !== id) interaction.activateTool(id);
+      if (interaction.getActiveToolId() === id) return;
+      // A consumer's custom `plugins` set may not register the Colophon
+      // tools; activating an unknown id throws, so keep the current tool
+      // (the control snaps back to it through the context state).
+      if (!interaction.hasTool(id)) return;
+      interaction.activateTool(id);
     },
     [interaction],
   );
