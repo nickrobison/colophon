@@ -7,23 +7,23 @@ import { usePinnedOffset } from "../DataTable/pinnedOffsets";
 export interface CellProps extends HTMLAttributes<HTMLTableCellElement> {
   children: ReactNode;
   /** Is this cell pinned? */
-  pinned?: "start" | "end" | undefined;
+  pinned?: "start" | "end";
   /**
    * Column id used to look up the accumulated sticky offset from the
    * table's pinned-offsets context. Without it, pinned cells fall back to
    * the CSS `left: 0` and stacked pinned columns overlap.
    */
-  columnId?: string | undefined;
+  columnId?: string;
   /** Is this cell selected? */
   selected?: boolean;
   /** Column index for colgroup reference. */
   colIndex?: number;
   /** Apply numeric styling (tabular-nums, right-align). */
-  numeric?: boolean | undefined;
+  numeric?: boolean;
   /** Apply truncation styling (ellipsis overflow). */
-  truncate?: boolean | undefined;
+  truncate?: boolean;
   /** Text alignment; "right" implies numeric styling. */
-  align?: "left" | "right" | undefined;
+  align?: "left" | "right";
 }
 
 export function Cell({
@@ -38,7 +38,7 @@ export function Cell({
   columnId,
   style,
   ...props
-}: CellProps) {
+}: Readonly<CellProps>) {
   const isNumeric = numeric ?? align === "right";
   const offset = usePinnedOffset(columnId ?? "");
   const pinnedStyle =

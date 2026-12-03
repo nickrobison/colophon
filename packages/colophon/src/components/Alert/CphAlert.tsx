@@ -49,7 +49,7 @@ export function CphAlert({
   onDismiss,
   variant = "inline",
   className = "",
-}: CphAlertProps) {
+}: Readonly<CphAlertProps>) {
   const isError = tone === "error";
   return (
     <div

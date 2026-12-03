@@ -157,8 +157,8 @@ function asErrorMessage(error: unknown): string | undefined {
 
 function collectErrors(
   state: {
-    fieldMeta?: Record<string, { errors?: unknown[] } | undefined> | undefined;
-    errorMap?: Record<string, unknown> | undefined;
+    fieldMeta?: Record<string, { errors?: unknown[] } | undefined>;
+    errorMap?: Record<string, unknown>;
   },
   getFieldId: (fieldName: string) => string,
   errorSummaryId: string,
@@ -193,7 +193,7 @@ function collectErrors(
  * footer. Fields are supplied by the caller through a render prop so this
  * component never dictates a form's layout.
  */
-export function CphForm<TValues>(props: CphFormProps<TValues>): ReactElement {
+export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactElement {
   const {
     defaultValues,
     onSubmit,
@@ -244,14 +244,19 @@ export function CphForm<TValues>(props: CphFormProps<TValues>): ReactElement {
         </form.Subscribe>
       )}
 
-      <CphSaveIndicator state={autosaveResult.state} errorMessage={autosaveResult.errorMessage} />
+      <CphSaveIndicator
+        state={autosaveResult.state}
+        {...(autosaveResult.errorMessage === undefined
+          ? {}
+          : { errorMessage: autosaveResult.errorMessage })}
+      />
 
       <form.Subscribe selector={(state) => [state.isSubmitting, state.isDirty] as const}>
         {([isSubmitting, isDirty]) => (
           <CphFormActions
             isDirty={isDirty}
             isSubmitting={isSubmitting}
-            onDiscard={onDiscard}
+            {...(onDiscard === undefined ? {} : { onDiscard })}
             confirmDiscard={confirmDiscard}
             submitLabel={submitLabel}
           />

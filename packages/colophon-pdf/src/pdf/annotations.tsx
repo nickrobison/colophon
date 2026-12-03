@@ -31,7 +31,7 @@ const DEFAULT_ADAPTER = new InMemoryAdapter();
 
 export interface CphPdfAnnotationsProviderProps {
   /** Consumer-supplied persistence backend. Default: in-memory. */
-  adapter?: CphPdfAnnotationAdapter | undefined;
+  adapter?: CphPdfAnnotationAdapter;
   /**
    * Controlled escape hatch: fully own the annotation list. Omit to let the
    * provider own state (loaded from `adapter`, mutated via engine events).

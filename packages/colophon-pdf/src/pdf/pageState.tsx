@@ -45,7 +45,7 @@ export function CphPdfPageStateProvider({
   page,
   onPageChange,
   children,
-}: CphPdfPageStateProviderProps) {
+}: Readonly<CphPdfPageStateProviderProps>) {
   const stage = useStage();
   const currentPageIndex = useStageState((state) => state.currentPageIndex);
   const pageCount = useStageState((state) => state.pageCount);

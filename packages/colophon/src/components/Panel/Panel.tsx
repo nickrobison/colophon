@@ -5,7 +5,7 @@ export interface PanelProps {
   children: ReactNode;
   className?: string;
 }
-export function CphPanel({ heading, footer, children, className = "" }: PanelProps) {
+export function CphPanel({ heading, footer, children, className = "" }: Readonly<PanelProps>) {
   return (
     <section className={`cph-panel ${className}`}>
       <div className="cph-panel__heading">{heading}</div>

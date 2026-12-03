@@ -30,7 +30,7 @@ export interface CphSelectProps extends Omit<SelectProps, "children" | "items"> 
   placeholder?: string;
 }
 
-export function CphSelect(props: CphSelectProps): ReactElement {
+export function CphSelect(props: Readonly<CphSelectProps>): ReactElement {
   const { label, help, marker, options, placeholder, className, ...rest } = props;
   return (
     <Select

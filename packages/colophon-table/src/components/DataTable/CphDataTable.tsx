@@ -56,7 +56,7 @@ export function CphDataTable<TData extends RowData>({
   tableLabel,
   className,
   ...props
-}: CphDataTableProps<TData>) {
+}: Readonly<CphDataTableProps<TData>>) {
   const density = useCphTableDensity();
   // Collect all visible leaf columns in visual order: start, center, end
   const visibleLeafColumns = [

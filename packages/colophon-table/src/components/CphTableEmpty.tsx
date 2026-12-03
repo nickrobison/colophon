@@ -22,7 +22,7 @@ export function CphTableEmpty({
   action,
   visibleColumnCount = 1,
   ...props
-}: CphTableEmptyProps) {
+}: Readonly<CphTableEmptyProps>) {
   return (
     <tbody {...props} data-cph-table="empty-state">
       <tr>

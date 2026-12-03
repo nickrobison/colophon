@@ -14,18 +14,18 @@ export interface CphSplitPaneProps {
   /** Secondary pane content. */
   secondary: ReactNode;
   /** Controlled primary pane percentage within the split. Defaults to 50. */
-  primaryPercent?: number | undefined;
+  primaryPercent?: number;
   /** Called with the clamped percentage whenever the split changes. */
-  onPrimaryPercentChange?: ((percent: number) => void) | undefined;
+  onPrimaryPercentChange?: (percent: number) => void;
   /** Lower bound for the primary pane percentage. Defaults to 15. */
-  minPrimaryPercent?: number | undefined;
+  minPrimaryPercent?: number;
   /** Upper bound for the primary pane percentage. Defaults to 70. */
-  maxPrimaryPercent?: number | undefined;
+  maxPrimaryPercent?: number;
   /** Keyboard arrow step for the divider. Defaults to 5. */
-  keyboardStep?: number | undefined;
+  keyboardStep?: number;
   /** Accessible name for the divider. */
-  "aria-label"?: string | undefined;
-  className?: string | undefined;
+  "aria-label"?: string;
+  className?: string;
 }
 
 /**
@@ -45,7 +45,7 @@ export function CphSplitPane({
   keyboardStep = 5,
   "aria-label": ariaLabel,
   className,
-}: CphSplitPaneProps) {
+}: Readonly<CphSplitPaneProps>) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const primaryRef = useRef<HTMLDivElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);

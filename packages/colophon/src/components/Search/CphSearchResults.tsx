@@ -73,7 +73,7 @@ export function CphSearchResults({
   noResultsMessage,
   busyMessage,
   errorMessage,
-}: CphSearchResultsProps) {
+}: Readonly<CphSearchResultsProps>) {
   const visible = query.trim().length > 0 && status !== "idle";
   if (!visible) return null;
 

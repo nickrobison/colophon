@@ -47,7 +47,7 @@ describe("CphTableRow", () => {
 
   it("omits data-state when state is undefined", () => {
     render(
-      <CphTableRow state={undefined}>
+      <CphTableRow>
         <td>Cell</td>
       </CphTableRow>,
     );

@@ -28,7 +28,7 @@ export function CphTableSummary<TData extends RowData>({
   table,
   showSummary = false,
   totalCount,
-}: CphTableSummaryProps<TData>) {
+}: Readonly<CphTableSummaryProps<TData>>) {
   if (!showSummary) {
     return null;
   }
@@ -47,7 +47,7 @@ export function CphTableSummary<TData extends RowData>({
             isFirstColumn={index === 0}
             filteredRows={filteredRows}
             filteredCount={filteredCount}
-            totalCount={totalCount}
+            {...(totalCount === undefined ? {} : { totalCount })}
           />
         ))}
       </tr>
@@ -66,7 +66,7 @@ function SummaryCell<TData extends RowData>({
   isFirstColumn: boolean;
   filteredRows: Row<CphTableFeatures, TData>[];
   filteredCount: number;
-  totalCount?: number | undefined;
+  totalCount?: number;
 }) {
   const offset = usePinnedOffset(column.id);
   const meta = column.columnDef.meta;

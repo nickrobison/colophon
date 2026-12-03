@@ -12,10 +12,14 @@ export interface CphPdfDensityProps {
  * {@link CphDensitySelection} and writes the choice to the viewer shell via
  * `data-density`, which colophon's tokens respond to.
  */
-export function CphPdfDensity({ className }: CphPdfDensityProps) {
+export function CphPdfDensity({ className }: Readonly<CphPdfDensityProps>) {
   const { density, setDensity } = useCphPdfViewerPrefs();
 
   return (
-    <CphDensitySelection density={density} onDensityChange={setDensity} className={className} />
+    <CphDensitySelection
+      density={density}
+      onDensityChange={setDensity}
+      {...(className === undefined ? {} : { className })}
+    />
   );
 }

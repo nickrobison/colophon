@@ -12,14 +12,8 @@ export const CPH_AUTOSAVE_ERROR_MESSAGE = "Couldn't save — retry";
 
 export interface CphAutosaveResult {
   state: CphSaveState;
-  /**
-   * Present only while `state` is `"error"`.
-   *
-   * Declared as `string | undefined` rather than plain `string` because the
-   * package sets `exactOptionalPropertyTypes`, which forbids assigning an
-   * explicit `undefined` to an optional member declared without it.
-   */
-  errorMessage?: string | undefined;
+  /** Present only while `state` is `"error"`. */
+  errorMessage?: string;
 }
 
 export interface CphAutosaveOptions<TValues> {
@@ -129,5 +123,5 @@ export function useCphAutosave<TValues>(options: CphAutosaveOptions<TValues>): C
     };
   }, [values, isDirty, enabled]);
 
-  return { state, errorMessage };
+  return errorMessage === undefined ? { state } : { state, errorMessage };
 }

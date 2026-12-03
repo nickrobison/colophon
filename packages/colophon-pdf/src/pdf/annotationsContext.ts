@@ -40,7 +40,7 @@ export interface CphPdfAnnotationAdapter {
   load(documentId: string): Promise<readonly CphPdfAnnotation[]>;
   save(documentId: string, annotations: readonly CphPdfAnnotation[]): Promise<void>;
   /** Persist cadence; defaults to a debounced save. */
-  autoSave?: CphPdfAnnotationAutoSave | undefined;
+  autoSave?: CphPdfAnnotationAutoSave;
 }
 
 export interface CphPdfAnnotations {

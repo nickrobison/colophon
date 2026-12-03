@@ -9,7 +9,7 @@ import { usePinnedOffset } from "../DataTable/pinnedOffsets";
 export interface HeaderCellHeader {
   id: string;
   isPlaceholder: boolean;
-  placeholderId?: string | undefined;
+  placeholderId?: string;
 }
 
 /** Minimal column interface for HeaderCell — only the methods we actually call. */
@@ -40,20 +40,20 @@ export interface HeaderCellProps {
   /** Whether this is the last start-pinned column. */
   isLastPinned: boolean;
   /** Optional select-all checkbox state. */
-  selectAll?: boolean | undefined;
+  selectAll?: boolean;
   /** Optional indeterminate state for select-all. */
-  selectAllIndeterminate?: boolean | undefined;
+  selectAllIndeterminate?: boolean;
   /**
    * Called when the select-all checkbox is toggled. When omitted, the
    * checkbox renders read-only as a status indicator.
    */
-  onSelectAllChange?: ((selected: boolean) => void) | undefined;
+  onSelectAllChange?: (selected: boolean) => void;
   /** Column alignment; "right" right-aligns (numeric) the header. */
-  align?: "left" | "right" | undefined;
+  align?: "left" | "right";
   /** Header label/content. */
   children: ReactNode;
   /** Additional className (string or React Aria render-props callback). */
-  className?: string | ((values: { defaultClassName: string | undefined }) => string) | undefined;
+  className?: string | ((values: { defaultClassName: string | undefined }) => string);
 }
 
 /**
@@ -116,7 +116,7 @@ export function HeaderCell({
   align,
   children,
   className,
-}: HeaderCellProps) {
+}: Readonly<HeaderCellProps>) {
   const checkboxRef = useRef<HTMLInputElement>(null);
   const offset = usePinnedOffset(header.id);
 

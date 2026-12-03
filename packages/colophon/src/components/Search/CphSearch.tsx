@@ -76,7 +76,7 @@ export function CphSearch({
   busyMessage,
   clearLabel = "Clear search",
   resultsLabel = "Search results",
-}: CphSearchProps) {
+}: Readonly<CphSearchProps>) {
   const inputId = useId();
   const [internalQuery, setInternalQuery] = useState(() => defaultQuery);
   const currentQuery = query ?? internalQuery;

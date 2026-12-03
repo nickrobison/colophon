@@ -17,7 +17,7 @@ export function CphNavMenu({
   "aria-label": ariaLabel,
   selectedId,
   onSelect,
-}: CphNavMenuProps) {
+}: Readonly<CphNavMenuProps>) {
   return (
     <ListBox
       aria-label={ariaLabel}

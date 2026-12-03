@@ -72,7 +72,7 @@ export function CphDialog({
   footer,
   className,
   style,
-}: CphDialogProps) {
+}: Readonly<CphDialogProps>) {
   const trapsFocus = focusTrap ?? (placement === "modal" || placement === "right");
   const [internalOpen, setInternalOpen] = useState(defaultOpen ?? false);
   const isControlled = isOpen !== undefined;

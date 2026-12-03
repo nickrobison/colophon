@@ -6,6 +6,6 @@ export interface CphBadgeProps {
   tone?: CphBadgeTone;
   className?: string;
 }
-export function CphBadge({ children, tone = "neutral", className = "" }: CphBadgeProps) {
+export function CphBadge({ children, tone = "neutral", className = "" }: Readonly<CphBadgeProps>) {
   return <span className={`cph-badge cph-badge--${tone} ${className}`}>{children}</span>;
 }

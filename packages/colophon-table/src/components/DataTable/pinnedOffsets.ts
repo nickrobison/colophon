@@ -33,7 +33,7 @@ export interface PinnedOffsetEntry {
    * Accumulated right offset in pixels (end-pinned columns only).
    * Absent for start-pinned entries so existing structural assertions hold.
    */
-  right?: number | undefined;
+  right?: number;
 }
 
 /**

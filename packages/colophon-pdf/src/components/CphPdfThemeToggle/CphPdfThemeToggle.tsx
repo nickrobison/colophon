@@ -11,7 +11,7 @@ export interface CphPdfThemeToggleProps {
  * tokens respond to) and labels itself with the theme it will switch to —
  * "Use dark theme" in light mode, "Use light theme" in dark mode.
  */
-export function CphPdfThemeToggle({ className }: CphPdfThemeToggleProps) {
+export function CphPdfThemeToggle({ className }: Readonly<CphPdfThemeToggleProps>) {
   const { theme, toggleTheme } = useCphPdfViewerPrefs();
   const next = theme === "light" ? "dark" : "light";
 

@@ -30,7 +30,7 @@ export interface CphTableHeadProps<TData extends RowData> {
    * When omitted, or when the resolved header is not the addressed column,
    * no select-all checkbox is rendered.
    */
-  selectAll?: CphTableHeadSelectAll | undefined;
+  selectAll?: CphTableHeadSelectAll;
 }
 
 /**
@@ -44,7 +44,7 @@ export function CphTableHead<TData extends RowData>({
   table,
   children,
   selectAll,
-}: CphTableHeadProps<TData>) {
+}: Readonly<CphTableHeadProps<TData>>) {
   const headerGroups = table.getHeaderGroups();
 
   return (
@@ -81,7 +81,9 @@ export function CphTableHead<TData extends RowData>({
             const headerCellHeader: HeaderCellHeader = {
               id: header.id,
               isPlaceholder: header.isPlaceholder,
-              placeholderId: header.placeholderId,
+              ...(header.placeholderId === undefined
+                ? {}
+                : { placeholderId: header.placeholderId }),
             };
             const headerCellColumn: HeaderCellColumn = {
               getCanSort: column.getCanSort.bind(column),
@@ -104,10 +106,16 @@ export function CphTableHead<TData extends RowData>({
                 pinned={pinned}
                 canPin={canPin}
                 isLastPinned={isLastPinned}
-                selectAll={resolvedSelectAll?.checked}
-                selectAllIndeterminate={resolvedSelectAll?.indeterminate}
-                onSelectAllChange={resolvedSelectAll?.onChange}
-                align={columnMeta?.align}
+                {...(resolvedSelectAll?.checked === undefined
+                  ? {}
+                  : { selectAll: resolvedSelectAll.checked })}
+                {...(resolvedSelectAll?.indeterminate === undefined
+                  ? {}
+                  : { selectAllIndeterminate: resolvedSelectAll.indeterminate })}
+                {...(resolvedSelectAll?.onChange === undefined
+                  ? {}
+                  : { onSelectAllChange: resolvedSelectAll.onChange })}
+                {...(columnMeta?.align === undefined ? {} : { align: columnMeta.align })}
               >
                 <FlexRender header={header} />
               </HeaderCell>

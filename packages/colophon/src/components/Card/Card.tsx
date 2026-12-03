@@ -23,7 +23,7 @@ export function CphCard({
   concepts,
   featured = false,
   defaultExpanded = false,
-}: CphCardProps) {
+}: Readonly<CphCardProps>) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   return (
     <article className={`cph-card ${featured ? "cph-card--featured" : ""}`}>

@@ -107,6 +107,34 @@ function selectionToKeys(state: RowSelectionState, rows: { id: string | number }
   return selected;
 }
 
+function paginationSpreadProps(
+  pagination: CphCursorPaginationProps,
+): Partial<CphCursorPaginationProps> {
+  const props: Partial<CphCursorPaginationProps> = {};
+  if (pagination.hasNextPage !== undefined) {
+    props.hasNextPage = pagination.hasNextPage;
+  }
+  if (pagination.hasPreviousPage !== undefined) {
+    props.hasPreviousPage = pagination.hasPreviousPage;
+  }
+  if (pagination.startCursor !== undefined) {
+    props.startCursor = pagination.startCursor;
+  }
+  if (pagination.endCursor !== undefined) {
+    props.endCursor = pagination.endCursor;
+  }
+  if (pagination.isLoading !== undefined) {
+    props.isLoading = pagination.isLoading;
+  }
+  if (pagination.onNextPage !== undefined) {
+    props.onNextPage = pagination.onNextPage;
+  }
+  if (pagination.onPreviousPage !== undefined) {
+    props.onPreviousPage = pagination.onPreviousPage;
+  }
+  return props;
+}
+
 /**
  * Generic simple data table: consumer-supplied columns/rows with TanStack
  * sorting, checkbox selection, and cursor pagination — rendered through the
@@ -128,7 +156,7 @@ export function CphSimpleTable<T extends { id: string | number }>({
   defaultSortDescriptor,
   pagination,
   className,
-}: CphSimpleTableProps<T>) {
+}: Readonly<CphSimpleTableProps<T>>) {
   const isSelectionEnabled = selectionMode !== "none";
   const isSortControlled = sortDescriptor !== undefined || onSortChange !== undefined;
   const isSelectionControlled = selectedKeys !== undefined || onSelectionChange !== undefined;
@@ -298,8 +326,8 @@ export function CphSimpleTable<T extends { id: string | number }>({
                 <Cell
                   key={column.id}
                   columnId={column.id}
-                  numeric={column.meta?.numeric}
-                  align={column.align}
+                  {...(column.meta?.numeric === undefined ? {} : { numeric: column.meta.numeric })}
+                  {...(column.align === undefined ? {} : { align: column.align })}
                 >
                   {value}
                 </Cell>
@@ -330,19 +358,11 @@ export function CphSimpleTable<T extends { id: string | number }>({
   return (
     <>
       <CphDataTable {...dataTableProps}>
-        <CphTableHead table={table} selectAll={selectAll} />
+        <CphTableHead table={table} {...(selectAll === undefined ? {} : { selectAll })} />
         {content}
       </CphDataTable>
       {showPagination && pagination ? (
-        <CphCursorPagination
-          hasNextPage={pagination.hasNextPage}
-          hasPreviousPage={pagination.hasPreviousPage}
-          startCursor={pagination.startCursor}
-          endCursor={pagination.endCursor}
-          isLoading={pagination.isLoading}
-          onNextPage={pagination.onNextPage}
-          onPreviousPage={pagination.onPreviousPage}
-        />
+        <CphCursorPagination {...paginationSpreadProps(pagination)} />
       ) : null}
     </>
   );

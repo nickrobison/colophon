@@ -23,7 +23,7 @@ export function CphMeter({
   compact = false,
   ariaLabel,
   className,
-}: CphMeterProps) {
+}: Readonly<CphMeterProps>) {
   const abs = Math.abs(value);
   const signedText = `${value > 0 ? "+" : ""}${value}${suffix ? ` ${suffix}` : ""}`;
   const resolvedTone = tone ?? (value < 0 ? "negative" : value > 0 ? "positive" : "neutral");

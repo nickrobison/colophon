@@ -22,7 +22,7 @@ export interface CphRadioProps extends Omit<RadioGroupProps, "children"> {
   errorMessage?: ReactNode;
 }
 
-export function CphRadio(props: CphRadioProps): ReactElement {
+export function CphRadio(props: Readonly<CphRadioProps>): ReactElement {
   const { legend, help, options, errorMessage, className, ...rest } = props;
   return (
     <div className="cph-choice-group">

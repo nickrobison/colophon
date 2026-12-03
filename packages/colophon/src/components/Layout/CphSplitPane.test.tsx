@@ -20,9 +20,9 @@ function renderSplitPane(
       onPrimaryPercentChange={onPrimaryPercentChange}
       primary={<div>Primary</div>}
       secondary={<div>Secondary</div>}
-      primaryPercent={primaryPercent}
-      minPrimaryPercent={minPrimaryPercent}
-      maxPrimaryPercent={maxPrimaryPercent}
+      {...(primaryPercent === undefined ? {} : { primaryPercent })}
+      {...(minPrimaryPercent === undefined ? {} : { minPrimaryPercent })}
+      {...(maxPrimaryPercent === undefined ? {} : { maxPrimaryPercent })}
     />,
   );
   const divider = screen.getByRole("separator", { name: DIVIDER_NAME });

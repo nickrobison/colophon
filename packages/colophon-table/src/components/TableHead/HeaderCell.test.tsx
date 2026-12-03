@@ -721,7 +721,6 @@ describe("HeaderCell", () => {
     it("falls back to header id when placeholderId is absent", () => {
       const header = {
         ...createMockHeader("col-1", { isPlaceholder: true }),
-        placeholderId: undefined,
       };
       const column = createMockColumn("col-1");
 

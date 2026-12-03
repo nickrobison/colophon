@@ -13,12 +13,12 @@ import type { CphTableFeatures } from "./features";
  * primitives stay generic and know nothing about any specific dataset.
  */
 export interface CphColumnMeta {
-  numeric?: boolean | undefined;
-  align?: "left" | "right" | undefined;
-  aggregate?: "sum" | "mean" | "count" | undefined;
-  format?: ((value: unknown) => string) | undefined;
-  widthClass?: string | undefined;
-  statusTone?: ((value: unknown) => CphStatusTone) | undefined;
+  numeric?: boolean;
+  align?: "left" | "right";
+  aggregate?: "sum" | "mean" | "count";
+  format?: (value: unknown) => string;
+  widthClass?: string;
+  statusTone?: (value: unknown) => CphStatusTone;
 }
 
 type WithMeta = { meta?: CphColumnMeta };

@@ -20,7 +20,7 @@ export interface CphFieldProps extends Omit<TextFieldProps, "children"> {
   marker?: CphFieldMarker;
 }
 
-export function CphField(props: CphFieldProps): ReactElement {
+export function CphField(props: Readonly<CphFieldProps>): ReactElement {
   const { label, help, marker, className, ...rest } = props;
 
   return (

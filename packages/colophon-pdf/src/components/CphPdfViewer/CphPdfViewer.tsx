@@ -77,7 +77,7 @@ export interface CphPdfViewerProps {
   /**
    * Consumer-supplied annotation persistence backend. Default: in-memory.
    */
-  annotationAdapter?: CphPdfAnnotationAdapter | undefined;
+  annotationAdapter?: CphPdfAnnotationAdapter;
 }
 
 // The error case is deliberately absent: failures are announced by the
@@ -140,7 +140,7 @@ interface CphPdfDocumentHostProps {
   maxZoom?: number;
   children?: ReactNode;
   className?: string;
-  annotationAdapter?: CphPdfAnnotationAdapter | undefined;
+  annotationAdapter?: CphPdfAnnotationAdapter;
 }
 
 /**
@@ -164,6 +164,8 @@ function CphPdfDocumentHost({
   className,
   annotationAdapter,
 }: CphPdfDocumentHostProps) {
+  const annotationAdapterProps =
+    annotationAdapter === undefined ? {} : { adapter: annotationAdapter };
   const documents = useDocuments();
   const [status, setStatus] = useState<CphPdfViewerStatus>("loading");
   const [error, setError] = useState<Error | null>(null);
@@ -304,7 +306,7 @@ function CphPdfDocumentHost({
               {...(page === undefined ? {} : { page })}
               {...(onPageChange === undefined ? {} : { onPageChange })}
             >
-              <CphPdfAnnotationsProvider adapter={annotationAdapter}>
+              <CphPdfAnnotationsProvider {...annotationAdapterProps}>
                 <CphPdfViewerPrefsProvider
                   {...(density === undefined ? {} : { density })}
                   {...(onDensityChange === undefined ? {} : { onDensityChange })}
@@ -355,7 +357,7 @@ export function CphPdfViewer({
   children,
   className,
   annotationAdapter,
-}: CphPdfViewerProps) {
+}: Readonly<CphPdfViewerProps>) {
   const defaultPlugins = createDefaultPlugins();
   const activePlugins = plugins ?? defaultPlugins;
   const engineValue = engine ?? createCphPdfEngine();
@@ -379,7 +381,7 @@ export function CphPdfViewer({
         {...(minZoom === undefined ? {} : { minZoom })}
         {...(maxZoom === undefined ? {} : { maxZoom })}
         {...(className === undefined ? {} : { className })}
-        annotationAdapter={annotationAdapter}
+        {...(annotationAdapter === undefined ? {} : { annotationAdapter })}
       >
         {children}
       </CphPdfDocumentHost>

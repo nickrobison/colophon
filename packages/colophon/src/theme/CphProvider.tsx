@@ -16,7 +16,7 @@ export function CphProvider({
   children,
   defaultTheme = "light",
   defaultDensity = "comfortable",
-}: CphProviderProps) {
+}: Readonly<CphProviderProps>) {
   const [theme, setTheme] = useState<CphTheme>(defaultTheme);
   const [density, setDensity] = useState<CphDensity>(defaultDensity);
 

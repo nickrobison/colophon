@@ -30,7 +30,7 @@ export function CphProcessingBadge({
   message,
   onRetry,
   className = "",
-}: CphProcessingBadgeProps) {
+}: Readonly<CphProcessingBadgeProps>) {
   const isFailed = status === "failed";
   const content = isFailed ? (message ?? label) : label;
   return (

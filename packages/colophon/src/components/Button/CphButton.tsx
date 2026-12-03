@@ -15,7 +15,7 @@ export function CphButton({
   isLoading = false,
   loadingText,
   ...rest
-}: CphButtonProps) {
+}: Readonly<CphButtonProps>) {
   const baseProps: Record<string, unknown> = {
     ...rest,
     className:

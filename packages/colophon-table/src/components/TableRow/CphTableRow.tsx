@@ -5,10 +5,10 @@ import type { HTMLAttributes, ReactNode } from "react";
 export interface CphTableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   children: ReactNode;
   /** Row state: selected, hovered, etc. */
-  state?: "selected" | "hovered" | undefined;
+  state?: "selected" | "hovered";
 }
 
-export function CphTableRow({ children, state, ...props }: CphTableRowProps) {
+export function CphTableRow({ children, state, ...props }: Readonly<CphTableRowProps>) {
   return (
     <tr {...props} data-cph-table="row" data-state={state ?? undefined}>
       {children}
