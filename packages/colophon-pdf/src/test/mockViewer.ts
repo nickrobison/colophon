@@ -20,6 +20,9 @@ export interface MockStageCapability {
   getCurrentPageIndex: Mock<() => number>;
   getPageCount: Mock<() => number>;
   setCamera: Mock<(camera: unknown) => void>;
+  getViewRotation: Mock<() => number>;
+  setViewRotation: Mock<(rotation: number) => void>;
+  rotateViewBy: Mock<(delta: 90 | -90) => void>;
 }
 
 /** Minimal search stand-in for plan 05. */
@@ -164,6 +167,9 @@ export function createMockViewer(options: CreateMockViewerOptions = {}): MockPdf
       getCurrentPageIndex: vi.fn<() => number>(() => 0),
       getPageCount: vi.fn<() => number>(() => document.pageCount),
       setCamera: vi.fn<(camera: unknown) => void>(() => undefined),
+      getViewRotation: vi.fn<() => number>(() => 0),
+      setViewRotation: vi.fn<(rotation: number) => void>(() => undefined),
+      rotateViewBy: vi.fn<(delta: 90 | -90) => void>(() => undefined),
     },
     search: {
       findAll: vi.fn<(query: string) => Promise<unknown>>(async () => ({})),

@@ -163,7 +163,7 @@ function CphPdfDocumentHost({
   children,
   className,
   annotationAdapter,
-}: CphPdfDocumentHostProps) {
+}: Readonly<CphPdfDocumentHostProps>) {
   const annotationAdapterProps =
     annotationAdapter === undefined ? {} : { adapter: annotationAdapter };
   const documents = useDocuments();
@@ -270,13 +270,15 @@ function CphPdfDocumentHost({
   // Context providers are the sanctioned manual-memoization exception
   // (see CphProvider, usePdfPageState, usePdfViewerPrefs): identity feeds
   // every consumer, and oxlint's jsx-no-constructed-context-values enforces it.
+  // The host ref lets the fullscreen control target the viewer root.
+  const viewerHostRef = useRef<HTMLDivElement | null>(null);
   const contextValue = useMemo(
-    () => ({ documents, documentId, status, error, retry }),
-    [documents, documentId, status, error, retry],
+    () => ({ documents, documentId, status, error, retry, viewerHostRef }),
+    [documents, documentId, status, error, retry, viewerHostRef],
   );
 
   return (
-    <div className={["cph-pdf-viewer", className].filter(Boolean).join(" ")}>
+    <div ref={viewerHostRef} className={["cph-pdf-viewer", className].filter(Boolean).join(" ")}>
       <p
         className={[
           "cph-pdf-viewer__status",

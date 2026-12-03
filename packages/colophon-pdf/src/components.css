@@ -436,3 +436,30 @@
   font-size: 0.625rem;
   line-height: 1.2;
 }
+
+/* Rotate — view rotation quarter-turn buttons + degrees readout. */
+.cph-pdf-rotate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cph-space-1);
+}
+
+.cph-pdf-rotate__degrees {
+  min-width: 2.5rem;
+  padding: 0 var(--cph-space-1);
+  color: var(--cph-ink-soft);
+  font-size: var(--cph-pdf-type);
+  line-height: var(--cph-pdf-leading);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Fullscreen toggle — targets the viewer root. */
+.cph-pdf-fullscreen {
+  min-height: 2rem;
+  padding: 0 var(--cph-space-2);
+}
+
+.cph-pdf-viewer:fullscreen {
+  background: var(--cph-paper);
+}

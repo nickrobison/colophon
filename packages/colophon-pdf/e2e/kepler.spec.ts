@@ -39,6 +39,31 @@ test.describe("Colophon PDF E2E", () => {
     await expect(read).toBeChecked();
   });
 
+  test("rotate controls cycle the view rotation readout", async ({ page }) => {
+    await page.goto(STORY("colophon-pdf-kepler--kepler"));
+
+    const readout = page.locator(".cph-pdf-rotate__degrees");
+    await expect(readout).toHaveText("0°");
+
+    await page.getByRole("button", { name: "Rotate clockwise" }).click();
+    await expect(readout).toHaveText("90°");
+
+    await page.keyboard.press("r");
+    await expect(readout).toHaveText("180°");
+
+    await page.keyboard.press("r");
+    await expect(readout).toHaveText("270°");
+
+    await page.keyboard.press("r");
+    await expect(readout).toHaveText("0°");
+  });
+
+  test("fullscreen toggle is present in the Kepler composition", async ({ page }) => {
+    await page.goto(STORY("colophon-pdf-kepler--kepler"));
+
+    await expect(page.getByRole("button", { name: "Enter fullscreen" })).toBeVisible();
+  });
+
   test("comments panel starts a thread from the composer", async ({ page }) => {
     await page.goto(STORY("colophon-pdf-kepler--kepler"));
 

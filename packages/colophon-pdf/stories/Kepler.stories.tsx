@@ -5,8 +5,10 @@ import fixtureUrl from "../fixtures/basic.pdf?url";
 import {
   CphPdfComments,
   CphPdfDensity,
+  CphPdfFullscreen,
   CphPdfOutline,
   CphPdfPageNav,
+  CphPdfRotate,
   CphPdfSaveState,
   CphPdfSearch,
   CphPdfStage,
@@ -62,6 +64,8 @@ function DocumentStudio() {
               <CphPdfSearch />
               <CphPdfZoom />
               <CphPdfDensity />
+              <CphPdfRotate />
+              <CphPdfFullscreen />
             </div>
             <CphPdfStage layoutMode="single" style={{ flex: 1, minHeight: 0 }} />
           </main>
