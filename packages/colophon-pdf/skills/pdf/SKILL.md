@@ -1,0 +1,59 @@
+---
+name: pdf
+description: Use CphPdfViewer for PDF documents; compose CphPdfStage, toolbar, outline, thumbnails, comments around it; persist annotations through the adapter.
+sources:
+  - ../../src/components/CphPdfViewer/CphPdfViewer.tsx
+  - ../../src/components/CphPdfStage/CphPdfStage.tsx
+  - ../../src/pdf/annotations.tsx
+  - ../../src/pdf/inMemoryAdapter.ts
+  - ../../src/pdf-tokens.css
+metadata:
+  type: skill
+  library: "@nickrobison/colophon-pdf"
+  library_version: 0.1.0
+---
+
+# Colophon PDF
+
+`CphPdfViewer` owns the EmbedPDF engine, the default plugin set, and document
+state. Consumers compose panels around the stage.
+
+## Correct pattern
+
+```tsx
+import { CphPdfViewer, CphPdfStage } from "@nickrobison/colophon-pdf";
+
+<CphPdfViewer source={pdfUrl}>
+  <CphPdfStage layoutMode="single" style={{ height: "100vh" }} />
+</CphPdfViewer>;
+```
+
+The viewer mounts the annotation provider and save state itself; swap the
+persistence backend with the viewer's `annotationAdapter` prop.
+
+## Annotation persistence
+
+`CphPdfAnnotationsProvider` (mounted by the viewer) loads via the adapter on open
+and saves on mutation. Consumers own the backend:
+
+```tsx
+import { CphPdfViewer, CphPdfStage, InMemoryAdapter } from "@nickrobison/colophon-pdf";
+
+<CphPdfViewer source={pdfUrl} annotationAdapter={new InMemoryAdapter()}>
+  <CphPdfStage style={{ height: "100vh" }} />
+</CphPdfViewer>;
+```
+
+Controlled state: pass `annotations` + `onAnnotationsChange` instead.
+
+## Anti-patterns
+
+- Do NOT import `@embedpdf/*` types from consumer code; use `CphPdfAnnotation` /
+  `CphPdfAnnotations` from `@nickrobison/colophon-pdf`.
+- Do NOT render `CphPdfSaveState` or panels outside a `CphPdfViewer`.
+
+## Must not do
+
+- No direct engine access from UI code; use the re-exported headless hooks
+  (`useCphPdfAnnotations`, `usePdfPageState`, `useCphPdfViewerPrefs`) inside the
+  viewer subtree.
