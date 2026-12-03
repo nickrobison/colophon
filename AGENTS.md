@@ -32,8 +32,20 @@ new package under either directory is picked up automatically.
 
 - Follow the existing component patterns in `packages/colophon/src/components`
   and colocate component tests and Storybook stories with the component.
-- Build interactive UI with `react-aria-components`; do not import directly
-  from `react-aria` or `react-stately`.
+- Build interactive UI with `react-aria-components` primitives. Do not import
+  directly from `react-aria` or `react-stately`, and do not hand-roll focus
+  management, keyboard interaction, or ARIA when a React Aria component already
+  provides it.
+- Declare component props as read-only: `Readonly<Props>` on the component
+  signature or `readonly` members in the interface. Props are inputs, never
+  mutation targets.
+- Keep optional props as `?: T`. Do not declare `?: T | undefined` or
+  `T | null | undefined` unless `null` and `undefined` carry distinct meaning
+  for the component. A caller that may hold `undefined` should use a
+  conditional spread instead of widening the prop type.
+- Reuse before writing. Search `packages/*/src` for an existing component, hook,
+  or utility before adding a new one, and extract shared code instead of
+  copying it across packages. A second copy of the same logic is a defect.
 - Prefer existing Colophon design tokens and component styles over introducing
   one-off visual values. Keep public component props and exports typed.
 - Preserve accessible names, keyboard behavior, and focus and error states.
@@ -68,14 +80,17 @@ pnpm storybook:demo    # apps/demo Storybook dev server (port 6007)
 
 ## Quality gates
 
-Before submitting, run the checks that apply to the change:
+Before submitting, run the checks that apply to the change, in this order:
 
 ```sh
-pnpm run format:check
-pnpm run lint
-pnpm run test
-pnpm run build
+pnpm run format:check  # oxfmt; run `pnpm run format` if it fails, then re-check
+pnpm run lint          # oxlint, then tsc --noEmit per package
+pnpm run test          # vitest run --coverage, per package
+pnpm run build         # tsc typecheck + vite build, per package
 ```
+
+Never open a PR with any of these failing, even if the failure looks unrelated
+to the change. Check exit codes with redirection, not pipelines (see below).
 
 These are the repository's CI format/lint, test, and build checks. If a change
 affects Storybook stories or their behavior, also run the relevant Storybook
@@ -90,8 +105,7 @@ pnpm --filter @nickrobison/colophon test-storybook:ci --browsers firefox webkit
 If a change affects the component skills, validate them with
 `pnpm run validate:skills`.
 
-All of the above must be clean before committing. If `format:check` fails, run
-`pnpm run format` and re-verify.
+All of the above must be clean before committing.
 
 Do not commit generated output. These are gitignored and CI rebuilds them:
 `dist/`, `coverage/`, `storybook-static/`, `test-results/`, `playwright-report/`.
@@ -148,8 +162,8 @@ you touch E2E specs or the stories they drive.
 
 - **`exactOptionalPropertyTypes` is enabled.** An optional prop declared
   `errorMessage?: string` cannot be assigned an explicit `undefined` (TS2375).
-  Widen the type to `string | undefined`, or use a conditional spread. Do not
-  cast the call site.
+  Keep the prop as `?: T` and omit it or pass a conditional spread at the call
+  site; do not widen it to `T | undefined` and do not cast the call site.
 - **Never pipe `pnpm` output when checking exit codes** — see above.
 - **Port 6007 belongs to `apps/demo`.** Long-running and easy to kill by
   accident. Scope any `pkill` to a specific port or PID; never use a broad
