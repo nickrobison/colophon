@@ -6,7 +6,7 @@ on:
   # Must stay unfiltered so PRs stacked on feature branches still trigger
   # checks. Per-path gating (skipping the expensive macOS Storybook legs when
   # nothing story-relevant changed) happens at step level inside the
-  # storybook-tests matrix instead.
+  # ui-tests job instead.
   pull_request:
   workflow_dispatch:
 
@@ -14,6 +14,12 @@ permissions:
   contents: read
   # dorny/paths-filter lists PR files through the REST API.
   pull-requests: read
+
+# Cancel superseded runs on rapid pushes. Per-ref group, so stacked PRs
+# (different refs) are unaffected.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   # actions/checkout runs before the local setup action in every job: the
@@ -45,46 +51,25 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm run build
 
-  storybook-tests:
-    name: Storybook Tests (${{ matrix.package }}, ${{ matrix.os }})
+  # Single job for all Storybook-driven checks: per-package Storybook test
+  # runs plus the Playwright e2e specs. Packages run sequentially via
+  # `pnpm -r`; packages without a given script (colophon has no e2e specs)
+  # are skipped via --no-bail/--if-present.
+  ui-tests:
+    name: UI Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - package: colophon
-            os: ubuntu-latest
-            browsers: firefox webkit
-          - package: colophon
-            os: macos-latest
-            browsers: firefox webkit
-          - package: colophon-forms
-            os: ubuntu-latest
-            browsers: firefox webkit
-          - package: colophon-forms
-            os: macos-latest
-            browsers: firefox webkit
-          - package: colophon-table
-            os: ubuntu-latest
-            browsers: firefox webkit
-          - package: colophon-table
-            os: macos-latest
-            browsers: firefox webkit
-          - package: colophon-pdf
-            os: ubuntu-latest
-            browsers: firefox webkit
-          - package: colophon-pdf
-            os: macos-latest
-            browsers: firefox webkit
+        os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       # GitHub-hosted macOS runners cost roughly 10x their Linux equivalent, so
-      # skip the macOS legs unless the diff can affect Storybook output. Every
-      # gated step below repeats the same condition; Linux legs always run, and
-      # manual dispatches bypass the gate as an escape hatch. The filter lives
-      # at step level because a job- or event-level paths filter would drop the
-      # whole matrix (and CI entirely for stacked PRs).
+      # skip the macOS storybook legs unless the diff can affect Storybook
+      # output. Linux legs always run. The filter lives at step level because
+      # a job- or event-level paths filter would drop the whole matrix (and
+      # CI entirely for stacked PRs).
       - name: Detect story-relevant changes
         id: relevant
         if: matrix.os == 'macos-latest'
@@ -104,57 +89,46 @@ jobs:
               - "package.json"
               - ".github/workflows/ci.yml"
               - ".github/actions/setup/**"
-      - name: Install Playwright browsers
-        run: pnpm --filter @nickrobison/${{ matrix.package }} playwright:install
-        if: >-
-          matrix.os != 'macos-latest' || github.event_name == 'workflow_dispatch' ||
-          steps.relevant.outputs.stories == 'true'
+      - name: Resolve Playwright version
+        id: playwright-version
+        run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+      - name: Cache Playwright browsers (macOS)
+        if: matrix.os == 'macos-latest'
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+      - name: Install Playwright browsers (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: pnpm exec playwright install --with-deps firefox webkit
       - name: Install Playwright browsers (macOS)
-        run: pnpm --filter @nickrobison/${{ matrix.package }} playwright:install:macos
         if: >-
           matrix.os == 'macos-latest' && (github.event_name == 'workflow_dispatch' ||
           steps.relevant.outputs.stories == 'true')
+        run: pnpm exec playwright install firefox webkit
       - name: Build Storybook
-        run: pnpm --filter @nickrobison/${{ matrix.package }} build-storybook
         if: >-
           matrix.os != 'macos-latest' || github.event_name == 'workflow_dispatch' ||
           steps.relevant.outputs.stories == 'true'
+        run: pnpm -r --no-bail run build-storybook
       - name: Test Storybook
-        run: pnpm --filter @nickrobison/${{ matrix.package }} test-storybook:ci --browsers ${{ matrix.browsers }}
         if: >-
           matrix.os != 'macos-latest' || github.event_name == 'workflow_dispatch' ||
           steps.relevant.outputs.stories == 'true'
-
-  forms-e2e:
-    name: Forms E2E (Firefox, WebKit)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: pnpm --filter @nickrobison/colophon-forms playwright:install
-      # The Playwright config builds and serves Storybook on 6407 itself, so no
-      # separate build-storybook step. reuseExistingServer is off under CI, which
-      # is required here: port 6007 is taken by the apps/demo Storybook and
-      # adopting it makes every test fail with a misleading NoStoryMatchError.
-      - run: pnpm --filter @nickrobison/colophon-forms test:e2e
-
-  table-e2e:
-    name: Table E2E (Firefox, WebKit)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: pnpm --filter @nickrobison/colophon-table playwright:install
-      - run: pnpm --filter @nickrobison/colophon-table test:e2e
-
-  pdf-e2e:
-    name: PDF E2E (Firefox, WebKit)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: pnpm --filter @nickrobison/colophon-pdf playwright:install
-      # The Playwright config builds and serves Storybook itself, so no separate
-      # build-storybook step. reuseExistingServer is off under CI, which is
-      # required here: port 6411 is dedicated to this job's webServer.
-      - run: pnpm --filter @nickrobison/colophon-pdf test:e2e
+        run: pnpm -r --no-bail run test-storybook:ci --browsers firefox webkit
+      # Each e2e package's Playwright config builds and serves its own
+      # Storybook (webServer command), so no separate build-storybook step is
+      # needed here. colophon has no e2e specs and is skipped by --if-present.
+      - name: Run E2E tests
+        if: matrix.os != 'macos-latest'
+        run: pnpm -r --no-bail --if-present run test:e2e
