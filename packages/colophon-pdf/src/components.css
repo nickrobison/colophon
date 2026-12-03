@@ -173,12 +173,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Density select (colophon-forms CphSelect) and theme toggle. */
-.cph-pdf-density {
-  display: inline-flex;
-  align-items: center;
-}
-
+/* Theme toggle. */
 .cph-pdf-theme-toggle {
   min-height: 2rem;
   padding: 0 var(--cph-space-2);

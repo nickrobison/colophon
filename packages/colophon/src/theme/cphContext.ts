@@ -14,15 +14,20 @@ export const ThemeContext = createContext<{
 export const DensityContext = createContext<{
   density: CphDensity;
   setDensity: (density: CphDensity) => void;
-}>({
-  density: "comfortable",
-  setDensity: () => {},
-});
+} | null>(null);
 
 export function useCphTheme() {
   return useContext(ThemeContext);
 }
 
+/**
+ * Reads the shared density state. Throws when called outside a
+ * {@link CphProvider}.
+ */
 export function useCphDensity() {
-  return useContext(DensityContext);
+  const value = useContext(DensityContext);
+  if (value === null) {
+    throw new Error("useCphDensity must be used inside <CphProvider>.");
+  }
+  return value;
 }

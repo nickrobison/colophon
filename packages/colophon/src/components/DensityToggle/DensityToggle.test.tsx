@@ -12,6 +12,7 @@ describe("CphDensityToggle", () => {
         <CphDensityToggle />
       </CphProvider>,
     );
+    expect(screen.getByRole("radiogroup", { name: "Display density" })).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: "Dense density" }));
     expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "dense");
   });
