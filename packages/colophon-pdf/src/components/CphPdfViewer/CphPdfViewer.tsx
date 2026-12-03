@@ -164,6 +164,8 @@ function CphPdfDocumentHost({
   className,
   annotationAdapter,
 }: CphPdfDocumentHostProps) {
+  const annotationAdapterProps =
+    annotationAdapter === undefined ? {} : { adapter: annotationAdapter };
   const documents = useDocuments();
   const [status, setStatus] = useState<CphPdfViewerStatus>("loading");
   const [error, setError] = useState<Error | null>(null);
@@ -304,9 +306,7 @@ function CphPdfDocumentHost({
               {...(page === undefined ? {} : { page })}
               {...(onPageChange === undefined ? {} : { onPageChange })}
             >
-              <CphPdfAnnotationsProvider
-                {...(annotationAdapter === undefined ? {} : { adapter: annotationAdapter })}
-              >
+              <CphPdfAnnotationsProvider {...annotationAdapterProps}>
                 <CphPdfViewerPrefsProvider
                   {...(density === undefined ? {} : { density })}
                   {...(onDensityChange === undefined ? {} : { onDensityChange })}
