@@ -24,7 +24,7 @@ export interface CphPdfZoomProps {
  * zoom factor to a percentage and announces changes via `aria-live`; the
  * buttons are disabled at the configured bounds.
  */
-export function CphPdfZoom({ minZoom, maxZoom, step, className }: CphPdfZoomProps) {
+export function CphPdfZoom({ minZoom, maxZoom, step, className }: Readonly<CphPdfZoomProps>) {
   const {
     zoom,
     zoomIn,

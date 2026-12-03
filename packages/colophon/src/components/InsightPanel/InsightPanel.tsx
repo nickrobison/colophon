@@ -6,13 +6,13 @@ export function CphInsightPanel({
   children,
   actionLabel = "Examine connections",
   brief,
-}: {
+}: Readonly<{
   eyebrow?: string;
   title: string;
   children: ReactNode;
   actionLabel?: string;
   brief?: string;
-}) {
+}>) {
   const [open, setOpen] = useState(false);
   return (
     <aside className="cph-insight">

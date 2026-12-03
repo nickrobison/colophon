@@ -47,11 +47,11 @@ export function CphIcon({
   name,
   size = 18,
   "aria-label": ariaLabel,
-}: {
+}: Readonly<{
   name: CphIconName;
   size?: number;
   "aria-label"?: string;
-}) {
+}>) {
   const Cmp = MAP[name];
   return (
     <Cmp

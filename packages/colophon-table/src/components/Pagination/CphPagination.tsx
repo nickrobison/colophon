@@ -27,7 +27,7 @@ export function CphPagination({
   onPageSizeChange,
   className,
   ...props
-}: CphPaginationProps) {
+}: Readonly<CphPaginationProps>) {
   const handlePageSizeChange = (value: Key | null) => {
     const next = parsePageSizeKey(value);
     if (next !== undefined) {

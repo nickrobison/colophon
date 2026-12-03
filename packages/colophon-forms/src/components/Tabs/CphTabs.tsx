@@ -46,7 +46,7 @@ export function CphTabs({
   orientation = "horizontal",
   className,
   "aria-label": ariaLabel,
-}: CphTabsProps): ReactElement {
+}: Readonly<CphTabsProps>): ReactElement {
   return (
     <Tabs
       orientation={orientation}

@@ -13,8 +13,8 @@ export interface FilteredTotal {
 
 export interface GetAggregationValueOptions<TData extends RowData, TValue = unknown> {
   column: Column<CphTableFeatures, TData, TValue>;
-  rows?: ReadonlyArray<Row<CphTableFeatures, TData>> | undefined;
-  maxDepth?: number | undefined;
+  rows?: ReadonlyArray<Row<CphTableFeatures, TData>>;
+  maxDepth?: number;
 }
 
 export function getAggregationValue<TData extends RowData, TValue = unknown, TResult = unknown>(

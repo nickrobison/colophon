@@ -27,7 +27,7 @@ export function CphMenubar({
   selectedId,
   onSelect,
   children,
-}: CphMenubarProps) {
+}: Readonly<CphMenubarProps>) {
   return (
     <Tabs
       aria-label={ariaLabel}

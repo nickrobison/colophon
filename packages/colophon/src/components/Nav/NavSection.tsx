@@ -10,7 +10,11 @@ export interface CphNavSectionProps {
 }
 
 /** Collapsible navigation section — react-aria Disclosure with slot="trigger". */
-export function CphNavSection({ title, children, defaultExpanded = true }: CphNavSectionProps) {
+export function CphNavSection({
+  title,
+  children,
+  defaultExpanded = true,
+}: Readonly<CphNavSectionProps>) {
   return (
     <Disclosure className="cph-nav-section" defaultExpanded={defaultExpanded}>
       <Button slot="trigger" className="cph-nav-section__trigger">

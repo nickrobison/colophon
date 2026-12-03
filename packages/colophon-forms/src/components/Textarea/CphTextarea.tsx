@@ -20,7 +20,7 @@ export interface CphTextareaProps extends Omit<TextFieldProps, "children"> {
   rows?: number;
 }
 
-export function CphTextarea(props: CphTextareaProps): ReactElement {
+export function CphTextarea(props: Readonly<CphTextareaProps>): ReactElement {
   const { label, help, marker, rows = 5, className, ...rest } = props;
 
   return (

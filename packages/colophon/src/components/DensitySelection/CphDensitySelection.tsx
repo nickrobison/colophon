@@ -13,13 +13,13 @@ const DENSITY_OPTIONS: readonly CphToggleButtonOption<CphDensity>[] = [
 
 export interface CphDensitySelectionProps {
   /** Controlled current density; omit for uncontrolled (uses CphProvider context). */
-  density?: CphDensity | undefined;
+  density?: CphDensity;
   /** Controlled: fired when the user changes the density. */
   onDensityChange?: (density: CphDensity) => void;
   /** Accessible name for the group; default `"Density"`. */
   label?: string;
   /** Extra class names for the group; merged with the base `cph-density` class. */
-  className?: string | undefined;
+  className?: string;
 }
 
 /**

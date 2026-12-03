@@ -7,19 +7,19 @@ import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphCursorPaginationProps extends HTMLAttributes<HTMLDivElement> {
   /** Whether a next page exists. */
-  hasNextPage?: boolean | undefined;
+  hasNextPage?: boolean;
   /** Whether a previous page exists. */
-  hasPreviousPage?: boolean | undefined;
+  hasPreviousPage?: boolean;
   /** Cursor marking the start of the next page. */
-  startCursor?: string | null | undefined;
+  startCursor?: string | null;
   /** Cursor marking the end of the next page. */
-  endCursor?: string | null | undefined;
+  endCursor?: string | null;
   /** Called with the next page's start cursor. */
-  onNextPage?: ((cursor?: string | null) => void) | undefined;
+  onNextPage?: (cursor?: string | null) => void;
   /** Called with the previous page's end cursor. */
-  onPreviousPage?: ((cursor?: string | null) => void) | undefined;
+  onPreviousPage?: (cursor?: string | null) => void;
   /** True while a page fetch is in flight; disables navigation. */
-  isLoading?: boolean | undefined;
+  isLoading?: boolean;
 }
 
 /**
@@ -38,7 +38,7 @@ export function CphCursorPagination({
   isLoading,
   className,
   ...props
-}: CphCursorPaginationProps) {
+}: Readonly<CphCursorPaginationProps>) {
   const rootClassName = (() => {
     const composed = composeClassName("cph-table__pagination", className);
     return typeof composed === "function" ? composed({ defaultClassName: undefined }) : composed;

@@ -66,7 +66,7 @@ export function CphPdfViewerPrefsProvider({
   minZoom = DEFAULT_MIN_ZOOM,
   maxZoom = DEFAULT_MAX_ZOOM,
   children,
-}: CphPdfViewerPrefsProviderProps) {
+}: Readonly<CphPdfViewerPrefsProviderProps>) {
   const stage = useStage();
   const interaction = useInteraction();
   const zoomLevel = useStageState((state) => state.zoomLevel);

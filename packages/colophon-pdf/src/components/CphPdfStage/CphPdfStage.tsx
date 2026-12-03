@@ -64,7 +64,7 @@ export function CphPdfStage({
   children,
   className,
   style,
-}: CphPdfStageProps) {
+}: Readonly<CphPdfStageProps>) {
   const stage = useStage();
   const flow = FLOW_BY_LAYOUT[layoutMode];
 

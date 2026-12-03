@@ -12,10 +12,10 @@ import { CphTableDensityContext, resolveCphTableDensity } from "./cphTableDensit
 export function CphTableDensityProvider({
   children,
   density,
-}: {
+}: Readonly<{
   children: ReactNode;
-  density?: CphDensity | undefined;
-}) {
+  density?: CphDensity;
+}>) {
   const parent = useContext(CphTableDensityContext);
   const resolved = resolveCphTableDensity(density, parent);
   return (

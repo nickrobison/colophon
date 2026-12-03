@@ -37,13 +37,13 @@ export interface CphSortFilterSheetProps {
   /** Trigger element to open the sheet. */
   trigger?: ReactNode;
   /** Accessible name used when no visible title is supplied. */
-  "aria-label"?: string | undefined;
+  "aria-label"?: string;
   /** DOM id forwarded to the dialog. */
-  id?: string | undefined;
+  id?: string;
   /** Additional class names for the dialog. */
-  className?: string | undefined;
+  className?: string;
   /** Inline styles forwarded to the dialog. */
-  style?: CSSProperties | undefined;
+  style?: CSSProperties;
   /** Extra data attributes forwarded to the dialog. */
   [key: `data-${string}`]: string | undefined;
 }
@@ -61,7 +61,7 @@ export function CphSortFilterSheet({
   className,
   style,
   ...dataAttrs
-}: CphSortFilterSheetProps) {
+}: Readonly<CphSortFilterSheetProps>) {
   const uid = useId().replace(/[^a-zA-Z0-9-_]/g, "");
   const titleId = `cph-sort-filter-sheet-title-${uid}`;
   const descriptionId = `cph-sort-filter-sheet-description-${uid}`;

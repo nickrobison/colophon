@@ -18,16 +18,16 @@ export interface CphTableFilterMultiSelectProps {
   /** Currently selected values (controlled). */
   value: string[];
   /** Called when the selection changes. */
-  onValueChange?: ((value: string[]) => void) | undefined;
+  onValueChange?: (value: string[]) => void;
   /** Options rendered in the popover listbox. */
   options: CphTableFilterOption[];
   /** Visible label; also used to derive `aria-label` when the trigger needs one. */
-  label?: string | undefined;
+  label?: string;
   /** Trigger text when nothing is selected. */
-  placeholder?: string | undefined;
+  placeholder?: string;
   /** Render a clear button that resets the selection to `[]`. */
-  clearable?: boolean | undefined;
-  className?: string | undefined;
+  clearable?: boolean;
+  className?: string;
 }
 
 function selectionToStrings(selection: Selection, options: CphTableFilterOption[]): string[] {
@@ -52,7 +52,7 @@ export function CphTableFilterMultiSelect({
   placeholder = "All",
   clearable,
   className = "",
-}: CphTableFilterMultiSelectProps): ReactElement {
+}: Readonly<CphTableFilterMultiSelectProps>): ReactElement {
   const ariaLabel = label ?? "Filter by ...";
   const selectedLabels = options
     .filter((option) => value.includes(option.value))

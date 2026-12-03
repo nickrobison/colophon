@@ -2,28 +2,28 @@ import type { ReactElement } from "react";
 import { Input, Label } from "react-aria-components";
 
 export interface CphTableFilterRangeValue {
-  min?: number | undefined;
-  max?: number | undefined;
+  min?: number;
+  max?: number;
 }
 
 export interface CphTableFilterRangeProps {
   /** Controlled bounds (either side optional). */
-  value?: CphTableFilterRangeValue | undefined;
+  value?: CphTableFilterRangeValue;
   /** Called when either bound changes. Omitted keys mean "no bound". */
-  onValueChange?: ((value: CphTableFilterRangeValue) => void) | undefined;
+  onValueChange?: (value: CphTableFilterRangeValue) => void;
   /** Visible label; also the accessible name when no `aria-label` is given. */
-  label?: string | undefined;
+  label?: string;
   /** Lower bound of the allowed range (native `min`). */
-  min?: number | undefined;
+  min?: number;
   /** Upper bound of the allowed range (native `max`). */
-  max?: number | undefined;
+  max?: number;
   /** Step increment (native `step`). Defaults to `1`. */
-  step?: number | undefined;
+  step?: number;
   /** Placeholders for the min/max inputs. */
-  placeholder?: { min?: string | undefined; max?: string | undefined } | undefined;
+  placeholder?: { min?: string; max?: string };
   /** Overrides the accessible name derived from `label`. */
-  "aria-label"?: string | undefined;
-  className?: string | undefined;
+  "aria-label"?: string;
+  className?: string;
 }
 
 function parseBound(raw: string): number | undefined {
@@ -51,7 +51,7 @@ export function CphTableFilterRange({
   placeholder,
   "aria-label": ariaLabel,
   className = "",
-}: CphTableFilterRangeProps): ReactElement {
+}: Readonly<CphTableFilterRangeProps>): ReactElement {
   const accessibleName = ariaLabel ?? label ?? "Filter by range";
 
   const emit = (bound: "min" | "max", raw: string) => {

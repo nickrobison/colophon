@@ -128,7 +128,7 @@ export function CphSimpleTable<T extends { id: string | number }>({
   defaultSortDescriptor,
   pagination,
   className,
-}: CphSimpleTableProps<T>) {
+}: Readonly<CphSimpleTableProps<T>>) {
   const isSelectionEnabled = selectionMode !== "none";
   const isSortControlled = sortDescriptor !== undefined || onSortChange !== undefined;
   const isSelectionControlled = selectedKeys !== undefined || onSelectionChange !== undefined;
@@ -298,8 +298,8 @@ export function CphSimpleTable<T extends { id: string | number }>({
                 <Cell
                   key={column.id}
                   columnId={column.id}
-                  numeric={column.meta?.numeric}
-                  align={column.align}
+                  {...(column.meta?.numeric === undefined ? {} : { numeric: column.meta.numeric })}
+                  {...(column.align === undefined ? {} : { align: column.align })}
                 >
                   {value}
                 </Cell>
@@ -330,18 +330,22 @@ export function CphSimpleTable<T extends { id: string | number }>({
   return (
     <>
       <CphDataTable {...dataTableProps}>
-        <CphTableHead table={table} selectAll={selectAll} />
+        <CphTableHead table={table} {...(selectAll === undefined ? {} : { selectAll })} />
         {content}
       </CphDataTable>
       {showPagination && pagination ? (
         <CphCursorPagination
-          hasNextPage={pagination.hasNextPage}
-          hasPreviousPage={pagination.hasPreviousPage}
-          startCursor={pagination.startCursor}
-          endCursor={pagination.endCursor}
-          isLoading={pagination.isLoading}
-          onNextPage={pagination.onNextPage}
-          onPreviousPage={pagination.onPreviousPage}
+          {...(pagination.hasNextPage === undefined ? {} : { hasNextPage: pagination.hasNextPage })}
+          {...(pagination.hasPreviousPage === undefined
+            ? {}
+            : { hasPreviousPage: pagination.hasPreviousPage })}
+          {...(pagination.startCursor === undefined ? {} : { startCursor: pagination.startCursor })}
+          {...(pagination.endCursor === undefined ? {} : { endCursor: pagination.endCursor })}
+          {...(pagination.isLoading === undefined ? {} : { isLoading: pagination.isLoading })}
+          {...(pagination.onNextPage === undefined ? {} : { onNextPage: pagination.onNextPage })}
+          {...(pagination.onPreviousPage === undefined
+            ? {}
+            : { onPreviousPage: pagination.onPreviousPage })}
         />
       ) : null}
     </>

@@ -13,7 +13,7 @@ export interface CphStepIndicatorProps {
   className?: string;
 }
 
-export function CphStepIndicator(props: CphStepIndicatorProps): ReactElement {
+export function CphStepIndicator(props: Readonly<CphStepIndicatorProps>): ReactElement {
   const { steps, current, className = "" } = props;
   return (
     <nav aria-label="Form progress" className={`cph-steps ${className}`}>

@@ -4,6 +4,6 @@ export interface CphContentProps {
   maxWidth?: "default" | "wide";
 }
 /** Content column inside the shell. Nothing may exceed the viewport width. */
-export function CphContent({ children, maxWidth = "default" }: CphContentProps) {
+export function CphContent({ children, maxWidth = "default" }: Readonly<CphContentProps>) {
   return <div className={`cph-content cph-content--${maxWidth}`}>{children}</div>;
 }

@@ -15,7 +15,7 @@ export interface CphCheckboxProps extends Omit<CheckboxProps, "children"> {
   errorMessage?: ReactNode;
 }
 
-export function CphCheckbox(props: CphCheckboxProps): ReactElement {
+export function CphCheckbox(props: Readonly<CphCheckboxProps>): ReactElement {
   const { label, help, errorMessage, className, ...rest } = props;
   // Checkbox has no description slot, so help and error are wired through
   // aria-describedby with stable IDs. They are merged with any caller-supplied

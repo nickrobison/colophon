@@ -34,7 +34,12 @@ const DEFAULT_LABELS: Record<CphPdfTool, string> = {
  * selection → highlight); comment behavior lands later. Read stays the
  * selection/copy tool and never annotates.
  */
-export function CphPdfToolGroup({ tool, onToolChange, labels, className }: CphPdfToolGroupProps) {
+export function CphPdfToolGroup({
+  tool,
+  onToolChange,
+  labels,
+  className,
+}: Readonly<CphPdfToolGroupProps>) {
   const { tool: contextTool, setTool } = useCphPdfViewerPrefs();
   const effectiveTool = tool !== undefined ? tool : contextTool;
 

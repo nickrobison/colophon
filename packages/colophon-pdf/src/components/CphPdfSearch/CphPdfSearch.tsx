@@ -74,7 +74,7 @@ export function CphPdfSearch({
   onResultSelect,
   status: statusOverride,
   className = "",
-}: CphPdfSearchProps) {
+}: Readonly<CphPdfSearchProps>) {
   const search = useSearch();
   const searchState = useSearchState();
   const hits = useSearchHits();

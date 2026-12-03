@@ -7,8 +7,8 @@ export type CphStatusTone = CphBadgeTone;
 export interface CphStatusChipProps {
   children: ReactNode;
   /** Defaults to `"neutral"`. */
-  tone?: CphStatusTone | undefined;
-  className?: string | undefined;
+  tone?: CphStatusTone;
+  className?: string;
 }
 
 /**
@@ -23,7 +23,7 @@ export function CphStatusChip({
   children,
   tone = "neutral",
   className = "",
-}: CphStatusChipProps): ReactElement {
+}: Readonly<CphStatusChipProps>): ReactElement {
   return (
     <CphBadge tone={tone} className={`cph-table__chip ${className}`}>
       <span aria-hidden="true" className="cph-table__chip-dot" />

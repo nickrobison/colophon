@@ -26,7 +26,7 @@ export function CphAppShell({
   topBarLeading,
   topBarActions,
   children,
-}: CphAppShellProps) {
+}: Readonly<CphAppShellProps>) {
   const navItems = bottomNav?.items ?? sidebar?.navItems;
   return (
     <div className="cph-app-shell">

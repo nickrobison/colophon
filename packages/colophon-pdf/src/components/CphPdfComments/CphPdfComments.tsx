@@ -122,7 +122,7 @@ function CommentComposer({
  * note annotation. Threads come from the annotation plugin's comment store;
  * persistence flows through the same adapter as any other annotation.
  */
-export function CphPdfComments({ page, className }: CphPdfCommentsProps) {
+export function CphPdfComments({ page, className }: Readonly<CphPdfCommentsProps>) {
   const { page: currentPage } = usePdfPageState();
   const comments = useComments();
   const annotation = useAnnotation();

@@ -10,7 +10,7 @@ export interface CphRow {
   note: string;
   concepts: string[];
 }
-export function CphTable({ rows }: { rows: CphRow[] }) {
+export function CphTable({ rows }: Readonly<{ rows: CphRow[] }>) {
   const [expanded, setExpanded] = useState<string[]>([]);
   const toggle = (id: string) =>
     setExpanded((c) => (c.includes(id) ? c.filter((r) => r !== id) : [...c, id]));

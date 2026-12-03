@@ -16,9 +16,9 @@ export interface CphToggleButtonGroupProps<T extends string = string> {
   /** Accessible name for the group. */
   label: string;
   /** Controlled selected value; `null` for none; omit for uncontrolled (uses {@link CphToggleButtonGroupProps.defaultValue}). */
-  value?: T | null | undefined;
+  value?: T | null;
   /** Uncontrolled initial value. */
-  defaultValue?: T | undefined;
+  defaultValue?: T;
   /** Fired when a value is selected. */
   onChange?: (value: T) => void;
   /** Options to render as toggle buttons (single selection). */

@@ -38,7 +38,10 @@ function renderCell(columnId: string | undefined, pinned: "start" | "end" | unde
     <CphDataTable table={pinTable()}>
       <tbody>
         <tr>
-          <Cell columnId={columnId} pinned={pinned}>
+          <Cell
+            {...(columnId === undefined ? {} : { columnId })}
+            {...(pinned === undefined ? {} : { pinned })}
+          >
             Pinned
           </Cell>
         </tr>
@@ -73,7 +76,7 @@ describe("Cell", () => {
   });
 
   it("omits data-pinned when pinned is undefined", () => {
-    render(<Cell pinned={undefined}>Not pinned</Cell>);
+    render(<Cell>Not pinned</Cell>);
     const cell = screen.getByRole("cell");
     expect(cell).not.toHaveAttribute("data-pinned");
   });

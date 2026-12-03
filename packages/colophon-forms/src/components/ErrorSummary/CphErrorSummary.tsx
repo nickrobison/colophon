@@ -12,7 +12,7 @@ export interface CphErrorSummaryProps {
   className?: string;
 }
 
-export function CphErrorSummary(props: CphErrorSummaryProps): ReactElement | null {
+export function CphErrorSummary(props: Readonly<CphErrorSummaryProps>): ReactElement | null {
   const { errors, className = "" } = props;
   // A hard-coded ID collides when two summaries share a page: both
   // `aria-labelledby` references then resolve to the first heading and the

@@ -10,7 +10,7 @@ export interface CphTopBarProps {
  * Sticky command-bar header. Slots keep the search submit control quiet —
  * it must never be the loudest element (spec §10).
  */
-export function CphTopBar({ leading, children, actions }: CphTopBarProps) {
+export function CphTopBar({ leading, children, actions }: Readonly<CphTopBarProps>) {
   return (
     <header className="cph-topbar">
       {leading}

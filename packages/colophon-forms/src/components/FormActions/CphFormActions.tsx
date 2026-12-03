@@ -8,12 +8,8 @@ export interface CphFormActionsProps {
   isSubmitting?: boolean;
   /** Called when Back is activated, unless an enabled discard confirmation is cancelled.
    * Without `confirmDiscard`, callers must confirm before resetting or navigating
-   * away from unsaved changes.
-   *
-   * Widened to
-   * `(() => void) | undefined` so an absent handler can be passed explicitly
-   * under `exactOptionalPropertyTypes`. */
-  onDiscard?: (() => void) | undefined;
+   * away from unsaved changes. */
+  onDiscard?: () => void;
   /** Opt in to confirmation before discarding dirty edits. `true` uses
    * "Discard unsaved changes?"; a string supplies custom copy. Defaults to `false`.
    * Clean forms never prompt. Leave disabled to implement a custom confirmation flow. */
@@ -25,7 +21,7 @@ export interface CphFormActionsProps {
   className?: string;
 }
 
-export function CphFormActions(props: CphFormActionsProps): ReactElement {
+export function CphFormActions(props: Readonly<CphFormActionsProps>): ReactElement {
   const {
     isDirty,
     isSubmitting = false,

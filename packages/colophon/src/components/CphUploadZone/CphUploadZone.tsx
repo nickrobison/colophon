@@ -74,7 +74,7 @@ export function CphUploadZone({
   error,
   onSelect,
   className,
-}: CphUploadZoneProps) {
+}: Readonly<CphUploadZoneProps>) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const isDisabled = disabled || isUploading;
   const resolvedHints = hints ?? DEFAULT_HINT;

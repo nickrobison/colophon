@@ -9,9 +9,9 @@ export interface CphMobileCardProps {
   /** Unique identifier for the row. */
   id: string;
   /** Whether the row is selected. */
-  isSelected?: boolean | undefined;
+  isSelected?: boolean;
   /** Callback when selection changes. */
-  onSelectionChange?: (id: string, selected: boolean) => void | undefined;
+  onSelectionChange?: (id: string, selected: boolean) => void;
   /** Main content of the card. */
   children: ReactNode;
   /** Optional secondary content (e.g., metadata). */
@@ -27,7 +27,7 @@ export function CphMobileCard({
   children,
   secondary,
   actions,
-}: CphMobileCardProps) {
+}: Readonly<CphMobileCardProps>) {
   return (
     <article
       className="cph-table__mobile-card"
@@ -59,7 +59,7 @@ export interface CphMobileCardsProps extends HTMLAttributes<HTMLDivElement> {
   /** Array of row data to render as cards. */
   rows: Array<{
     id: string;
-    isSelected?: boolean | undefined;
+    isSelected?: boolean;
     content: ReactNode;
     secondary?: ReactNode;
     actions?: ReactNode;
@@ -82,7 +82,7 @@ export function CphMobileCards({
   className,
   children,
   ...props
-}: CphMobileCardsProps) {
+}: Readonly<CphMobileCardsProps>) {
   // For native elements, composeClassName may return a function (render-props callback).
   // We need to resolve it to a string for native DOM elements.
   const rootClassName = (() => {
@@ -103,7 +103,7 @@ export function CphMobileCards({
         <CphMobileCard
           key={row.id}
           id={row.id}
-          isSelected={row.isSelected}
+          {...(row.isSelected === undefined ? {} : { isSelected: row.isSelected })}
           {...(onSelectionChange ? { onSelectionChange } : {})}
           secondary={row.secondary}
           actions={row.actions}

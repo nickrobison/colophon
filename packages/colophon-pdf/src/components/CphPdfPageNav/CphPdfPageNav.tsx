@@ -12,7 +12,7 @@ export interface CphPdfPageNavProps {
  * shared page state (see {@link usePdfPageState}), so place it anywhere inside
  * the viewer — a toolbar, a footer, or floating over the stage.
  */
-export function CphPdfPageNav({ className }: CphPdfPageNavProps) {
+export function CphPdfPageNav({ className }: Readonly<CphPdfPageNavProps>) {
   const { page, pageCount, goTo } = usePdfPageState();
   const noDocument = pageCount === 0;
   const atStart = noDocument || page <= 1;

@@ -59,7 +59,7 @@ export function CphToolbar({
   className,
   children,
   ...props
-}: CphToolbarProps) {
+}: Readonly<CphToolbarProps>) {
   const handleSearchChange = (value: string) => {
     onSearchChange?.(value);
   };

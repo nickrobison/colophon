@@ -23,7 +23,7 @@ export function CphPdfThumbnails({
   collapsed,
   onCollapsedChange,
   className = "",
-}: CphPdfThumbnailsProps) {
+}: Readonly<CphPdfThumbnailsProps>) {
   const { page, pageCount, goTo } = usePdfPageState();
   const stage = useStage();
   const [internalCollapsed, setInternalCollapsed] = useState(false);

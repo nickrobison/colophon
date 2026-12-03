@@ -10,7 +10,7 @@ export interface CphFormSectionProps {
   className?: string;
 }
 
-export function CphFormSection(props: CphFormSectionProps): ReactElement {
+export function CphFormSection(props: Readonly<CphFormSectionProps>): ReactElement {
   const { eyebrow, title, description, children, className = "" } = props;
   return (
     <section className={`cph-form__section ${className}`}>

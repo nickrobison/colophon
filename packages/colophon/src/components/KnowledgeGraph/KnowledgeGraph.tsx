@@ -13,11 +13,11 @@ export function CphKnowledgeGraph({
   nodes,
   edges,
   label,
-}: {
+}: Readonly<{
   nodes: CphGraphNode[];
   edges: string[];
   label: string;
-}) {
+}>) {
   return (
     <svg aria-label={label} className="cph-graph" role="img" viewBox="0 0 760 310">
       <g className="cph-graph__lines">

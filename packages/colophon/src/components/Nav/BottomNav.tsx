@@ -20,7 +20,7 @@ export function CphBottomNav({
   "aria-label": ariaLabel,
   selectedId,
   onSelect,
-}: CphBottomNavProps) {
+}: Readonly<CphBottomNavProps>) {
   return (
     <ListBox
       aria-label={ariaLabel}

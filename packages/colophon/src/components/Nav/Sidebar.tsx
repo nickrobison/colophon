@@ -31,7 +31,7 @@ export function CphSidebar({
   defaultSelectedId,
   onSelect,
   children,
-}: CphSidebarProps) {
+}: Readonly<CphSidebarProps>) {
   const [selectedId, setSelectedId] = useState<string | undefined>(defaultSelectedId);
   return (
     <div className="cph-sidebar__inner">

@@ -65,39 +65,42 @@ function DataTableSurface() {
               data-selected={row.getIsSelected() ? "true" : undefined}
               data-expanded={row.getIsExpanded() ? "true" : undefined}
             >
-              {row.getVisibleCells().map((cell, index) => (
-                <Cell
-                  key={cell.id}
-                  columnId={cell.column.id}
-                  pinned={cell.column.getIsPinned() || undefined}
-                  numeric={cell.column.id === "amount"}
-                  className={index === 0 ? "cph-table__source-cell" : undefined}
-                >
-                  {index === 0 ? (
-                    <>
-                      <button
-                        type="button"
-                        className="cph-table__disclosure"
-                        aria-label={`Expand ${row.original.name}`}
-                        aria-expanded={row.getIsExpanded()}
-                        onClick={() => row.toggleExpanded()}
-                      >
-                        {row.getIsExpanded() ? "−" : "+"}
-                      </button>
-                      <input
-                        type="checkbox"
-                        className="cph-table__checkbox"
-                        aria-label={`Select ${row.original.name}`}
-                        checked={row.getIsSelected()}
-                        onChange={() => row.toggleSelected()}
-                      />
-                      {String(cell.getValue())}
-                    </>
-                  ) : (
-                    String(cell.getValue())
-                  )}
-                </Cell>
-              ))}
+              {row.getVisibleCells().map((cell, index) => {
+                const pinned = cell.column.getIsPinned();
+                return (
+                  <Cell
+                    key={cell.id}
+                    columnId={cell.column.id}
+                    {...(pinned === false ? {} : { pinned })}
+                    numeric={cell.column.id === "amount"}
+                    {...(index === 0 ? { className: "cph-table__source-cell" } : {})}
+                  >
+                    {index === 0 ? (
+                      <>
+                        <button
+                          type="button"
+                          className="cph-table__disclosure"
+                          aria-label={`Expand ${row.original.name}`}
+                          aria-expanded={row.getIsExpanded()}
+                          onClick={() => row.toggleExpanded()}
+                        >
+                          {row.getIsExpanded() ? "−" : "+"}
+                        </button>
+                        <input
+                          type="checkbox"
+                          className="cph-table__checkbox"
+                          aria-label={`Select ${row.original.name}`}
+                          checked={row.getIsSelected()}
+                          onChange={() => row.toggleSelected()}
+                        />
+                        {String(cell.getValue())}
+                      </>
+                    ) : (
+                      String(cell.getValue())
+                    )}
+                  </Cell>
+                );
+              })}
             </CphTableRow>
             {row.getIsExpanded() && (
               <CphRowDetail visibleCellsCount={columns.length} expanded>

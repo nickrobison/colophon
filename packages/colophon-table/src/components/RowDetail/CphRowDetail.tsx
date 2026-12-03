@@ -23,7 +23,7 @@ export function CphRowDetail({
   visibleCellsCount,
   expanded,
   ...props
-}: CphRowDetailProps) {
+}: Readonly<CphRowDetailProps>) {
   return (
     <tr
       {...props}

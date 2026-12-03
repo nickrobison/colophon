@@ -9,7 +9,12 @@ export interface CphRuleProps extends HTMLAttributes<HTMLHRElement> {
    */
   inset?: boolean;
 }
-export function CphRule({ strong = false, inset = false, className = "", ...rest }: CphRuleProps) {
+export function CphRule({
+  strong = false,
+  inset = false,
+  className = "",
+  ...rest
+}: Readonly<CphRuleProps>) {
   const classes = ["cph-rule"];
   if (strong) classes.push("cph-rule--strong");
   if (inset) classes.push("cph-rule--inset");

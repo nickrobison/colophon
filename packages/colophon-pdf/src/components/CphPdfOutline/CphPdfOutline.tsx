@@ -23,7 +23,7 @@ export function CphPdfOutline({
   collapsed,
   onCollapsedChange,
   className = "",
-}: CphPdfOutlineProps) {
+}: Readonly<CphPdfOutlineProps>) {
   const outline = useOutline();
   const outlineState = useOutlineState();
   const [internalCollapsed, setInternalCollapsed] = useState(false);

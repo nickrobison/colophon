@@ -30,7 +30,7 @@ export interface CphDateFieldProps extends Pick<ComponentProps<typeof DateField>
   className?: string;
 }
 
-export function CphDateField(props: CphDateFieldProps): ReactElement {
+export function CphDateField(props: Readonly<CphDateFieldProps>): ReactElement {
   const {
     label,
     help,

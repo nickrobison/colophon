@@ -18,7 +18,7 @@ export function CphSkeleton({
   visibleColumnCount = 1,
   density,
   ...props
-}: CphSkeletonProps) {
+}: Readonly<CphSkeletonProps>) {
   const resolvedDensity = resolveCphTableDensity(density, useCphTableDensity());
   return (
     <>
