@@ -27,10 +27,10 @@
     "build": "tsc -p tsconfig.json --emitDeclarationOnly false && vite build",
     "test": "vitest run --coverage",
     "lint": "tsc --noEmit -p tsconfig.json",
-    "storybook": "storybook dev -p 6411",
+    "storybook": "storybook dev -p 6412",
     "build-storybook": "storybook build",
     "test-storybook": "test-storybook --browsers firefox webkit",
-    "test-storybook:ci": "concurrently -k -s first -n \"SB,TEST\" -P \"http-server storybook-static --port 6411 --silent\" \"wait-on tcp:127.0.0.1:6411 && test-storybook --url http://127.0.0.1:6411 {@}\" --",
+    "test-storybook:ci": "concurrently -k -s first -n \"SB,TEST\" -P \"http-server storybook-static --port 6412 --silent\" \"wait-on tcp:127.0.0.1:6412 && test-storybook --url http://127.0.0.1:6412 {@}\" --",
     "playwright:install": "playwright install --with-deps firefox webkit",
     "playwright:install:macos": "playwright install firefox webkit",
     "test:e2e": "playwright test"

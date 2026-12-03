@@ -1,7 +1,7 @@
 import { createStorybookE2EConfig, devices } from "../../tools/config/playwright.base";
 
 export default createStorybookE2EConfig({
-  port: 6410,
+  port: 6413,
   projects: [
     {
       name: "firefox",
