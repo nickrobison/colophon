@@ -12,7 +12,7 @@ metadata:
 
 # Colophon Button
 
-`CphButton` wraps react-aria `Button`. Variants: primary, secondary, text, icon, nav.
+`CphButton` wraps react-aria `Button`. Variants: primary, secondary, text, icon, nav, destructive.
 
 ## Correct pattern
 

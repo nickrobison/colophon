@@ -30,4 +30,42 @@ describe("CphButton", () => {
     );
     expect(screen.getByText("Saving...")).toBeInTheDocument();
   });
+  it("supports the destructive variant", () => {
+    render(<CphButton variant="destructive">Delete inquiry</CphButton>);
+    expect(screen.getByRole("button", { name: "Delete inquiry" })).toHaveClass(
+      "cph-btn--destructive",
+    );
+  });
+  it("disables destructive buttons when isDisabled is true and blocks onPress", async () => {
+    const onPress = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <CphButton variant="destructive" isDisabled onPress={onPress}>
+        Delete inquiry
+      </CphButton>,
+    );
+    const btn = screen.getByRole("button", { name: "Delete inquiry" });
+    expect(btn).toBeDisabled();
+    await user.click(btn);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+  it("disables destructive buttons while loading", () => {
+    render(
+      <CphButton variant="destructive" isLoading loadingText="Deleting...">
+        Delete inquiry
+      </CphButton>,
+    );
+    expect(screen.getByRole("button")).toBeDisabled();
+    expect(screen.getByText("Deleting...")).toBeInTheDocument();
+  });
+  it("does not expose hover attributes when disabled", () => {
+    render(
+      <CphButton variant="destructive" isDisabled>
+        Delete inquiry
+      </CphButton>,
+    );
+    const btn = screen.getByRole("button", { name: "Delete inquiry" });
+    expect(btn).toBeDisabled();
+    expect(btn).not.toHaveAttribute("data-hovered");
+  });
 });
