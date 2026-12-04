@@ -1470,10 +1470,7 @@
   inset: 0;
 }
 
-/* Menu: popover anchored to a trigger button. */
-
-/* Exported menu triggers need the trigger's full-width secondary look only
-   when they wrap; the component-level trigger handles its own sizing. */
+/* Menu: popover chrome for a trigger-anchored menu. */
 .cph-menu__popover {
   padding: var(--cph-space-1);
   border: 1px solid var(--cph-line);
@@ -1497,6 +1494,8 @@
   align-items: center;
   gap: var(--cph-space-3);
   width: 100%;
+  min-height: 2rem;
+  padding: 0.5rem var(--cph-space-3);
   border: 0;
   border-radius: var(--cph-radius-sm);
   background: transparent;

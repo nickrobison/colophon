@@ -19,7 +19,7 @@ describe("CphMenu", () => {
     await user.keyboard("{End}");
     await user.keyboard("{Enter}");
     expect(onAction).toHaveBeenCalledTimes(1);
-    expect(onAction).toHaveBeenCalledWith("archive");
+    expect(onAction).toHaveBeenCalledWith("delete");
   });
 
   it("keyboard open, keyboard nav, Enter activates", async () => {
@@ -31,7 +31,7 @@ describe("CphMenu", () => {
     await userEvent.keyboard("{End}");
     await userEvent.keyboard("{Enter}");
     expect(onAction).toHaveBeenCalledTimes(1);
-    expect(onAction).toHaveBeenCalledWith("archive");
+    expect(onAction).toHaveBeenCalledWith("delete");
   });
 
   it("mouse open, mouse click on item activates", async () => {
@@ -49,12 +49,15 @@ describe("CphMenu", () => {
     render(<CphMenu label="Row actions" items={items} onAction={onAction} />);
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Row actions" }));
+    const archive = screen.getByRole("menuitem", { name: "Archive" });
+    expect(archive).toHaveAttribute("data-disabled");
     await user.keyboard("{End}");
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Archive" }));
-    await user.keyboard("{ArrowUp}");
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Delete" }));
+    await user.keyboard("{ArrowUp}");
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Edit" }));
     await user.keyboard("{ArrowDown}");
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Archive" }));
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Delete" }));
+    await user.click(archive);
     expect(onAction).not.toHaveBeenCalled();
   });
 

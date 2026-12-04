@@ -39,7 +39,7 @@ export interface CphMenuProps {
   defaultOpen?: boolean;
   /** Called whenever the open state changes, including dismissal paths. */
   onOpenChange?: (isOpen: boolean) => void;
-  /** Supplied by the trigger to keep the popover open while the trigger holds focus. */
+  /** Accessible name for the trigger button; overrides the visible trigger content. */
   "aria-label"?: string;
   className?: string;
 }
@@ -87,10 +87,8 @@ export function CphMenu({
               id: item.id,
               textValue: item.label,
               className: `cph-menu__item${item.isDestructive ? " cph-menu__item--destructive" : ""}`,
+              isDisabled: item.isDisabled ?? false,
             };
-            if (item.isDisabled === undefined) {
-              itemProps.isDisabled = false;
-            }
             return (
               <MenuItem {...itemProps} key={item.id}>
                 {item.icon !== undefined && <CphIcon name={item.icon} />}
