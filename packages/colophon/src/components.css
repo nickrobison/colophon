@@ -1470,6 +1470,70 @@
   inset: 0;
 }
 
+/* Menu: popover anchored to a trigger button. */
+
+/* Exported menu triggers need the trigger's full-width secondary look only
+   when they wrap; the component-level trigger handles its own sizing. */
+.cph-menu__popover {
+  padding: var(--cph-space-1);
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-md);
+  background: var(--cph-paper-raised);
+  box-shadow: var(--cph-shadow-l2);
+  outline: none;
+  max-width: min(20rem, calc(100vw - 2 * var(--cph-space-4)));
+}
+
+.cph-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cph-space-1);
+  min-width: 12rem;
+  outline: none;
+}
+
+.cph-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--cph-space-3);
+  width: 100%;
+  border: 0;
+  border-radius: var(--cph-radius-sm);
+  background: transparent;
+  color: var(--cph-ink);
+  font-family: var(--cph-font-sans);
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cph-menu__item > span {
+  flex: 1 1 auto;
+}
+
+.cph-menu__item[data-hovered],
+.cph-menu__item[data-focused] {
+  background: var(--cph-paper-deep);
+}
+
+.cph-menu__item--destructive {
+  color: var(--cph-error);
+}
+
+.cph-menu__item--destructive[data-hovered],
+.cph-menu__item--destructive[data-focused] {
+  background: var(--cph-error-soft);
+}
+
+.cph-menu__item[data-disabled] {
+  color: var(--cph-ink-faint);
+  cursor: not-allowed;
+}
+
+.cph-menu__item .cph-icon {
+  flex: 0 0 auto;
+  color: inherit;
+}
 /* Dialog: chrome drops to a bottom sheet on constrained viewports. */
 @media (max-width: 640px) {
   .cph-dialog__modal--modal {
