@@ -28,7 +28,10 @@ export function CphTooltip({
   className = "",
 }: Readonly<CphTooltipProps>) {
   return (
-    <TooltipTrigger delay={delay}>
+    // The bubble is non-interactive and ignores pointer events, so there is
+    // nothing to move the pointer into. Skip React Aria's 500ms close delay and
+    // dismiss as soon as the pointer leaves the trigger.
+    <TooltipTrigger delay={delay} closeDelay={0}>
       {children}
       <RACTooltip placement={placement} className={`cph-tooltip ${className}`.trim()}>
         {content}

@@ -63,14 +63,15 @@ describe("CphTooltip", () => {
     expect(trigger).not.toHaveAttribute("aria-describedby");
   });
 
-  it("hides on hover-out", async () => {
+  it("hides promptly on hover-out without a close delay", async () => {
     const trigger = renderTooltip();
     const user = userEvent.setup();
     primePointer();
     await user.hover(trigger);
     await screen.findByRole("tooltip");
     await user.unhover(trigger);
-    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    // Well under React Aria's 500ms default close delay.
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull(), { timeout: 200 });
     expect(trigger).not.toHaveAttribute("aria-describedby");
   });
 
