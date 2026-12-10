@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DisclosureGroup, type Key } from "react-aria-components";
 
 export interface CphAccordionProps {
-  /** CphDisclosure children, each requiring an `id`. */
+  /** CphDisclosure children. Each child needs a stable `id` when using keys. */
   children: ReactNode;
   /** Whether multiple items can be expanded at once. Defaults to `false`. */
   allowsMultipleExpanded?: boolean;
@@ -60,6 +60,9 @@ export function CphAccordion({
         return;
       }
       const currentIndex = triggers.indexOf(document.activeElement as HTMLElement);
+      if (currentIndex === -1) {
+        return;
+      }
       let nextIndex: number;
       if (event.key === "ArrowDown") {
         nextIndex = (currentIndex + 1) % triggers.length;
@@ -69,9 +72,6 @@ export function CphAccordion({
         nextIndex = 0;
       } else {
         nextIndex = triggers.length - 1;
-      }
-      if (currentIndex === -1) {
-        nextIndex = event.key === "ArrowUp" || event.key === "End" ? triggers.length - 1 : 0;
       }
       event.preventDefault();
       const target = triggers[nextIndex];

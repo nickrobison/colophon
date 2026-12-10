@@ -6,9 +6,9 @@ import { CphIcon } from "../Icon/CphIcon";
 export interface CphDisclosureProps {
   /** Trigger label. */
   title: string;
-  /** Uncontrolled initial expanded state. */
+  /** Uncontrolled initial expanded state. Ignored when used inside CphAccordion. */
   defaultExpanded?: boolean;
-  /** Controlled expanded state. */
+  /** Controlled expanded state. Ignored when used inside CphAccordion. */
   isExpanded?: boolean;
   /** Called when the expanded state changes. */
   onExpandedChange?: (expanded: boolean) => void;
@@ -18,7 +18,7 @@ export interface CphDisclosureProps {
   children: ReactNode;
   /** Class name for the root element. */
   className?: string;
-  /** Stable id; required when used inside CphAccordion. */
+  /** Stable id; required when used with CphAccordion initial/controlled keys. */
   id?: string;
 }
 

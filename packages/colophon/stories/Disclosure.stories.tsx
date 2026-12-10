@@ -26,8 +26,6 @@ function ControlledDisclosure() {
 
 export const Default: S = {};
 
-export const Collapsed: S = { args: { defaultExpanded: false } };
-
 export const Controlled: S = { render: () => <ControlledDisclosure /> };
 
 export const WithMeta: S = {
