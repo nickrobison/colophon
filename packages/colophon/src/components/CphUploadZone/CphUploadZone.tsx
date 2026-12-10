@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useImperativeHandle, useState, type Ref } from "react";
 import {
   DropZone,
   FileTrigger,
@@ -8,6 +8,11 @@ import {
 } from "react-aria-components";
 
 import { CphMeter } from "../Meter/Meter";
+
+export interface CphUploadZoneHandle {
+  /** Clears the internal selected-file list; does not affect upload or error state or onSelect. */
+  reset: () => void;
+}
 
 export interface CphUploadZoneProps {
   /** Accessible name for the drop zone and its trigger. */
@@ -28,6 +33,12 @@ export interface CphUploadZoneProps {
   error?: string;
   /** Called with the accepted files after a selection or drop. */
   onSelect?: (files: File[]) => void;
+  /**
+   * Imperative handle for clearing the internal selected-file list, e.g. when a
+   * dialog closes. Changing `key` also remounts and clears the zone, but drops
+   * focus state.
+   */
+  ref?: Ref<CphUploadZoneHandle>;
   className?: string;
 }
 
@@ -64,6 +75,7 @@ function isAccepted(file: File, accept: readonly string[] | undefined): boolean 
 }
 
 export function CphUploadZone({
+  ref,
   label,
   accept,
   hints,
@@ -78,6 +90,8 @@ export function CphUploadZone({
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const isDisabled = disabled || isUploading;
   const resolvedHints = hints ?? DEFAULT_HINT;
+
+  useImperativeHandle(ref, () => ({ reset: () => setSelectedFiles([]) }), []);
 
   const handleSelect = (fileList: FileList | null) => {
     const files = fileList ? Array.from(fileList).filter((file) => isAccepted(file, accept)) : [];
