@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { CphUploadZone } from "./CphUploadZone";
+import { CphUploadZone, type CphUploadZoneHandle } from "./CphUploadZone";
 
 const LABEL = "Upload transcript";
 
@@ -168,6 +169,38 @@ describe("CphUploadZone", () => {
     await vi.waitFor(() => {
       expect(onSelect).not.toHaveBeenCalled();
     });
+  });
+
+  it("clears the selected-file list when reset is called through the ref", async () => {
+    const ref = createRef<CphUploadZoneHandle>();
+    const user = userEvent.setup();
+    const { container } = render(
+      <CphUploadZone ref={ref} label={LABEL} accept={[".pdf"]} onSelect={vi.fn()} />,
+    );
+
+    await user.upload(getInput(container), pdfFile());
+    expect(screen.getByText(/ncr-1042\.pdf/)).toBeInTheDocument();
+
+    act(() => {
+      ref.current?.reset();
+    });
+
+    expect(screen.queryByText(/ncr-1042\.pdf/)).not.toBeInTheDocument();
+    expect(screen.getByText("Drop files here or select above.")).toBeInTheDocument();
+  });
+
+  it("exposes a reset handle and treats reset as a no-op when nothing has been selected", () => {
+    const ref = createRef<CphUploadZoneHandle>();
+    render(<CphUploadZone ref={ref} label={LABEL} accept={[".pdf"]} />);
+
+    expect(ref.current).not.toBeNull();
+    expect(typeof ref.current?.reset).toBe("function");
+
+    act(() => {
+      ref.current?.reset();
+    });
+
+    expect(screen.getByText("Drop files here or select above.")).toBeInTheDocument();
   });
 
   it("opens the picker when the visible trigger is pressed", async () => {
