@@ -1550,3 +1550,32 @@
     border-radius: var(--cph-radius-md) var(--cph-radius-md) 0 0;
   }
 }
+
+/* CphCountBadge: trigger wrapper with optional count overlay. */
+.cph-count-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.cph-count-badge__value {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  display: grid;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  place-items: center;
+  border: 2px solid var(--cph-paper);
+  border-radius: 50%;
+  padding: 0 0.18rem;
+  background: var(--cph-orange);
+  color: var(--cph-white);
+  font-family: var(--cph-font-mono);
+  font-size: 0.48rem;
+  line-height: 1;
+}
+
+/* CphSheet: right slide-over panel wrapper. */
+.cph-sheet {
+  position: relative;
+}
