@@ -16,6 +16,7 @@ export * from "./components/Badge/Badge";
 export * from "./components/Alert/CphAlert";
 export * from "./components/Button/CphButton";
 export * from "./components/Icon/CphIcon";
+export * from "./components/Tooltip/CphTooltip";
 export * from "./components/Card/Card";
 export * from "./components/Table/CphTable";
 export * from "./components/Search/CphSearch";

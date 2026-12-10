@@ -1583,3 +1583,30 @@
   padding: var(--cph-space-2) var(--cph-space-4) var(--cph-space-2);
   transition: height var(--cph-motion-md) var(--cph-ease-out);
 }
+
+/* Tooltip: non-modal description bubble anchored to a trigger. */
+.cph-tooltip {
+  max-width: min(20rem, calc(100vw - 2 * var(--cph-space-4)));
+  padding: var(--cph-space-2) var(--cph-space-3);
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-sm);
+  background: var(--cph-paper-raised);
+  box-shadow: var(--cph-shadow-l1);
+  color: var(--cph-ink);
+  font-family: var(--cph-font-sans);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  pointer-events: none;
+  transition: opacity var(--cph-motion-sm) var(--cph-ease-out);
+}
+
+.cph-tooltip[data-entering],
+.cph-tooltip[data-exiting] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cph-tooltip {
+    transition: none;
+  }
+}
