@@ -74,7 +74,11 @@ export const notify = {
   warning: createNotify("warning"),
   error: createNotify("error"),
   dismiss: (id?: string) => {
-    toast.dismiss(id);
+    if (id !== undefined) {
+      toast.dismiss(id);
+    } else {
+      toast.dismiss();
+    }
   },
   dismissAll: () => {
     toast.dismiss();

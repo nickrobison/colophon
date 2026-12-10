@@ -28,6 +28,7 @@ export function CphNotificationCenter({ children }: Readonly<CphNotificationCent
       <Button
         aria-expanded={open}
         aria-label={`Notifications, ${unread} unread`}
+        className="cph-icon-button"
         onPress={() => {
           setOpen((current) => !current);
         }}
@@ -44,6 +45,7 @@ export function CphNotificationCenter({ children }: Readonly<CphNotificationCent
             </div>
             <Button
               aria-label="Close notifications"
+              className="cph-icon-button"
               onPress={() => {
                 setOpen(false);
               }}
@@ -110,12 +112,11 @@ function NotificationItem({ notification }: { notification: CphNotification }) {
       {!notification.read ? (
         <Button
           aria-label={`Mark ${notification.title} as read`}
+          className="cph-icon-button"
           onPress={() => {
             markNotificationRead(notification.id);
           }}
-        >
-          <span />
-        </Button>
+        />
       ) : null}
     </article>
   );
