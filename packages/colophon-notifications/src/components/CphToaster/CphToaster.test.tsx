@@ -32,6 +32,15 @@ describe("CphToaster", () => {
     expect(screen.getAllByText("Deduped")).toHaveLength(1);
   });
 
+  it("renders toast actions", async () => {
+    render(<CphToaster />);
+    notify.success("Job submitted", {
+      id: "toaster-action",
+      action: { label: "Undo", onClick: () => {} },
+    });
+    expect(await screen.findByRole("button", { name: "Undo" })).toBeInTheDocument();
+  });
+
   it("renders a close button on each toast by default", async () => {
     render(<CphToaster />);
     notify.info("With close", { id: "toaster-close" });
