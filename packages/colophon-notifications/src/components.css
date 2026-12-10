@@ -1,0 +1,223 @@
+/* @nickrobison/colophon-notifications — component layer.
+   Every colour, space, and radius resolves to a --cph-* token. */
+
+/* 1. Toast card: sonner renders the unstyled structure (icon, content,
+   title, description, action, close button); the classNames wiring in
+   CphToaster assigns .cph-toast* here. */
+.cph-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cph-space-3);
+  width: var(--cph-toast-width);
+  box-sizing: border-box;
+  padding: var(--cph-space-4);
+  background: var(--cph-paper-raised);
+  border: 1px solid var(--cph-line-dark);
+  border-left: 3px solid var(--cph-line);
+  border-radius: var(--cph-radius-md);
+  box-shadow: var(--cph-shadow-l2);
+}
+.cph-toast--info {
+  border-left-color: var(--cph-orange);
+}
+.cph-toast--success {
+  border-left-color: var(--cph-sage);
+}
+.cph-toast--warning {
+  border-left-color: var(--cph-orange-dark);
+}
+.cph-toast--error {
+  border-left-color: var(--cph-error);
+}
+
+/* 2. Toast icon chip: tone-tinted soft circle around the lucide icon. */
+.cph-toast__icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cph-paper-deep);
+}
+.cph-toast--info .cph-toast__icon {
+  background: var(--cph-orange-soft);
+}
+.cph-toast--success .cph-toast__icon {
+  background: var(--cph-sage-soft);
+}
+.cph-toast--warning .cph-toast__icon {
+  background: var(--cph-orange-whisper);
+}
+.cph-toast--error .cph-toast__icon {
+  background: var(--cph-error-soft);
+}
+
+/* 3. Toast copy: title, message, and (via the action option) actions. */
+.cph-toast__content {
+  display: grid;
+  gap: var(--cph-space-1);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.cph-toast__title {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--cph-ink);
+}
+.cph-toast__description {
+  margin: 0;
+  color: var(--cph-ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+/* 4. Toast action and close buttons. */
+.cph-toast__action,
+.cph-toast__close {
+  flex: 0 0 auto;
+  min-width: 4rem;
+  max-width: 6rem;
+  padding: var(--cph-space-1) var(--cph-space-2);
+  border: 1px solid var(--cph-line-dark);
+  background: var(--cph-paper-deep);
+  color: var(--cph-ink);
+  font-family: var(--cph-font-mono);
+  font-size: 0.52rem;
+  line-height: 1;
+}
+
+/* 5. Notification pane: fills the CphSheet slide-over panel. */
+.cph-notification-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.cph-notification-pane__header {
+  display: flex;
+  min-height: 5.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cph-space-4);
+  border-bottom: 1px solid var(--cph-line);
+  padding: 0 var(--cph-space-6);
+}
+.cph-notification-pane__eyebrow {
+  color: var(--cph-ink-faint);
+  font-family: var(--cph-font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cph-notification-pane__header h2 {
+  margin: var(--cph-space-1) 0 0;
+  font-size: 1.7rem;
+  font-weight: 400;
+}
+
+/* 6. History heading with count and the read/clear actions. */
+.cph-notification-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cph-space-3);
+  border-bottom: 1px solid var(--cph-line-dark);
+  padding: var(--cph-space-3) var(--cph-space-4);
+}
+.cph-notification-history-heading > span {
+  display: flex;
+  align-items: center;
+  gap: var(--cph-space-2);
+}
+.cph-notification-history-heading strong {
+  display: grid;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border-radius: 1rem;
+  background: var(--cph-paper-deep);
+  color: var(--cph-ink);
+  font-size: 0.52rem;
+}
+
+/* 7. Notification history cards. */
+.cph-notification-history {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-color: var(--cph-line-dark) transparent;
+}
+.cph-notification-item {
+  display: flex;
+  gap: var(--cph-space-3);
+  padding: var(--cph-space-3) var(--cph-space-4);
+  border-bottom: 1px solid var(--cph-line);
+}
+.cph-notification-item--unread {
+  background: color-mix(in srgb, var(--cph-orange) 4%, var(--cph-paper-raised));
+}
+.cph-notification-item__mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: 0 0 auto;
+  margin-top: 0.3rem;
+  border: 1px solid var(--cph-orange);
+  border-radius: 50%;
+}
+.cph-notification-item--success .cph-notification-item__mark {
+  border-color: var(--cph-sage);
+  background: var(--cph-sage);
+}
+.cph-notification-item--warning .cph-notification-item__mark {
+  border-color: var(--cph-orange-dark);
+  background: var(--cph-orange-dark);
+}
+.cph-notification-item--error .cph-notification-item__mark {
+  border-color: var(--cph-error);
+  background: var(--cph-error);
+}
+.cph-notification-item > div {
+  display: grid;
+  gap: var(--cph-space-1);
+  min-width: 0;
+}
+.cph-notification-item__meta {
+  color: var(--cph-ink-faint);
+  font-family: var(--cph-font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cph-notification-item strong {
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+.cph-notification-item p {
+  margin: 0;
+  color: var(--cph-ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.42;
+}
+
+/* 8. Empty state. */
+.cph-notification-empty {
+  display: grid;
+  min-height: 18rem;
+  place-items: center;
+  align-content: center;
+  gap: var(--cph-space-3);
+  padding: var(--cph-space-8);
+  color: var(--cph-ink-soft);
+  text-align: center;
+}
+.cph-notification-empty strong {
+  color: var(--cph-ink);
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+.cph-notification-empty p {
+  max-width: 15rem;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
