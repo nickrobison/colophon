@@ -61,7 +61,11 @@ export function useCphNotifications(): CphNotification[] {
 }
 
 function upsert(next: CphNotification) {
-  setState([next, ...state.filter((item) => item.id !== next.id)]);
+  if (state.some((item) => item.id === next.id)) {
+    setState(state.map((item) => (item.id === next.id ? next : item)));
+  } else {
+    setState([next, ...state]);
+  }
 }
 
 /** Records a notification, or updates the existing one when `id` matches. */

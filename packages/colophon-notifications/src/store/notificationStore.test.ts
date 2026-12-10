@@ -7,6 +7,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
   recordNotification,
+  updateNotification,
 } from "./notificationStore";
 
 describe("notificationStore", () => {
@@ -35,5 +36,32 @@ describe("notificationStore", () => {
   it("clears the history", () => {
     clearNotifications();
     expect(getNotifications()).toHaveLength(0);
+  });
+
+  it("preserves order when an existing notification is updated", () => {
+    clearNotifications();
+    recordNotification({ id: "a", tone: "info", title: "A" });
+    recordNotification({ id: "b", tone: "info", title: "B" });
+    recordNotification({ id: "c", tone: "info", title: "C" });
+    recordNotification({ id: "b", tone: "info", title: "B2" });
+    expect(getNotifications().map((item) => item.title)).toEqual(["C", "B2", "A"]);
+  });
+
+  it("updates an existing notification by id", () => {
+    clearNotifications();
+    recordNotification({ id: "a", tone: "info", title: "A" });
+    const updated = updateNotification("a", { title: "A2", message: "changed" });
+    expect(updated.title).toBe("A2");
+    expect(getNotifications().find((item) => item.id === "a")?.message).toBe("changed");
+  });
+
+  it("keeps position when marking a single notification read", () => {
+    clearNotifications();
+    recordNotification({ id: "a", tone: "info", title: "A" });
+    recordNotification({ id: "b", tone: "info", title: "B" });
+    recordNotification({ id: "c", tone: "info", title: "C" });
+    markNotificationRead("b");
+    expect(getNotifications().map((item) => item.id)).toEqual(["c", "b", "a"]);
+    expect(getNotifications().find((item) => item.id === "b")?.read).toBe(true);
   });
 });
