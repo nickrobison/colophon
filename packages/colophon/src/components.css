@@ -1550,3 +1550,36 @@
     border-radius: var(--cph-radius-md) var(--cph-radius-md) 0 0;
   }
 }
+
+/* ─── Disclosure ─── */
+.cph-disclosure__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--cph-space-2);
+  width: 100%;
+  padding: var(--cph-space-3) var(--cph-space-3) var(--cph-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--cph-ink);
+  cursor: pointer;
+  text-align: left;
+}
+.cph-disclosure__trigger svg {
+  transform: rotate(-90deg);
+  transition: transform var(--cph-motion-sm) var(--cph-ease-out);
+}
+.cph-disclosure__trigger[aria-expanded="true"] svg {
+  transform: rotate(0deg);
+}
+.cph-disclosure__meta {
+  margin-left: auto;
+  display: flex;
+  gap: var(--cph-space-2);
+  align-items: center;
+}
+.cph-disclosure__panel {
+  height: var(--disclosure-panel-height, auto);
+  overflow: hidden;
+  padding: var(--cph-space-2) var(--cph-space-4) var(--cph-space-2);
+  transition: height var(--cph-motion-md) var(--cph-ease-out);
+}
