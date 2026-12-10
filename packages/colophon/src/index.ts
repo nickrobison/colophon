@@ -32,3 +32,5 @@ export * from "./components/CphUploadZone/CphUploadZone";
 export * from "./components/Dialog/CphDialog";
 export * from "./components/Menu/CphMenu";
 export * from "./components/CphProcessingBadge/CphProcessingBadge";
+export * from "./components/Disclosure/CphDisclosure";
+export * from "./components/Disclosure/CphAccordion";
