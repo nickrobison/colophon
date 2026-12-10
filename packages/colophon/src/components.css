@@ -1580,5 +1580,6 @@
 .cph-disclosure__panel {
   height: var(--disclosure-panel-height, auto);
   overflow: hidden;
+  padding: var(--cph-space-2) var(--cph-space-4) var(--cph-space-2);
   transition: height var(--cph-motion-md) var(--cph-ease-out);
 }
