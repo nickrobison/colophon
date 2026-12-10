@@ -1,14 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { CphSheet } from "./CphSheet";
-
-class IntersectionObserverStub {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-vi.stubGlobal("IntersectionObserver", IntersectionObserverStub);
 
 describe("CphSheet", () => {
   it("renders nothing while closed", () => {
@@ -21,17 +14,19 @@ describe("CphSheet", () => {
     expect(screen.getByText("Pane body")).toBeInTheDocument();
   });
 
-  it("renders children with defaultOpen", () => {
+  it("opens uncontrolled from defaultOpen", () => {
     render(<CphSheet defaultOpen>Pane body</CphSheet>);
     expect(screen.getByText("Pane body")).toBeInTheDocument();
   });
 
-  it("applies the className to the content wrapper", () => {
+  it("applies the sheet classes and className", () => {
     render(
-      <CphSheet isOpen className="cph-sheet-pane">
+      <CphSheet isOpen className="cph-test-extra">
         Pane body
       </CphSheet>,
     );
-    expect(document.querySelector(".cph-sheet-pane")).not.toBeNull();
+    const sheet = document.querySelector(".cph-sheet");
+    expect(sheet).not.toBeNull();
+    expect(sheet).toHaveClass("cph-sheet", "cph-sheet--right", "cph-test-extra");
   });
 });

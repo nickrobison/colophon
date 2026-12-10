@@ -12,7 +12,7 @@ metadata:
 
 # Colophon CphCountBadge
 
-Use CphCountBadge to wrap a trigger (icon, button) and show a count badge when count > 0. Count `0` or omitted hides badge.
+Use `CphCountBadge` to wrap a trigger (icon, button) and show a count badge when count > 0. Count `0` or omitted hides badge.
 
 ## Correct pattern
 
