@@ -21,6 +21,9 @@ describe("CphNotificationCenter", () => {
   it("exposes the trigger with the unread count", () => {
     render(<CphNotificationCenter />);
     expect(screen.getByRole("button", { name: "Notifications, 0 unread" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Notifications, 0 unread" })).toHaveClass(
+      "cph-icon-button",
+    );
   });
 
   it("opens the pane when the trigger is pressed", async () => {
@@ -41,17 +44,17 @@ describe("CphNotificationCenter", () => {
     await user.click(await screen.findByRole("button", { name: "Notifications, 1 unread" }));
     expect(await screen.findByText("Inquiry published")).toBeInTheDocument();
     expect(screen.getByText("Now · success")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Mark Inquiry published as read" }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Mark Inquiry published as read" }));
+    const markButton = screen.getByRole("button", { name: "Mark Inquiry published as read" });
+    expect(markButton).toHaveClass("cph-icon-button");
+    await user.click(markButton);
     await waitFor(() => {
       expect(
         screen.queryByRole("button", { name: "Mark Inquiry published as read" }),
       ).not.toBeInTheDocument();
     });
-    await user.click(screen.getByRole("button", { name: "Close notifications" }));
+    const closeButton = screen.getByRole("button", { name: "Close notifications" });
+    expect(closeButton).toHaveClass("cph-icon-button");
+    await user.click(closeButton);
     expect(
       await screen.findByRole("button", { name: "Notifications, 0 unread" }),
     ).toBeInTheDocument();

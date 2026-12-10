@@ -12,8 +12,6 @@ export type CphToasterPosition =
 export interface CphToasterProps {
   /** Toast edge. Defaults to `"top-right"`. */
   position?: CphToasterPosition;
-  /** Default toast duration in ms. Defaults to `5000`. */
-  duration?: number;
   /** Show a close button on every toast. Defaults to `true`. */
   closeButton?: boolean;
 }
@@ -25,13 +23,11 @@ export interface CphToasterProps {
  */
 export function CphToaster({
   position = "top-right",
-  duration = 5000,
   closeButton = true,
 }: Readonly<CphToasterProps>) {
   return (
     <Toaster
       position={position}
-      duration={duration}
       closeButton={closeButton}
       visibleToasts={4}
       icons={{
