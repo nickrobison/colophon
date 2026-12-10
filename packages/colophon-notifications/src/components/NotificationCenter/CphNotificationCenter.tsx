@@ -1,0 +1,122 @@
+import { CphCountBadge, CphSheet } from "@nickrobison/colophon";
+import { Bell, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Button } from "react-aria-components";
+
+import {
+  getUnreadCount,
+  markAllNotificationsRead,
+  markNotificationRead,
+  useCphNotifications,
+  clearNotifications,
+  type CphNotification,
+} from "../../store/notificationStore";
+
+export interface CphNotificationCenterProps {
+  /** Content rendered above the history list inside the pane. */
+  children?: ReactNode;
+}
+
+/** Bell trigger with unread count plus the slide-over notification pane. */
+export function CphNotificationCenter({ children }: Readonly<CphNotificationCenterProps>) {
+  const [open, setOpen] = useState(false);
+  const notifications = useCphNotifications();
+  const unread = getUnreadCount();
+
+  return (
+    <>
+      <Button
+        aria-expanded={open}
+        aria-label={`Notifications, ${unread} unread`}
+        onPress={() => {
+          setOpen((current) => !current);
+        }}
+      >
+        <Bell size={17} aria-hidden />
+        <CphCountBadge count={unread} />
+      </Button>
+      <CphSheet isOpen={open} onOpenChange={setOpen}>
+        <div className="cph-notification-pane">
+          <header className="cph-notification-pane__header">
+            <div>
+              <span className="cph-notification-pane__eyebrow">Activity ledger</span>
+              <h2>Notifications</h2>
+            </div>
+            <Button
+              aria-label="Close notifications"
+              onPress={() => {
+                setOpen(false);
+              }}
+            >
+              <X size={18} aria-hidden />
+            </Button>
+          </header>
+          {children}
+          <div className="cph-notification-history-heading">
+            <span>
+              History <strong>{notifications.length}</strong>
+            </span>
+            <div>
+              <Button
+                isDisabled={unread === 0}
+                onPress={() => {
+                  markAllNotificationsRead();
+                }}
+              >
+                Mark all read
+              </Button>
+              <Button
+                onPress={() => {
+                  clearNotifications();
+                }}
+              >
+                Clear
+              </Button>
+            </div>
+          </div>
+          <div className="cph-notification-history">
+            {notifications.length ? (
+              notifications.map((notification) => (
+                <NotificationItem key={notification.id} notification={notification} />
+              ))
+            ) : (
+              <div className="cph-notification-empty">
+                <strong>The ledger is clear.</strong>
+                <p>New activity will be kept here for later review.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </CphSheet>
+    </>
+  );
+}
+
+function NotificationItem({ notification }: { notification: CphNotification }) {
+  return (
+    <article
+      className={`cph-notification-item cph-notification-item--${notification.tone} ${
+        notification.read ? "" : "cph-notification-item--unread"
+      }`}
+    >
+      <span className="cph-notification-item__mark" />
+      <div>
+        <span className="cph-notification-item__meta">
+          {notification.time} · {notification.tone}
+        </span>
+        <strong>{notification.title}</strong>
+        {notification.message !== undefined ? <p>{notification.message}</p> : null}
+      </div>
+      {!notification.read ? (
+        <Button
+          aria-label={`Mark ${notification.title} as read`}
+          onPress={() => {
+            markNotificationRead(notification.id);
+          }}
+        >
+          <span />
+        </Button>
+      ) : null}
+    </article>
+  );
+}
