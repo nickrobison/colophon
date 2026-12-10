@@ -157,6 +157,9 @@ importers:
       '@nickrobison/colophon-forms':
         specifier: workspace:*
         version: link:../../packages/colophon-forms
+      '@nickrobison/colophon-notifications':
+        specifier: workspace:*
+        version: link:../../packages/colophon-notifications
       '@nickrobison/colophon-table':
         specifier: workspace:*
         version: link:../../packages/colophon-table
