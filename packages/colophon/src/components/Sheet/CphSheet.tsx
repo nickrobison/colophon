@@ -18,9 +18,8 @@ export interface CphSheetProps {
  *
  * The panel is anchored to the right edge of the viewport and is dismissible
  * through Escape, outside press, and swipe. When `isOpen` is provided the
- * component is controlled: the consumer must update `isOpen` for the panel
- * to close. Otherwise `defaultOpen` seeds the initial state and
- * `onOpenChange` reports every change.
+ * component is controlled; otherwise `defaultOpen` seeds the initial state
+ * and `onOpenChange` reports every change.
  */
 export function CphSheet({
   children,
