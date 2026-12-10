@@ -1610,7 +1610,32 @@
     transition: none;
   }
 }
-/* CphCountBadge: trigger wrapper with optional count overlay. */
+
+/* 17. CphSheet: right slide-over panel anchored to the viewport edge. */
+.cph-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: none;
+  border: 1px solid var(--cph-line);
+  border-radius: var(--cph-radius-md);
+  background: var(--cph-paper-raised);
+  color: var(--cph-ink);
+  box-shadow: var(--cph-shadow-l2);
+  outline: none;
+  overflow: hidden;
+}
+.cph-sheet--right {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(24rem, 90vw);
+  height: 100%;
+  max-height: none;
+  border-radius: var(--cph-radius-md) 0 0 0;
+}
+
+/* 18. CphCountBadge: trigger wrapper with count overlay. */
 .cph-count-badge {
   position: relative;
   display: inline-flex;
@@ -1632,9 +1657,4 @@
   font-family: var(--cph-font-mono);
   font-size: 0.48rem;
   line-height: 1;
-}
-
-/* CphSheet: right slide-over panel wrapper. */
-.cph-sheet {
-  position: relative;
 }
