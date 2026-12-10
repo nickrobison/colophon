@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Sheet, SheetBackdrop, SheetOverlay } from "react-aria-components";
+import { Sheet, SheetOverlay } from "react-aria-components";
 
 export interface CphSheetProps {
   /** Sheet content, typically a heading plus body region. */
@@ -18,8 +18,9 @@ export interface CphSheetProps {
  *
  * The panel is anchored to the right edge of the viewport and is dismissible
  * through Escape, outside press, and swipe. When `isOpen` is provided the
- * component is controlled; otherwise `defaultOpen` seeds the initial state
- * and `onOpenChange` reports every change.
+ * component is controlled: the consumer must update `isOpen` for the panel
+ * to close. Otherwise `defaultOpen` seeds the initial state and
+ * `onOpenChange` reports every change.
  */
 export function CphSheet({
   children,
@@ -30,7 +31,7 @@ export function CphSheet({
 }: Readonly<CphSheetProps>) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen ?? false);
   const isControlled = isOpen !== undefined;
-  const open = isControlled ? (isOpen as boolean) : internalOpen;
+  const open = isControlled ? isOpen : internalOpen;
 
   const setOpen = (next: boolean) => {
     if (!isControlled) {
@@ -46,7 +47,6 @@ export function CphSheet({
   const classNameProp = `cph-sheet cph-sheet--right ${className ?? ""}`.trim();
   return (
     <SheetOverlay position="right" isOpen={open} onOpenChange={setOpen}>
-      <SheetBackdrop />
       <Sheet className={classNameProp}>{children}</Sheet>
     </SheetOverlay>
   );

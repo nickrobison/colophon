@@ -6,6 +6,8 @@ const meta: Meta<typeof CphSheet> = { title: "Colophon/Sheet", component: CphShe
 export default meta;
 
 export const Open: StoryObj<typeof CphSheet> = {
-  args: { isOpen: true },
-  render: (args) => <CphSheet {...args}>Pane body</CphSheet>,
+  args: { isOpen: true, children: "Pane body" },
+};
+export const Uncontrolled: StoryObj<typeof CphSheet> = {
+  args: { defaultOpen: true, children: "Pane body" },
 };

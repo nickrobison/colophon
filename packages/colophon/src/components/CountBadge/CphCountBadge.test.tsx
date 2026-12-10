@@ -6,11 +6,11 @@ import { CphCountBadge } from "./CphCountBadge";
 describe("CphCountBadge", () => {
   it("renders children without a count badge", () => {
     render(<CphCountBadge>Notifications</CphCountBadge>);
-    expect(screen.getByText("Notifications")).toBeInTheDocument();
+    expect(screen.getByText("Notifications")).toHaveClass("cph-count-badge");
     expect(document.querySelector(".cph-count-badge__value")).toBeNull();
   });
 
-  it("hides the badge for zero count", () => {
+  it("hides the badge when count is zero", () => {
     render(<CphCountBadge count={0}>Notifications</CphCountBadge>);
     expect(document.querySelector(".cph-count-badge__value")).toBeNull();
   });
