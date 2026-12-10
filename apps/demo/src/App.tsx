@@ -15,6 +15,7 @@ import {
   CphTable,
   CphThemeToggle,
 } from "@nickrobison/colophon";
+import { CphNotificationCenter, CphToaster } from "@nickrobison/colophon-notifications";
 import { useState } from "react";
 
 import { graphEdges, graphNodes, navItems, rows, signals, topics } from "./data";
@@ -227,6 +228,8 @@ export function App() {
               <i aria-hidden="true" />
               Index synced 4m ago
             </span>
+            <CphNotificationCenter />
+            <CphToaster />
             <CphDensityToggle />
             <CphThemeToggle />
             <CphButton variant="primary">
