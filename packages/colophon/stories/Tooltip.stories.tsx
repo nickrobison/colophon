@@ -28,21 +28,20 @@ export const IconTrigger: S = {
   },
 };
 
-export const Placements: S = {
-  render: (args) => (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--cph-space-6)" }}>
-      {(["top", "bottom", "left", "right"] as const).map((placement) => (
-        <CphTooltip
-          key={placement}
-          {...args}
-          placement={placement}
-          content={`${placement} placement`}
-        >
-          <CphButton variant="text">{placement}</CphButton>
-        </CphTooltip>
-      ))}
-    </div>
-  ),
+export const Top: S = {
+  args: { content: "Appears above the trigger", placement: "top" },
+};
+
+export const Bottom: S = {
+  args: { content: "Appears below the trigger", placement: "bottom" },
+};
+
+export const Left: S = {
+  args: { content: "Appears to the left of the trigger", placement: "left" },
+};
+
+export const Right: S = {
+  args: { content: "Appears to the right of the trigger", placement: "right" },
 };
 
 export const Delayed: S = {

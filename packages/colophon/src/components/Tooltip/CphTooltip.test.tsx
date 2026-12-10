@@ -6,7 +6,7 @@ import { CphButton } from "../Button/CphButton";
 import { CphTooltip } from "./CphTooltip";
 
 interface TestProps {
-  placement?: "top" | "bottom";
+  placement?: "top" | "bottom" | "left" | "right";
   className?: string;
   delay?: number;
 }
@@ -87,6 +87,20 @@ describe("CphTooltip", () => {
     primePointer();
     await userEvent.setup().hover(trigger);
     expect(await screen.findByRole("tooltip")).toHaveAttribute("data-placement", "bottom");
+  });
+
+  it("positions left against the requested placement", async () => {
+    const trigger = renderTooltip({ placement: "left" });
+    primePointer();
+    await userEvent.setup().hover(trigger);
+    expect(await screen.findByRole("tooltip")).toHaveAttribute("data-placement", "left");
+  });
+
+  it("positions right against the requested placement", async () => {
+    const trigger = renderTooltip({ placement: "right" });
+    primePointer();
+    await userEvent.setup().hover(trigger);
+    expect(await screen.findByRole("tooltip")).toHaveAttribute("data-placement", "right");
   });
 
   it("merges consumer className into the bubble", async () => {
