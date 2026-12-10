@@ -19,4 +19,17 @@ describe("CphCountBadge", () => {
     render(<CphCountBadge count={3}>Notifications</CphCountBadge>);
     expect(screen.getByText("3")).toHaveClass("cph-count-badge__value");
   });
+
+  it("caps the displayed count at 99+", () => {
+    render(<CphCountBadge count={150}>Notifications</CphCountBadge>);
+    expect(screen.getByText("99+")).toHaveClass("cph-count-badge__value");
+  });
+
+  it("hides the badge value from the accessibility tree", () => {
+    render(<CphCountBadge count={3}>Notifications</CphCountBadge>);
+    expect(document.querySelector(".cph-count-badge__value")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
 });
