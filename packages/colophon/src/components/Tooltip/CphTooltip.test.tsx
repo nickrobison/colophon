@@ -1,26 +1,8 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { CphButton } from "../Button/CphButton";
-import { CphTooltip } from "./CphTooltip";
-
-interface TestProps {
-  placement?: "top" | "bottom" | "left" | "right";
-  className?: string;
-  delay?: number;
-}
-
-function renderTooltip(props: TestProps = {}) {
-  render(
-    <CphTooltip content="Open the graph explorer" {...props}>
-      <CphButton variant="icon" aria-label="Graph explorer">
-        <span aria-hidden>◎</span>
-      </CphButton>
-    </CphTooltip>,
-  );
-  return screen.getByRole("button", { name: "Graph explorer" });
-}
+import { renderTooltip } from "./testUtils";
 
 // React Aria only marks hover from a pointer modality, so move the pointer
 // first to emulate a real mouse before entering the trigger.
@@ -82,25 +64,11 @@ describe("CphTooltip", () => {
     expect(await screen.findByRole("tooltip")).toHaveAttribute("data-placement", "top");
   });
 
-  it("positions against the requested placement", async () => {
-    const trigger = renderTooltip({ placement: "bottom" });
+  it.each(["bottom", "left", "right"] as const)("applies the %s placement", async (placement) => {
+    const trigger = renderTooltip({ placement });
     primePointer();
     await userEvent.setup().hover(trigger);
-    expect(await screen.findByRole("tooltip")).toHaveAttribute("data-placement", "bottom");
-  });
-
-  it("positions left against the requested placement", async () => {
-    const trigger = renderTooltip({ placement: "left" });
-    primePointer();
-    await userEvent.setup().hover(trigger);
-    expect(await screen.findByRole("tooltip")).toHaveAttribute("data-placement", "left");
-  });
-
-  it("positions right against the requested placement", async () => {
-    const trigger = renderTooltip({ placement: "right" });
-    primePointer();
-    await userEvent.setup().hover(trigger);
-    expect(await screen.findByRole("tooltip")).toHaveAttribute("data-placement", "right");
+    expect(await screen.findByRole("tooltip")).toHaveAttribute("data-placement", placement);
   });
 
   it("merges consumer className into the bubble", async () => {
