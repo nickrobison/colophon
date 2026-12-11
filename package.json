@@ -23,7 +23,7 @@
     "@tailwindcss/vite": "catalog:",
     "@tanstack/intent": "^0.5.7",
     "@vitejs/plugin-react": "catalog:",
-    "eslint-plugin-better-tailwindcss": "^4.11.0",
+    "eslint-plugin-better-tailwindcss": "^4.12.0",
     "oxc-transform-react": "^0.158.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
