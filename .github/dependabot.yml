@@ -9,6 +9,10 @@ updates:
         patterns:
           - "storybook"
           - "@storybook/*"
+      playwright:
+        patterns:
+          - "playwright"
+          - "@playwright/*"
 
   - package-ecosystem: github-actions
     directory: /
