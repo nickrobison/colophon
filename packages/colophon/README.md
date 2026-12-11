@@ -30,23 +30,26 @@ continue to apply wherever a utility is used.
 
 ### Color
 
-| Utility                             | Token                |
-| ----------------------------------- | -------------------- |
-| `bg-cph-paper`                      | `--cph-paper`        |
-| `bg-cph-paper-raised`               | `--cph-paper-raised` |
-| `bg-cph-paper-deep`                 | `--cph-paper-deep`   |
-| `text-cph-ink`                      | `--cph-ink`          |
-| `text-cph-ink-soft`                 | `--cph-ink-soft`     |
-| `text-cph-ink-faint`                | `--cph-ink-faint`    |
-| `border-cph-line`                   | `--cph-line`         |
-| `border-cph-line-dark`              | `--cph-line-dark`    |
-| `bg-cph-accent` / `text-cph-accent` | `--cph-orange`       |
-| `bg-cph-accent-soft`                | `--cph-orange-soft`  |
-| `bg-cph-accent-dark`                | `--cph-orange-dark`  |
-| `bg-cph-done` / `text-cph-done`     | `--cph-sage`         |
-| `bg-cph-done-soft`                  | `--cph-sage-soft`    |
-| `bg-cph-error` / `text-cph-error`   | `--cph-error`        |
-| `bg-cph-error-soft`                 | `--cph-error-soft`   |
+| Utility                                         | Token                |
+| ----------------------------------------------- | -------------------- |
+| `bg-cph-paper`                                  | `--cph-paper`        |
+| `bg-cph-paper-raised`                           | `--cph-paper-raised` |
+| `bg-cph-paper-deep`                             | `--cph-paper-deep`   |
+| `text-cph-ink`                                  | `--cph-ink`          |
+| `text-cph-ink-soft`                             | `--cph-ink-soft`     |
+| `text-cph-ink-faint`                            | `--cph-ink-faint`    |
+| `border-cph-line`                               | `--cph-line`         |
+| `border-cph-line-dark`                          | `--cph-line-dark`    |
+| `bg-cph-accent` / `text-cph-accent`             | `--cph-orange`       |
+| `bg-cph-accent-soft`                            | `--cph-orange-soft`  |
+| `bg-cph-accent-dark`                            | `--cph-orange-dark`  |
+| `bg-cph-done` / `text-cph-done`                 | `--cph-sage`         |
+| `bg-cph-done-soft`                              | `--cph-sage-soft`    |
+| `bg-cph-error` / `text-cph-error`               | `--cph-error`        |
+| `bg-cph-error-soft`                             | `--cph-error-soft`   |
+| `bg-cph-warning` / `text-cph-warning`           | `--cph-warning`      |
+| `bg-cph-warning-soft`                           | `--cph-warning-soft` |
+| `bg-cph-warning-dark` / `text-cph-warning-dark` | `--cph-warning-dark` |
 
 Any color utility that Tailwind derives from these tokens (for example
 `border-cph-accent`, `ring-cph-accent`, or `fill-cph-ink`) works too.

@@ -27,6 +27,9 @@
   --color-cph-done-soft: var(--cph-sage-soft);
   --color-cph-error: var(--cph-error);
   --color-cph-error-soft: var(--cph-error-soft);
+  --color-cph-warning: var(--cph-warning);
+  --color-cph-warning-soft: var(--cph-warning-soft);
+  --color-cph-warning-dark: var(--cph-warning-dark);
   --font-cph-serif: var(--cph-font-serif);
   --font-cph-mono: var(--cph-font-mono);
   --font-cph-sans: var(--cph-font-sans);
@@ -91,6 +94,9 @@
   --cph-error: #b42318;
   --cph-error-soft: #fde8e7;
   --cph-error-dark: #8a1a10;
+  --cph-warning: #b45309;
+  --cph-warning-soft: #fdf0d9;
+  --cph-warning-dark: #92400e;
   --cph-destructive-hover: #f2716a;
   --cph-orange-deep: #8a3413;
   --cph-graphite: #30332e;
@@ -145,6 +151,9 @@
   --cph-error: #f97066;
   --cph-error-dark: #e05248;
   --cph-error-soft: #3d1410;
+  --cph-warning: #fbbf24;
+  --cph-warning-dark: #f59e0b;
+  --cph-warning-soft: #3d2b10;
   --cph-destructive-hover: #ffaba6;
   --cph-shadow-l1: none;
   --cph-shadow-l2: none;
