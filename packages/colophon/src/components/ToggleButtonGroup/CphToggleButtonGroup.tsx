@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ToggleButton, ToggleButtonGroup, type Selection } from "react-aria-components";
 
 export interface CphToggleButtonOption<T extends string = string> {
@@ -10,6 +10,10 @@ export interface CphToggleButtonOption<T extends string = string> {
   ariaLabel?: string;
   /** Extra class names for the toggle button. */
   className?: string;
+  /** Inline styles for the toggle button. */
+  style?: CSSProperties;
+  /** Extra data attributes forwarded to the toggle button (e.g. `data-testid`). */
+  [key: `data-${string}`]: string | undefined;
 }
 
 export interface CphToggleButtonGroupProps<T extends string = string> {
@@ -67,16 +71,28 @@ export function CphToggleButtonGroup<T extends string>({
       onSelectionChange={handleSelectionChange}
       {...(className !== undefined ? { className } : {})}
     >
-      {options.map((option) => (
-        <ToggleButton
-          key={option.value}
-          id={option.value}
-          {...(option.ariaLabel !== undefined ? { "aria-label": option.ariaLabel } : {})}
-          {...(option.className !== undefined ? { className: option.className } : {})}
-        >
-          {option.label}
-        </ToggleButton>
-      ))}
+      {options.map((option) => {
+        const {
+          value: optionValue,
+          label: optionLabel,
+          ariaLabel,
+          className: optionClassName,
+          style,
+          ...dataAttributes
+        } = option;
+        return (
+          <ToggleButton
+            key={optionValue}
+            id={optionValue}
+            {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
+            {...(optionClassName !== undefined ? { className: optionClassName } : {})}
+            {...(style !== undefined ? { style } : {})}
+            {...dataAttributes}
+          >
+            {optionLabel}
+          </ToggleButton>
+        );
+      })}
     </ToggleButtonGroup>
   );
 }
