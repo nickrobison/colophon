@@ -106,4 +106,30 @@ describe("CphToggleButtonGroup", () => {
       "vertical",
     );
   });
+
+  it("forwards option data attributes to the toggle button", () => {
+    render(
+      <CphToggleButtonGroup<string>
+        label="View"
+        options={[
+          { value: "table", label: "Table", "data-testid": "view-table" },
+          { value: "card", label: "Card", "data-testid": "view-card" },
+        ]}
+      />,
+    );
+    expect(screen.getByTestId("view-table")).toBeInTheDocument();
+    expect(screen.getByTestId("view-card")).toBeInTheDocument();
+    // Option data attributes land on the toggle buttons, not the group element.
+    expect(screen.getByRole("radiogroup")).not.toHaveAttribute("data-testid");
+  });
+
+  it("forwards per-option style to the toggle button", () => {
+    render(
+      <CphToggleButtonGroup<string>
+        label="Density"
+        options={[{ value: "comfortable", label: "R", style: { marginBottom: 4 } }]}
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "R" })).toHaveStyle({ marginBottom: "4px" });
+  });
 });
