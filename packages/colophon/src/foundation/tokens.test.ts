@@ -62,6 +62,38 @@ describe("design tokens as Tailwind utilities", () => {
     expect(css).toMatch(/\.duration-cph-lg\s*{\s*--tw-duration: var\(--cph-motion-lg\);/);
   });
 
+  it("exposes warning tokens as color utilities", async () => {
+    const css = await buildUtilities([
+      "bg-cph-warning",
+      "text-cph-warning",
+      "bg-cph-warning-soft",
+      "text-cph-warning-soft",
+      "border-cph-warning",
+      "ring-cph-warning",
+      "fill-cph-warning",
+      "stroke-cph-warning",
+      "bg-cph-warning-dark",
+      "text-cph-warning-dark",
+    ]);
+
+    expect(css).toMatch(/\.bg-cph-warning\s*{\s*background-color: var\(--cph-warning\);/);
+    expect(css).toMatch(/\.bg-cph-warning-soft\s*{\s*background-color: var\(--cph-warning-soft\);/);
+    expect(css).toMatch(/\.text-cph-warning\s*{\s*color: var\(--cph-warning\);/);
+    expect(css).toMatch(/\.text-cph-warning-soft\s*{\s*color: var\(--cph-warning-soft\);/);
+    expect(css).toMatch(/\.border-cph-warning\s*{\s*border-color: var\(--cph-warning\);/);
+    expect(css).toMatch(/\.ring-cph-warning\s*{\s*--tw-ring-color: var\(--cph-warning\);/);
+    expect(css).toMatch(/\.fill-cph-warning\s*{\s*fill: var\(--cph-warning\);/);
+    expect(css).toMatch(/\.stroke-cph-warning\s*{\s*stroke: var\(--cph-warning\);/);
+    expect(css).toMatch(/\.bg-cph-warning-dark\s*{\s*background-color: var\(--cph-warning-dark\);/);
+    expect(css).toMatch(/\.text-cph-warning-dark\s*{\s*color: var\(--cph-warning-dark\);/);
+    expect(css).toContain("--cph-warning: #b45309;");
+    expect(css).toContain("--cph-warning-soft: #fdf0d9;");
+    expect(css).toContain("--cph-warning-dark: #92400e;");
+    expect(css).toContain("--cph-warning: #fbbf24;");
+    expect(css).toContain("--cph-warning-dark: #f59e0b;");
+    expect(css).toContain("--cph-warning-soft: #3d2b10;");
+  });
+
   it("keeps density and dark-theme overrides as runtime variables", async () => {
     const css = await buildUtilities(["p-cph-4", "shadow-cph-l1"]);
 
