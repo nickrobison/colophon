@@ -25,7 +25,7 @@
     "@vitejs/plugin-react": "catalog:",
     "eslint-plugin-better-tailwindcss": "^4.11.0",
     "oxc-transform-react": "^0.158.0",
-    "oxfmt": "^0.81.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "^1.96.0",
     "playwright": "catalog:",
     "tailwindcss": "catalog:",
