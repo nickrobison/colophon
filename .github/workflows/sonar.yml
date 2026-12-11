@@ -23,6 +23,6 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@8.5.1
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
