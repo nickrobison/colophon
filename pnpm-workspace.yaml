@@ -25,8 +25,8 @@ catalog:
   "@embedpdf/engine": 3.6.0
   "@embedpdf/react": 3.6.0
   "pdf-lib": 1.17.1
-  "@playwright/test": 1.65.2
-  playwright: 1.65.2
+  "@playwright/test": 1.66.0
+  playwright: 1.66.0
   react: ^19.3.1
   react-aria-components: ^1.23.0
   react-dom: ^19.3.1
