@@ -16,6 +16,9 @@ name: Sonar Scan
 jobs:
   sonarqube:
     runs-on: ubuntu-latest
+    # Dependency updates do not change first-party code, so a scan adds only
+    # queue time and noise. Dependabot PRs skip it; everything else still runs.
+    if: github.actor != 'dependabot[bot]'
     steps:
       - uses: actions/checkout@v7
         with:
