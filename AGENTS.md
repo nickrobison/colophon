@@ -97,10 +97,14 @@ affects Storybook stories or their behavior, also run the relevant Storybook
 build and tests:
 
 ```sh
-pnpm --filter @nickrobison/colophon build-storybook
 pnpm --filter @nickrobison/colophon playwright:install
-pnpm --filter @nickrobison/colophon test-storybook:ci --browsers firefox webkit
+pnpm --filter @nickrobison/colophon test-storybook
 ```
+
+`test-storybook` runs the stories' `play` functions and the a11y checks in
+Firefox and WebKit via Vitest browser mode (`@storybook/addon-vitest`). There is
+no separate Storybook build step: the Vitest plugin loads the Storybook config
+directly.
 
 If a change affects the component skills, validate them with
 `pnpm run validate:skills`.

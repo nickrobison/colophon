@@ -158,16 +158,16 @@ subtree:
 
 ## Scripts
 
-| Script               | Purpose                                              |
-| -------------------- | ---------------------------------------------------- |
-| `build`              | Type-check, then bundle with Vite.                   |
-| `lint`               | `tsc --noEmit` against the package tsconfig.         |
-| `test`               | Vitest with V8 coverage.                             |
-| `storybook`          | Storybook dev server on port 6410.                   |
-| `build-storybook`    | Static Storybook build.                              |
-| `test-storybook:ci`  | Serve the built Storybook and run interaction tests. |
-| `test:e2e`           | Playwright e2e against the built Storybook.          |
-| `playwright:install` | Install Firefox + WebKit browsers.                   |
+| Script               | Purpose                                               |
+| -------------------- | ----------------------------------------------------- |
+| `build`              | Type-check, then bundle with Vite.                    |
+| `lint`               | `tsc --noEmit` against the package tsconfig.          |
+| `test`               | Vitest with V8 coverage.                              |
+| `storybook`          | Storybook dev server on port 6410.                    |
+| `build-storybook`    | Static Storybook build.                               |
+| `test-storybook`     | Run story interaction + a11y tests (Firefox, WebKit). |
+| `test:e2e`           | Playwright e2e against the built Storybook.           |
+| `playwright:install` | Install Firefox + WebKit browsers.                    |
 
 ## License
 

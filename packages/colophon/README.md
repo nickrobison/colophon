@@ -113,14 +113,14 @@ named utilities. The equivalent arbitrary form also works:
 
 ## Scripts
 
-| Script              | Purpose                                              |
-| ------------------- | ---------------------------------------------------- |
-| `build`             | Type-check, then bundle the library with Vite.       |
-| `lint`              | `tsc --noEmit` against the package tsconfig.         |
-| `test`              | Vitest with V8 coverage.                             |
-| `storybook`         | Storybook dev server on port 6006.                   |
-| `build-storybook`   | Static Storybook build.                              |
-| `test-storybook:ci` | Serve the built Storybook and run interaction tests. |
+| Script            | Purpose                                               |
+| ----------------- | ----------------------------------------------------- |
+| `build`           | Type-check, then bundle the library with Vite.        |
+| `lint`            | `tsc --noEmit` against the package tsconfig.          |
+| `test`            | Vitest with V8 coverage.                              |
+| `storybook`       | Storybook dev server on port 6006.                    |
+| `build-storybook` | Static Storybook build.                               |
+| `test-storybook`  | Run story interaction + a11y tests (Firefox, WebKit). |
 
 ## License
 

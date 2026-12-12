@@ -125,7 +125,7 @@ jobs:
         if: >-
           matrix.os != 'macos-latest' || github.event_name == 'workflow_dispatch' ||
           steps.relevant.outputs.stories == 'true'
-        run: pnpm -r --no-bail run test-storybook:ci --browsers firefox webkit
+        run: pnpm -r --no-bail run test-storybook
       # Each e2e package's Playwright config builds and serves its own
       # Storybook (webServer command), so no separate build-storybook step is
       # needed here. colophon has no e2e specs and is skipped by --if-present.

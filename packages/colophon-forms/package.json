@@ -29,8 +29,7 @@
     "lint": "tsc --noEmit -p tsconfig.json",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test-storybook": "test-storybook --browsers firefox webkit",
-    "test-storybook:ci": "concurrently -k -s first -n \"SB,TEST\" -P \"http-server storybook-static --port 6006 --silent\" \"wait-on tcp:127.0.0.1:6006 && test-storybook --url http://127.0.0.1:6006 {@}\" --",
+    "test-storybook": "vitest run --config vitest.storybook.config.ts",
     "playwright:install": "playwright install --with-deps firefox webkit",
     "playwright:install:macos": "playwright install firefox webkit",
     "test:e2e": "playwright test"
@@ -44,9 +43,9 @@
   "devDependencies": {
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
+    "@storybook/addon-vitest": "catalog:",
     "@storybook/react": "catalog:",
     "@storybook/react-vite": "catalog:",
-    "@storybook/test-runner": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
@@ -55,17 +54,16 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "concurrently": "catalog:",
-    "http-server": "catalog:",
     "jsdom": "catalog:",
     "playwright": "catalog:",
     "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:",
-    "wait-on": "catalog:"
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@nickrobison/colophon": "workspace:*",
