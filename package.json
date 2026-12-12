@@ -20,9 +20,12 @@
     "validate:skills": "intent validate ./packages"
   },
   "devDependencies": {
+    "@storybook/addon-vitest": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/intent": "^0.5.7",
     "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "eslint-plugin-better-tailwindcss": "^4.12.0",
     "oxc-transform-react": "^0.158.0",
     "oxfmt": "^0.82.0",

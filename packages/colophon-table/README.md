@@ -34,16 +34,16 @@ import "@nickrobison/colophon-table/components.css";
 
 ## Scripts
 
-| Script               | Purpose                                              |
-| -------------------- | ---------------------------------------------------- |
-| `build`              | Type-check, then bundle the library with Vite.       |
-| `lint`               | `tsc --noEmit` against the package tsconfig.         |
-| `test`               | Vitest with V8 coverage.                             |
-| `storybook`          | Storybook dev server on port 6409.                   |
-| `build-storybook`    | Static Storybook build.                              |
-| `test-storybook:ci`  | Serve the built Storybook and run interaction tests. |
-| `test:e2e`           | Playwright end-to-end suite (port 6408).             |
-| `playwright:install` | Install the Chromium build Playwright needs.         |
+| Script               | Purpose                                               |
+| -------------------- | ----------------------------------------------------- |
+| `build`              | Type-check, then bundle the library with Vite.        |
+| `lint`               | `tsc --noEmit` against the package tsconfig.          |
+| `test`               | Vitest with V8 coverage.                              |
+| `storybook`          | Storybook dev server on port 6409.                    |
+| `build-storybook`    | Static Storybook build.                               |
+| `test-storybook`     | Run story interaction + a11y tests (Firefox, WebKit). |
+| `test:e2e`           | Playwright end-to-end suite (port 6408).              |
+| `playwright:install` | Install the Chromium build Playwright needs.          |
 
 ## Conventions
 

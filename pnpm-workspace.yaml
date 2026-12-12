@@ -5,9 +5,9 @@ packages:
 catalog:
   "@storybook/addon-a11y": 11.0.3
   "@storybook/addon-docs": 11.0.3
+  "@storybook/addon-vitest": 11.0.3
   "@storybook/react": 11.0.3
   "@storybook/react-vite": 11.0.3
-  "@storybook/test-runner": ^0.26.1
   "@tailwindcss/vite": ^4.3.5
   "@tanstack/react-table": 9.3.1
   "@testing-library/jest-dom": ^8.0.0
@@ -17,9 +17,9 @@ catalog:
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.0.0
   "@vitejs/plugin-react": ^6.3.1
+  "@vitest/browser": ^5.1.2
+  "@vitest/browser-playwright": ^5.1.2
   "@vitest/coverage-v8": ^5.1.2
-  concurrently: ^10.1.0
-  http-server: ^14.1.1
   jsdom: ^31.0.1
   lucide-react: ^1.88.0
   "@embedpdf/engine": 3.6.0
@@ -35,7 +35,6 @@ catalog:
   typescript: ^7.0.2
   vite: ^8.4.2
   vitest: ^5.1.2
-  wait-on: ^9.5.1
 
 allowBuilds:
   "@parcel/watcher": true
