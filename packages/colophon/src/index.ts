@@ -35,3 +35,5 @@ export * from "./components/Menu/CphMenu";
 export * from "./components/CphProcessingBadge/CphProcessingBadge";
 export * from "./components/Disclosure/CphDisclosure";
 export * from "./components/Disclosure/CphAccordion";
+export * from "./components/Sheet/CphSheet";
+export * from "./components/CountBadge/CphCountBadge";
