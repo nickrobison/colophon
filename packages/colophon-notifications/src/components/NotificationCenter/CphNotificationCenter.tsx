@@ -94,7 +94,11 @@ export function CphNotificationCenter({ children }: Readonly<CphNotificationCent
   );
 }
 
-function NotificationItem({ notification }: { notification: CphNotification }) {
+interface NotificationItemProps {
+  readonly notification: CphNotification;
+}
+
+function NotificationItem({ notification }: Readonly<NotificationItemProps>) {
   return (
     <article
       className={`cph-notification-item cph-notification-item--${notification.tone} ${
