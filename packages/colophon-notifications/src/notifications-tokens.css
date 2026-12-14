@@ -1,0 +1,7 @@
+/* @nickrobison/colophon-notifications — notifications design tokens.
+   Every value derives from a core --cph-* token; no literal colours live here. */
+
+:root {
+  /* Toast geometry. */
+  --cph-toast-width: min(24rem, calc(100vw - 2rem));
+}
