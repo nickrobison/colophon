@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMockStageState, type MockStageState } from "../test/mockViewer";
@@ -307,5 +308,36 @@ describe("CphPdfViewerPrefsProvider", () => {
 
     expect(screen.getByTestId("zoom-can-in")).toHaveTextContent("false");
     expect(screen.getByTestId("zoom-can-out")).toHaveTextContent("true");
+  });
+
+  it("settles when the owner follows onZoomChange back into zoom", () => {
+    // Live owner: onZoomChange feeds the zoom prop, like the README example.
+    const reports: number[] = [];
+    function LiveOwner() {
+      const [zoom, setZoom] = useState(1);
+      return (
+        <CphPdfViewerPrefsProvider
+          zoom={zoom}
+          onZoomChange={(next) => {
+            reports.push(next);
+            setZoom(next);
+          }}
+        >
+          <p data-testid="zoom-level">{Math.round(zoom * 100)}%</p>
+        </CphPdfViewerPrefsProvider>
+      );
+    }
+
+    const { rerender } = render(<LiveOwner />);
+
+    // A pinch frame: the stage moves on its own, outside any control.
+    mocks.stageState.zoomLevel = 1.25;
+    rerender(<LiveOwner />);
+
+    // The gesture is reported once; the stage is restored to the old prop,
+    // then the owner's follow-up pushes the stage to the new prop. No loop.
+    expect(reports).toEqual([1.25]);
+    expect(mocks.stage.zoomTo).toHaveBeenLastCalledWith(1.25);
+    expect(screen.getByTestId("zoom-level")).toHaveTextContent("125%");
   });
 });

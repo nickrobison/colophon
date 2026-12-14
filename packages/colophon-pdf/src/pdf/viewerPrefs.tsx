@@ -86,16 +86,24 @@ const ZOOM_STEPS = [
   64,
 ] as const;
 
+/** The top of the ladder. */
+const MAX_ROUND_ZOOM = 64;
+
+/** The smallest change a step makes: a level within 5% of a round level
+ * steps past it, so 137% zooms in to 150%, not 100%. Mirrors EmbedPDF's
+ * stepIn/stepOut (MIN_STEP = 1.05). */
+const MIN_STEP = 1.05;
+
 /** The next round level past `current`, or the ladder end when already there. */
 function nextRoundZoom(current: number, direction: 1 | -1): number {
-  const isPast = (step: number) =>
-    direction === 1 ? step - current > ZOOM_EPSILON : current - step > ZOOM_EPSILON;
-  if (direction === 1) return ZOOM_STEPS.find(isPast) ?? 64;
+  if (direction === 1) {
+    return ZOOM_STEPS.find((step) => step > current * MIN_STEP) ?? MAX_ROUND_ZOOM;
+  }
   // Walk the ladder downwards in place; `toReversed` is ES2023 and the lib is
   // pinned to ES2022.
   for (let index = ZOOM_STEPS.length - 1; index >= 0; index -= 1) {
     const step = ZOOM_STEPS[index];
-    if (step !== undefined && isPast(step)) return step;
+    if (step !== undefined && step < current / MIN_STEP) return step;
   }
   return 0.05;
 }
@@ -181,24 +189,63 @@ export function CphPdfViewerPrefsProvider({
   );
 
   // getZoomLevel() returns a factor (1 = 100%); components normalize for display.
-  // Controlled: the prop is the truth and the stage is pushed into step with
-  // it. Uncontrolled: the stage stays the source of truth.
+  // Controlled: the stage follows the `zoom` prop; a stage-originated
+  // divergence (pinch, wheel, fit) is reported to the owner and then
+  // restored to the prop.
   const effectiveZoom = zoom ?? zoomLevel;
 
+  // Push the controlled prop into the stage when the prop changes. The
+  // first run adopts the stage's current value when it already matches, so
+  // a mount at the prop's value is not pushed.
+  const lastPushedZoom = useRef<number | null>(null);
   useEffect(() => {
     if (zoom === undefined) return;
-    if (Math.abs(zoomLevel - zoom) <= ZOOM_EPSILON) return;
+    if (
+      lastPushedZoom.current !== null &&
+      Math.abs(lastPushedZoom.current - zoom) <= ZOOM_EPSILON
+    ) {
+      return;
+    }
+    if (lastPushedZoom.current === null && Math.abs(zoomLevel - zoom) <= ZOOM_EPSILON) {
+      lastPushedZoom.current = zoom;
+      return;
+    }
     stage.zoomTo(zoom);
+    lastPushedZoom.current = zoom;
   }, [zoom, zoomLevel, stage]);
 
+  // Baseline for gesture detection in controlled mode.
+  const lastStageZoom = useRef<number | null>(null);
+  useEffect(() => {
+    if (zoom === undefined) return;
+    if (lastStageZoom.current === null) {
+      // Baseline on the stage's current value; the push effect brings the
+      // stage in line with the prop when the prop changed.
+      lastStageZoom.current = zoomLevel;
+      return;
+    }
+    if (Math.abs(zoomLevel - lastStageZoom.current) <= ZOOM_EPSILON) return;
+    if (Math.abs(zoomLevel - zoom) <= ZOOM_EPSILON) {
+      // The stage moved but the controlled value already matches (a push
+      // echo); adopt the stage's value as the baseline.
+      lastStageZoom.current = zoomLevel;
+      return;
+    }
+    // The stage moved on its own (pinch, wheel, fit). Report the stage's
+    // real value, then restore the stage to the controlled prop.
+    onZoomChange?.(zoomLevel);
+    stage.zoomTo(zoom);
+    lastStageZoom.current = zoom;
+  }, [zoom, zoomLevel, stage, onZoomChange]);
+
   // Report real stage changes (buttons, pinch, wheel, fit) to the owner.
-  // The initial value is never reported, and a stage write that only echoes
-  // the controlled prop is suppressed.
+  // In controlled mode the effect above reports gestures; this covers the
+  // uncontrolled default, where the stage is the source of truth.
   const reportedZoom = useRef(zoomLevel);
   useEffect(() => {
+    if (zoom !== undefined) return;
     if (Math.abs(zoomLevel - reportedZoom.current) <= ZOOM_EPSILON) return;
     reportedZoom.current = zoomLevel;
-    if (zoom !== undefined && Math.abs(zoomLevel - zoom) <= ZOOM_EPSILON) return;
     onZoomChange?.(zoomLevel);
   }, [zoomLevel, zoom, onZoomChange]);
 

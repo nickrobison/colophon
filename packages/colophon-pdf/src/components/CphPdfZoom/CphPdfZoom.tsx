@@ -49,7 +49,7 @@ export function CphPdfZoom({ minZoom, maxZoom, step, className }: Readonly<CphPd
       else zoomOut();
       return;
     }
-    const next = Math.max(0.05, zoom + direction * step);
+    const next = Math.min(Math.max(zoom + direction * step, lo), hi);
     setZoom(next);
   };
 
