@@ -4,11 +4,10 @@ import { useState, type ReactNode } from "react";
 import { Button } from "react-aria-components";
 
 import {
-  getUnreadCount,
+  clearNotifications,
   markAllNotificationsRead,
   markNotificationRead,
   useCphNotifications,
-  clearNotifications,
   type CphNotification,
 } from "../../store/notificationStore";
 
@@ -21,7 +20,7 @@ export interface CphNotificationCenterProps {
 export function CphNotificationCenter({ children }: Readonly<CphNotificationCenterProps>) {
   const [open, setOpen] = useState(false);
   const notifications = useCphNotifications();
-  const unread = getUnreadCount();
+  const unread = notifications.filter((notification) => !notification.read).length;
 
   return (
     <>
