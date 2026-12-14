@@ -45,10 +45,12 @@ export { CphPdfPageStateProvider, type CphPdfPageStateProviderProps } from "./pd
 export {
   CphPdfViewerPrefsContext,
   useCphPdfViewerPrefs,
+  useCphPdfZoom,
   type CphPdfDensityPreset,
   type CphPdfTheme,
   type CphPdfTool,
   type CphPdfViewerPrefs,
+  type CphPdfZoomController,
 } from "./pdf/viewerPrefsContext";
 export { CphPdfViewerPrefsProvider, type CphPdfViewerPrefsProviderProps } from "./pdf/viewerPrefs";
 export { toCphPdfOpenSource, type CphPdfDocumentSource } from "./pdf/source";

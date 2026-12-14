@@ -8,9 +8,9 @@ import { CphPdfZoom } from "./CphPdfZoom";
 
 const mocks = vi.hoisted(() => {
   const stage = {
+    zoomTo: vi.fn(),
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
-    zoomBy: vi.fn(),
   };
   return {
     stage,
@@ -51,9 +51,9 @@ function ZoomTree() {
 
 beforeEach(() => {
   mocks.stageState = createMockStageState();
+  mocks.stage.zoomTo.mockClear();
   mocks.stage.zoomIn.mockClear();
   mocks.stage.zoomOut.mockClear();
-  mocks.stage.zoomBy.mockClear();
 });
 
 describe("CphPdfZoom", () => {
@@ -70,7 +70,7 @@ describe("CphPdfZoom", () => {
 
     await user.click(screen.getByRole("button", { name: "Zoom in" }));
     expect(mocks.stage.zoomIn).toHaveBeenCalledTimes(1);
-    expect(mocks.stage.zoomBy).not.toHaveBeenCalled();
+    expect(mocks.stage.zoomTo).not.toHaveBeenCalled();
 
     mocks.stageState.zoomLevel = 1.25;
     rerender(
@@ -95,13 +95,13 @@ describe("CphPdfZoom", () => {
     expect(screen.getByRole("button", { name: "Zoom out" })).toBeEnabled();
   });
 
-  it("respects a custom step additively via zoomBy", async () => {
+  it("respects a custom step additively via setZoom", async () => {
     const user = userEvent.setup();
     const { rerender } = renderZoom({ minZoom: 1, maxZoom: 2, step: 0.5 });
 
     await user.click(screen.getByRole("button", { name: "Zoom in" }));
-    // 100% → 150%: zoomBy((1 + 0.5) / 1).
-    expect(mocks.stage.zoomBy).toHaveBeenCalledWith(1.5);
+    // 100% → 150%.
+    expect(mocks.stage.zoomTo).toHaveBeenCalledWith(1.5);
     expect(mocks.stage.zoomIn).not.toHaveBeenCalled();
 
     mocks.stageState.zoomLevel = 1.5;
@@ -113,6 +113,6 @@ describe("CphPdfZoom", () => {
     expect(screen.getByRole("status")).toHaveTextContent("150%");
 
     await user.click(screen.getByRole("button", { name: "Zoom out" }));
-    expect(mocks.stage.zoomBy).toHaveBeenLastCalledWith(1 / 1.5);
+    expect(mocks.stage.zoomTo).toHaveBeenLastCalledWith(1);
   });
 });

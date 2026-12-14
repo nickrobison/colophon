@@ -64,6 +64,16 @@ export interface CphPdfViewerProps {
   theme?: CphPdfTheme;
   /** Controlled: fired with the new theme when the user toggles it. */
   onThemeChange?: (theme: CphPdfTheme) => void;
+  /**
+   * Controlled zoom as a factor (1 = 100%), paired with
+   * {@link CphPdfViewerProps.onZoomChange}. While set, the stage follows this
+   * value and app-owned zoom controls read it through `useCphPdfViewerPrefs`
+   * or `useCphPdfZoom`. Omit for the uncontrolled default, where the stage owns
+   * the zoom.
+   */
+  zoom?: number;
+  /** Fired with the stage's new zoom (factor) whenever it changes after mount. */
+  onZoomChange?: (zoom: number) => void;
   /** Zoom floor (factor) below which zoom-out is disabled. Default `0.75`. */
   minZoom?: number;
   /** Zoom ceiling (factor) at which zoom-in is disabled. Default `1.5`. */
@@ -136,6 +146,8 @@ interface CphPdfDocumentHostProps {
   onDensityChange?: (density: CphPdfDensityPreset) => void;
   theme?: CphPdfTheme;
   onThemeChange?: (theme: CphPdfTheme) => void;
+  zoom?: number;
+  onZoomChange?: (zoom: number) => void;
   minZoom?: number;
   maxZoom?: number;
   children?: ReactNode;
@@ -158,6 +170,8 @@ function CphPdfDocumentHost({
   onDensityChange,
   theme,
   onThemeChange,
+  zoom,
+  onZoomChange,
   minZoom,
   maxZoom,
   children,
@@ -314,6 +328,8 @@ function CphPdfDocumentHost({
                   {...(onDensityChange === undefined ? {} : { onDensityChange })}
                   {...(theme === undefined ? {} : { theme })}
                   {...(onThemeChange === undefined ? {} : { onThemeChange })}
+                  {...(zoom === undefined ? {} : { zoom })}
+                  {...(onZoomChange === undefined ? {} : { onZoomChange })}
                   {...(minZoom === undefined ? {} : { minZoom })}
                   {...(maxZoom === undefined ? {} : { maxZoom })}
                 >
@@ -354,6 +370,8 @@ export function CphPdfViewer({
   onDensityChange,
   theme,
   onThemeChange,
+  zoom,
+  onZoomChange,
   minZoom,
   maxZoom,
   children,
@@ -380,6 +398,8 @@ export function CphPdfViewer({
         {...(onDensityChange === undefined ? {} : { onDensityChange })}
         {...(theme === undefined ? {} : { theme })}
         {...(onThemeChange === undefined ? {} : { onThemeChange })}
+        {...(zoom === undefined ? {} : { zoom })}
+        {...(onZoomChange === undefined ? {} : { onZoomChange })}
         {...(minZoom === undefined ? {} : { minZoom })}
         {...(maxZoom === undefined ? {} : { maxZoom })}
         {...(className === undefined ? {} : { className })}

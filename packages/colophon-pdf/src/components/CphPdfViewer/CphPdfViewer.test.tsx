@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { usePdfViewer } from "../../pdf/context";
 import { usePdfPageState } from "../../pdf/pageStateContext";
+import { useCphPdfZoom } from "../../pdf/viewerPrefsContext";
 import { createMockStageState, type MockStageState } from "../../test/mockViewer";
 import { CphPdfViewer } from "./CphPdfViewer";
 
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => {
     // Assigned a fresh object by `beforeEach` before any test renders.
     stageState: null as unknown as MockStageState,
     goToPage: vi.fn<(index: number) => void>(),
+    zoomTo: vi.fn<(zoom: number) => void>(),
     interaction: {
       hasTool: vi.fn(() => true),
       registerTool: vi.fn(() => () => {}),
@@ -38,9 +40,11 @@ vi.mock("@embedpdf/react", () => ({
   useStage: () => ({
     goToPage: mocks.goToPage,
     getCurrentPageIndex: () => mocks.stageState?.currentPageIndex ?? 0,
+    getZoomLevel: () => mocks.stageState?.zoomLevel ?? 1,
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
     zoomBy: vi.fn(),
+    zoomTo: mocks.zoomTo,
   }),
   useStageState: (select?: (state: unknown) => unknown) =>
     select ? select(mocks.stageState) : mocks.stageState,
@@ -104,6 +108,11 @@ function PageProbe() {
   return <p data-testid="viewer-page">page {page}</p>;
 }
 
+function ZoomProbe() {
+  const { zoom } = useCphPdfZoom();
+  return <p data-testid="viewer-zoom">{Math.round(zoom * 100)}%</p>;
+}
+
 describe("CphPdfViewer", () => {
   beforeEach(() => {
     mocks.open.mockReset();
@@ -111,6 +120,7 @@ describe("CphPdfViewer", () => {
     mocks.documents.getOrder.mockReturnValue([]);
     mocks.documents.close.mockReset();
     mocks.goToPage.mockReset();
+    mocks.zoomTo.mockReset();
     mocks.stageState = createMockStageState();
     mocks.interactionState.activeToolId = "pointer";
     mocks.interaction.activateTool.mockClear();
@@ -268,6 +278,32 @@ describe("CphPdfViewer", () => {
     rerender(tree(2));
 
     expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it("threads the controlled zoom prop through to the stage and reports changes back", async () => {
+    mocks.open.mockResolvedValue({ document: readyDocument });
+    const onZoomChange = vi.fn();
+
+    const tree = (zoom: number) => (
+      <CphPdfViewer source="/docs/basic.pdf" zoom={zoom} onZoomChange={onZoomChange}>
+        <ZoomProbe />
+      </CphPdfViewer>
+    );
+
+    const { rerender } = render(tree(1.5));
+    expect(await screen.findByTestId("viewer-zoom")).toHaveTextContent("150%");
+    // Controlled mount: the viewer pushed the stage to 150%.
+    await waitFor(() => expect(mocks.zoomTo).toHaveBeenCalledWith(1.5));
+    mocks.zoomTo.mockClear();
+
+    // The stage zooms on its own (pinch/wheel in real life); the owner hears
+    // about it through onZoomChange and the prop snaps the stage back.
+    mocks.stageState = createMockStageState({ zoomLevel: 1.25 });
+    rerender(tree(1.5));
+
+    expect(onZoomChange).toHaveBeenCalledWith(1.25);
+    await waitFor(() => expect(mocks.zoomTo).toHaveBeenCalledWith(1.5));
+    expect(screen.getByTestId("viewer-zoom")).toHaveTextContent("150%");
   });
 
   it("threads density/theme props to the viewer shell", async () => {

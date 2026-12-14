@@ -1,4 +1,3 @@
-import { useStage } from "@embedpdf/react";
 import { CphButton } from "@nickrobison/colophon";
 import { Minus, Plus } from "lucide-react";
 
@@ -12,8 +11,9 @@ export interface CphPdfZoomProps {
   /**
    * Zoom step as a fraction (0.25 = 25%). Omit to use the stage's own step
    * (round levels: 100% → 125% → 150% …) via the context's `zoomIn`/`zoomOut`.
-   * A custom step zooms additively through `stage.zoomBy` so it is honored
-   * exactly (e.g. min 100 max 200 step 50 → 100% → 150% → 200%).
+   * A custom step zooms additively through the shared `setZoom` so it is
+   * honored exactly (e.g. min 100 max 200 step 50 → 100% → 150% → 200%) and
+   * controlled viewers see the change.
    */
   step?: number;
   className?: string;
@@ -27,12 +27,12 @@ export interface CphPdfZoomProps {
 export function CphPdfZoom({ minZoom, maxZoom, step, className }: Readonly<CphPdfZoomProps>) {
   const {
     zoom,
+    setZoom,
     zoomIn,
     zoomOut,
     minZoom: contextMin,
     maxZoom: contextMax,
   } = useCphPdfViewerPrefs();
-  const stage = useStage();
 
   const lo = minZoom ?? contextMin;
   const hi = maxZoom ?? contextMax;
@@ -41,7 +41,8 @@ export function CphPdfZoom({ minZoom, maxZoom, step, className }: Readonly<CphPd
   const percent = Math.round(zoom * 100);
 
   // Additive stepping for a custom step: from `zoom`, a click lands on
-  // `zoom ± step` exactly (zoomBy multiplies, so the factor is the ratio).
+  // `zoom ± step` exactly. Routing through `setZoom` keeps a controlled
+  // viewer's owner in the loop instead of moving the stage behind its back.
   const zoomByStep = (direction: 1 | -1) => {
     if (step === undefined) {
       if (direction === 1) zoomIn();
@@ -49,7 +50,7 @@ export function CphPdfZoom({ minZoom, maxZoom, step, className }: Readonly<CphPd
       return;
     }
     const next = Math.max(0.05, zoom + direction * step);
-    stage.zoomBy(next / zoom);
+    setZoom(next);
   };
 
   return (

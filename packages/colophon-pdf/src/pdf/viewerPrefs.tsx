@@ -5,7 +5,7 @@ import {
   useStageState,
   type Tool,
 } from "@embedpdf/react";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   CphPdfViewerPrefsContext,
@@ -34,6 +34,15 @@ export interface CphPdfViewerPrefsProviderProps {
   theme?: CphPdfTheme;
   /** Controlled: fired with the new theme when the user toggles it. */
   onThemeChange?: (theme: CphPdfTheme) => void;
+  /**
+   * Controlled zoom as a factor (1 = 100%). While set, the stage follows this
+   * value and `zoomIn`/`zoomOut` derive from it; pair with
+   * {@link CphPdfViewerPrefsProviderProps.onZoomChange}. Omit for the
+   * uncontrolled default, where the stage owns the zoom.
+   */
+  zoom?: number;
+  /** Fired with the stage's new zoom (factor) whenever it changes after mount. */
+  onZoomChange?: (zoom: number) => void;
   /** Zoom floor (factor) below which zoom-out is disabled. Default `0.75`. */
   minZoom?: number;
   /** Zoom ceiling (factor) at which zoom-in is disabled. Default `1.5`. */
@@ -43,6 +52,57 @@ export interface CphPdfViewerPrefsProviderProps {
 
 export const DEFAULT_MIN_ZOOM = 0.75;
 export const DEFAULT_MAX_ZOOM = 1.5;
+
+/** Floating-point tolerance for comparing zoom factors. */
+const ZOOM_EPSILON = 1e-4;
+
+// EmbedPDF's round zoom levels (its internal ZOOM_STEPS, not exported): about
+// 1.25×–1.5× apart, as in Acrobat and the browsers' PDF viewers. Controlled
+// zoomIn/zoomOut need the next level without moving the stage first, so the
+// ladder lives here rather than being duplicated at call sites.
+const ZOOM_STEPS = [
+  0.05,
+  0.1,
+  0.15,
+  0.2,
+  0.25,
+  1 / 3,
+  0.5,
+  2 / 3,
+  0.75,
+  1,
+  1.25,
+  1.5,
+  2,
+  3,
+  4,
+  6,
+  8,
+  12,
+  16,
+  24,
+  32,
+  48,
+  64,
+] as const;
+
+/** The next round level past `current`, or the ladder end when already there. */
+function nextRoundZoom(current: number, direction: 1 | -1): number {
+  const isPast = (step: number) =>
+    direction === 1 ? step - current > ZOOM_EPSILON : current - step > ZOOM_EPSILON;
+  if (direction === 1) return ZOOM_STEPS.find(isPast) ?? 64;
+  // Walk the ladder downwards in place; `toReversed` is ES2023 and the lib is
+  // pinned to ES2022.
+  for (let index = ZOOM_STEPS.length - 1; index >= 0; index -= 1) {
+    const step = ZOOM_STEPS[index];
+    if (step !== undefined && isPast(step)) return step;
+  }
+  return 0.05;
+}
+
+function clampZoom(zoom: number, minZoom: number, maxZoom: number): number {
+  return Math.min(Math.max(zoom, minZoom), maxZoom);
+}
 
 // v1 placeholder tool. The real highlight tool is registered by the annotation
 // plugin itself (its markup bridge lights up on the `highlight` tool id), so
@@ -63,6 +123,8 @@ export function CphPdfViewerPrefsProvider({
   onDensityChange,
   theme,
   onThemeChange,
+  zoom,
+  onZoomChange,
   minZoom = DEFAULT_MIN_ZOOM,
   maxZoom = DEFAULT_MAX_ZOOM,
   children,
@@ -119,16 +181,62 @@ export function CphPdfViewerPrefsProvider({
   );
 
   // getZoomLevel() returns a factor (1 = 100%); components normalize for display.
-  const zoomIn = useCallback(() => stage.zoomIn(), [stage]);
-  const zoomOut = useCallback(() => stage.zoomOut(), [stage]);
-  const canZoomIn = zoomLevel < maxZoom;
-  const canZoomOut = zoomLevel > minZoom;
+  // Controlled: the prop is the truth and the stage is pushed into step with
+  // it. Uncontrolled: the stage stays the source of truth.
+  const effectiveZoom = zoom ?? zoomLevel;
+
+  useEffect(() => {
+    if (zoom === undefined) return;
+    if (Math.abs(zoomLevel - zoom) <= ZOOM_EPSILON) return;
+    stage.zoomTo(zoom);
+  }, [zoom, zoomLevel, stage]);
+
+  // Report real stage changes (buttons, pinch, wheel, fit) to the owner.
+  // The initial value is never reported, and a stage write that only echoes
+  // the controlled prop is suppressed.
+  const reportedZoom = useRef(zoomLevel);
+  useEffect(() => {
+    if (Math.abs(zoomLevel - reportedZoom.current) <= ZOOM_EPSILON) return;
+    reportedZoom.current = zoomLevel;
+    if (zoom !== undefined && Math.abs(zoomLevel - zoom) <= ZOOM_EPSILON) return;
+    onZoomChange?.(zoomLevel);
+  }, [zoomLevel, zoom, onZoomChange]);
+
+  const setZoom = useCallback(
+    (next: number) => {
+      if (zoom !== undefined) {
+        onZoomChange?.(next);
+        return;
+      }
+      stage.zoomTo(next);
+    },
+    [zoom, onZoomChange, stage],
+  );
+
+  const stepZoom = useCallback(
+    (direction: 1 | -1) => {
+      if (zoom !== undefined) {
+        const next = clampZoom(nextRoundZoom(zoom, direction), minZoom, maxZoom);
+        if (Math.abs(next - zoom) > ZOOM_EPSILON) onZoomChange?.(next);
+        return;
+      }
+      if (direction === 1) stage.zoomIn();
+      else stage.zoomOut();
+    },
+    [zoom, onZoomChange, minZoom, maxZoom, stage],
+  );
+
+  const zoomIn = useCallback(() => stepZoom(1), [stepZoom]);
+  const zoomOut = useCallback(() => stepZoom(-1), [stepZoom]);
+  const canZoomIn = effectiveZoom < maxZoom;
+  const canZoomOut = effectiveZoom > minZoom;
 
   const value = useMemo<CphPdfViewerPrefs>(
     () => ({
       tool,
       setTool,
-      zoom: zoomLevel,
+      zoom: effectiveZoom,
+      setZoom,
       zoomIn,
       zoomOut,
       canZoomIn,
@@ -143,7 +251,8 @@ export function CphPdfViewerPrefsProvider({
     [
       tool,
       setTool,
-      zoomLevel,
+      effectiveZoom,
+      setZoom,
       zoomIn,
       zoomOut,
       canZoomIn,
