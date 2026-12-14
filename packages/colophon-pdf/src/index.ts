@@ -10,6 +10,10 @@ export {
 } from "./components/CphPdfToolGroup/CphPdfToolGroup";
 export { CphPdfZoom, type CphPdfZoomProps } from "./components/CphPdfZoom/CphPdfZoom";
 export {
+  CphPdfZoomSlider,
+  type CphPdfZoomSliderProps,
+} from "./components/CphPdfZoomSlider/CphPdfZoomSlider";
+export {
   CphPdfRotate,
   type CphPdfRotateProps,
   type CphPdfRotation,
