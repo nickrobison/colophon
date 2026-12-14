@@ -60,4 +60,16 @@ describe("notify", () => {
       }),
     );
   });
+
+  it("passes a numeric duration to the sonner toast", () => {
+    const spy = vi.spyOn(toast, "success");
+    notify.success("Hello", { duration: 3000 });
+    expect(spy).toHaveBeenCalledWith("Hello", expect.objectContaining({ duration: 3000 }));
+  });
+
+  it("passes a description to the sonner toast", () => {
+    const spy = vi.spyOn(toast, "info");
+    notify.info("Hello", { description: "World" });
+    expect(spy).toHaveBeenCalledWith("Hello", expect.objectContaining({ description: "World" }));
+  });
 });

@@ -33,6 +33,17 @@ describe("CphNotificationCenter", () => {
     expect(await screen.findByRole("heading", { name: "Notifications" })).toBeInTheDocument();
   });
 
+  it("renders the pane children", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphNotificationCenter>
+        <p>Custom pane content</p>
+      </CphNotificationCenter>,
+    );
+    await user.click(screen.getByRole("button", { name: "Notifications, 0 unread" }));
+    expect(await screen.findByText("Custom pane content")).toBeInTheDocument();
+  });
+
   it("lists recorded notifications and marks one read", async () => {
     const user = userEvent.setup();
     render(<CphNotificationCenter />);
@@ -58,6 +69,20 @@ describe("CphNotificationCenter", () => {
     expect(
       await screen.findByRole("button", { name: "Notifications, 0 unread" }),
     ).toBeInTheDocument();
+  });
+
+  it("marks all notifications read from the pane", async () => {
+    const user = userEvent.setup();
+    render(<CphNotificationCenter />);
+    notify.success("A", { id: "n1" });
+    notify.success("B", { id: "n2" });
+    const trigger = await screen.findByRole("button", { name: "Notifications, 2 unread" });
+    await user.click(trigger);
+    expect(await screen.findByText("A")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mark all read" }));
+    await waitFor(() => {
+      expect(trigger).toHaveAccessibleName("Notifications, 0 unread");
+    });
   });
 
   it("clears the history from the pane", async () => {

@@ -64,4 +64,10 @@ describe("notificationStore", () => {
     expect(getNotifications().map((item) => item.id)).toEqual(["c", "b", "a"]);
     expect(getNotifications().find((item) => item.id === "b")?.read).toBe(true);
   });
+
+  it("throws when updating an unknown id", () => {
+    expect(() => updateNotification("missing", { title: "Nope" })).toThrow(
+      "Unknown notification id: missing",
+    );
+  });
 });
