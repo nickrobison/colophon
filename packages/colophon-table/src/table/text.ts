@@ -14,7 +14,9 @@ export function toCellText(value: unknown): string {
     case "object":
       return JSON.stringify(value);
     case "function":
-      return String(value);
+      // A function value in a cell is a data mistake; the name is the most
+      // useful (and S6551-safe) text we can show for it.
+      return value.name.length > 0 ? value.name : "function";
     default:
       // string | number | boolean | bigint | symbol — all convert safely.
       return String(value);
