@@ -3,7 +3,8 @@
 import type { Column, Row, RowData, Table } from "@tanstack/react-table";
 
 import type { CphTableFeatures } from "../../table/features";
-import { usePinnedOffset } from "../DataTable/pinnedOffsets";
+import { toCellText } from "../../table/text";
+import { pinnedCellStyle, usePinnedOffset } from "../DataTable/pinnedOffsets";
 
 export interface CphTableSummaryProps<TData extends RowData> {
   /** The TanStack Table instance. */
@@ -74,12 +75,7 @@ function SummaryCell<TData extends RowData>({
   const pinned = column.getIsPinned();
   const isPinned = pinned === "start" || pinned === "end";
   const isNumeric = meta?.numeric === true;
-  const pinnedStyle =
-    !isPinned || offset === undefined
-      ? undefined
-      : pinned === "start"
-        ? { left: `${offset.left}px` }
-        : { left: "auto", right: `${offset.right ?? 0}px` };
+  const pinnedStyle = pinnedCellStyle(pinned, offset);
 
   let cellContent: React.ReactNode = null;
 
@@ -92,7 +88,7 @@ function SummaryCell<TData extends RowData>({
     // Format the value if a formatter is provided
     const formattedValue = meta?.format
       ? meta.format(aggregatedValue)
-      : String(aggregatedValue ?? "");
+      : toCellText(aggregatedValue);
 
     cellContent = formattedValue;
   }

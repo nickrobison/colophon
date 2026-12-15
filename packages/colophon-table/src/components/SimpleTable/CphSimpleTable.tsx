@@ -6,6 +6,7 @@ import type { Selection, SortDescriptor } from "react-aria-components";
 
 import { cphColumnHelper, type CphColumnMeta } from "../../table/column";
 import type { CphTableFeatures } from "../../table/features";
+import { toCellText } from "../../table/text";
 import { useCphTable } from "../../table/useCphTable";
 import type { StateSlice } from "../../table/useCphTableState";
 import { CphTableEmpty } from "../CphTableEmpty";
@@ -186,7 +187,7 @@ export function CphSimpleTable<T extends { id: string | number }>({
         built.push(
           helper.display({
             id: column.id,
-            header: String(column.header ?? ""),
+            header: toCellText(column.header),
             ...(meta ? { meta } : {}),
           }),
         );
@@ -203,7 +204,7 @@ export function CphSimpleTable<T extends { id: string | number }>({
       built.push(
         helper.accessor(accessorFn, {
           id: column.id,
-          header: String(column.header ?? ""),
+          header: toCellText(column.header),
           enableSorting: true,
           ...(meta ? { meta } : {}),
         }),

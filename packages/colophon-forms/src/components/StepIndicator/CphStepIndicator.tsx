@@ -21,11 +21,12 @@ export function CphStepIndicator(props: Readonly<CphStepIndicatorProps>): ReactE
         {steps.map((step, index) => {
           const isComplete = index < current;
           const isCurrent = index === current;
-          const state = isComplete
-            ? " cph-steps__item--complete"
-            : isCurrent
-              ? " cph-steps__item--current"
-              : "";
+          let state = "";
+          if (isComplete) {
+            state = " cph-steps__item--complete";
+          } else if (isCurrent) {
+            state = " cph-steps__item--current";
+          }
           return (
             <li
               key={step.label}

@@ -12,6 +12,7 @@ import {
   cphColumnHelper,
   cphTableFeatures,
   useCphTableState,
+  toCellText,
   type CphSimpleTableColumn,
   type PageSize,
 } from "@nickrobison/colophon-table";
@@ -104,7 +105,7 @@ export function TablesPage() {
                   columnId={cell.column.id}
                   numeric={cell.column.id === "sources" ? true : undefined}
                 >
-                  {String(cell.getValue() ?? "")}
+                  {toCellText(cell.getValue())}
                 </Cell>
               ))}
             </CphTableRow>

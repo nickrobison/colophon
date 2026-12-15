@@ -44,17 +44,15 @@ export function CphCheckbox(props: Readonly<CphCheckboxProps>): ReactElement {
         )}
       >
         {({ isSelected }) => (
-          <>
-            <span className="cph-choice__input-wrap">
-              <span
-                className={`cph-choice__mark cph-choice__mark--checkbox${
-                  isSelected ? " cph-choice__mark--selected" : ""
-                }`}
-                aria-hidden="true"
-              />
-              <span className="cph-choice__label">{label}</span>
-            </span>
-          </>
+          <span className="cph-choice__input-wrap">
+            <span
+              className={`cph-choice__mark cph-choice__mark--checkbox${
+                isSelected ? " cph-choice__mark--selected" : ""
+              }`}
+              aria-hidden="true"
+            />
+            <span className="cph-choice__label">{label}</span>
+          </span>
         )}
       </Checkbox>
       {help && (

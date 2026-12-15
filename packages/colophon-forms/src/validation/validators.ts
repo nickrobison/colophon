@@ -40,7 +40,7 @@ export function email(message = "Enter a valid email address.") {
     // Only the first @ separates local part from domain, so a second one means
     // the value is not a single address: "name@@x.org" and "name@x@y.org" both
     // slipped through when only indexOf was checked.
-    if (value.indexOf("@", at + 1) !== -1) return message;
+    if (value.includes("@", at + 1)) return message;
     const domain = value.slice(at + 1);
     if (!domain.includes(".")) return message;
     return undefined;

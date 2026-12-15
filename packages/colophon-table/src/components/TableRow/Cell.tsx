@@ -2,7 +2,7 @@
 
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 
-import { usePinnedOffset } from "../DataTable/pinnedOffsets";
+import { usePinnedOffset, pinnedCellStyle } from "../DataTable/pinnedOffsets";
 
 export interface CellProps extends HTMLAttributes<HTMLTableCellElement> {
   children: ReactNode;
@@ -41,12 +41,7 @@ export function Cell({
 }: Readonly<CellProps>) {
   const isNumeric = numeric ?? align === "right";
   const offset = usePinnedOffset(columnId ?? "");
-  const pinnedStyle =
-    pinned !== undefined && columnId !== undefined && offset !== undefined
-      ? pinned === "start"
-        ? { left: `${offset.left}px` }
-        : { left: "auto", right: `${offset.right ?? 0}px` }
-      : undefined;
+  const pinnedStyle = columnId === undefined ? undefined : pinnedCellStyle(pinned, offset);
   const classes = [
     className,
     isNumeric && "cph-table__numeric",

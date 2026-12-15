@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import { CphStatusChip, type CphStatusTone } from "../components/StatusChip/CphStatusChip";
+import { toCellText } from "./text";
 
 /**
  * Cell renderer return type.
@@ -48,11 +49,9 @@ export function createSortHeader(label: string): () => ReactElement {
  */
 export function createNumericCell(format?: (value: unknown) => string): CellRenderer {
   return (value: unknown) => {
-    const formatted = format
-      ? format(value)
-      : typeof value === "number"
-        ? value.toLocaleString("en-US")
-        : String(value ?? "");
+    const resolved = format === undefined ? value : format(value);
+    const formatted =
+      typeof resolved === "number" ? resolved.toLocaleString("en-US") : toCellText(resolved);
     return (
       <div className="cph-table__numeric" data-cph-table="numeric-cell">
         {formatted}
@@ -67,7 +66,7 @@ export function createNumericCell(format?: (value: unknown) => string): CellRend
  * Renders a {@link CphStatusChip} with the given tone.
  */
 export function createStatusCell(tone: CphStatusTone): CellRenderer {
-  return (value: unknown) => <CphStatusChip tone={tone}>{String(value ?? "")}</CphStatusChip>;
+  return (value: unknown) => <CphStatusChip tone={tone}>{toCellText(value)}</CphStatusChip>;
 }
 
 /**
@@ -78,7 +77,7 @@ export function createStatusCell(tone: CphStatusTone): CellRenderer {
  */
 export function createTruncateCell(): CellRenderer {
   return (value: unknown) => {
-    const text = String(value ?? "");
+    const text = toCellText(value);
     return (
       <span className="cph-table__truncate" title={text} data-cph-table="truncate-cell">
         {text}

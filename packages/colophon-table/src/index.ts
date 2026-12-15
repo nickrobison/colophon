@@ -25,6 +25,7 @@ export {
 } from "./table/pageSize";
 
 export { composeClassName } from "./utils/composeClassName";
+export { toCellText } from "./table/text";
 export { CphTableDensityProvider } from "./theme/CphTableDensity";
 export { useCphTableDensity } from "./theme/cphTableDensityContext";
 
