@@ -1,4 +1,4 @@
-import { CphCountBadge, CphSheet } from "@nickrobison/colophon";
+import { CphButton, CphCountBadge, CphSheet } from "@nickrobison/colophon";
 import { Bell, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "react-aria-components";
@@ -58,21 +58,23 @@ export function CphNotificationCenter({ children }: Readonly<CphNotificationCent
               History <strong>{notifications.length}</strong>
             </span>
             <div>
-              <Button
+              <CphButton
+                variant="text"
                 isDisabled={unread === 0}
                 onPress={() => {
                   markAllNotificationsRead();
                 }}
               >
                 Mark all read
-              </Button>
-              <Button
+              </CphButton>
+              <CphButton
+                variant="text"
                 onPress={() => {
                   clearNotifications();
                 }}
               >
                 Clear
-              </Button>
+              </CphButton>
             </div>
           </div>
           <div className="cph-notification-history">

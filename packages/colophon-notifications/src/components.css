@@ -6,7 +6,7 @@
    CphToaster assigns .cph-toast* here. */
 .cph-toast {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--cph-space-3);
   width: var(--cph-toast-width);
   box-sizing: border-box;
@@ -72,9 +72,9 @@
   line-height: 1.4;
 }
 
-/* 4. Toast action and close buttons. */
-.cph-toast__action,
-.cph-toast__close {
+/* 4. Toast action and close buttons. Action buttons are text buttons;
+   the close button is an icon-only control. */
+.cph-toast__action {
   flex: 0 0 auto;
   min-width: 4rem;
   max-width: 6rem;
@@ -85,6 +85,23 @@
   font-family: var(--cph-font-mono);
   font-size: 0.52rem;
   line-height: 1;
+}
+.cph-toast__close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cph-ink-faint);
+  cursor: pointer;
+}
+.cph-toast__close:hover {
+  background: var(--cph-paper-deep);
+  color: var(--cph-ink);
 }
 
 /* 5. Notification pane: fills the CphSheet slide-over panel. */
@@ -126,6 +143,11 @@
   padding: var(--cph-space-3) var(--cph-space-4);
 }
 .cph-notification-history-heading > span {
+  display: flex;
+  align-items: center;
+  gap: var(--cph-space-2);
+}
+.cph-notification-history-heading > div {
   display: flex;
   align-items: center;
   gap: var(--cph-space-2);
