@@ -17,8 +17,12 @@ export function toCellText(value: unknown): string {
       // A function value in a cell is a data mistake; the name is the most
       // useful (and S6551-safe) text we can show for it.
       return value.name.length > 0 ? value.name : "function";
-    default:
+    default: {
       // string | number | boolean | bigint | symbol — all convert safely.
-      return String(value);
+      // The cast states the narrowed type for analyzers that do not track
+      // the switch's typeof narrowing (S6551).
+      const primitive = value as string | number | boolean | bigint | symbol;
+      return String(primitive);
+    }
   }
 }
