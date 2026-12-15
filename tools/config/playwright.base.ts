@@ -17,7 +17,7 @@ export function createStorybookE2EConfig(options: {
     },
     projects: options.projects,
     webServer: {
-      command: `pnpm build-storybook && npx http-server storybook-static --port ${options.port} --silent`,
+      command: `pnpm build-storybook && pnpm exec http-server storybook-static --port ${options.port} --silent`,
       url: `http://127.0.0.1:${options.port}`,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
