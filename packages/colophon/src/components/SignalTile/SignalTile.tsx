@@ -6,7 +6,7 @@ export interface CphSignal {
   mark: string;
   urgent?: boolean;
 }
-export function CphSignalTile({ label, value, delta, mark, urgent = false }: CphSignal) {
+export function CphSignalTile({ label, value, delta, mark, urgent = false }: Readonly<CphSignal>) {
   return (
     <article className="cph-signal">
       <div className="cph-signal__top">

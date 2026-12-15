@@ -29,11 +29,11 @@ const rows: Row[] = [
   { id: "r3", name: "Gamma", owner: "Lin", sources: 30 },
 ];
 
-function SimpleTable(args: SimpleTableProps) {
+function SimpleTable(args: Readonly<SimpleTableProps>) {
   return <CphSimpleTable {...args} />;
 }
 
-function SelectionSurface(args: SimpleTableProps) {
+function SelectionSurface(args: Readonly<SimpleTableProps>) {
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set<string>());
   return (
     <SimpleTable

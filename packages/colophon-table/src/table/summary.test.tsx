@@ -126,11 +126,11 @@ describe("summary.ts - filter-aware aggregation", () => {
 
     // Get filtered rows (should be 10)
     const filteredRowModel = table.getFilteredRowModel();
-    expect(filteredRowModel.rows.length).toBe(10);
+    expect(filteredRowModel.rows).toHaveLength(10);
 
     // Get paginated rows (should be 8 on first page)
     const paginatedRowModel = table.getRowModel();
-    expect(paginatedRowModel.rows.length).toBe(8);
+    expect(paginatedRowModel.rows).toHaveLength(8);
 
     // Get the sum using our helper with filtered rows
     const sum = getSum(amountColumn!, filteredRowModel.rows);

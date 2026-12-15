@@ -31,7 +31,7 @@ export function nextPageSize(current: PageSize): PageSize {
 }
 
 function isPageSize(value: number): value is PageSize {
-  return PAGE_SIZES.some((size) => size === value);
+  return (PAGE_SIZES as readonly number[]).includes(value);
 }
 
 /**

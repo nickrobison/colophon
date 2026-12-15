@@ -331,7 +331,7 @@ function CphPdfDocumentHost({
   );
 }
 
-function CphPdfBootError({ cause }: { cause: unknown }) {
+function CphPdfBootError({ cause }: Readonly<{ cause: unknown }>) {
   return (
     <div className="cph-pdf-viewer__error" role="alert">
       <p className="cph-pdf-viewer__error-message">

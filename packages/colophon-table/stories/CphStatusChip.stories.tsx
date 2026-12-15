@@ -38,7 +38,8 @@ export const Sage: Story = {
   },
 };
 
-export const Error: Story = {
+export const Invalid: Story = {
+  name: "Error",
   args: {
     children: "Failed",
     tone: "error",

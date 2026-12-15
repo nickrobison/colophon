@@ -31,7 +31,7 @@ export function CphButton({
       {isLoading ? (
         <span aria-busy="true">
           <Loader size={16} aria-hidden={true} className="cph-spin" />
-          {loadingText ? loadingText : children}
+          {loadingText ?? children}
         </span>
       ) : (
         children

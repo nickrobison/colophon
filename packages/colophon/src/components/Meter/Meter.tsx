@@ -3,6 +3,16 @@ import { Meter } from "react-aria-components";
 
 export type CphMeterTone = "positive" | "negative" | "neutral";
 
+function resolveTone(value: number): CphMeterTone {
+  if (value < 0) {
+    return "negative";
+  }
+  if (value > 0) {
+    return "positive";
+  }
+  return "neutral";
+}
+
 export interface CphMeterProps {
   value: number;
   max?: number;
@@ -25,8 +35,9 @@ export function CphMeter({
   className,
 }: Readonly<CphMeterProps>) {
   const abs = Math.abs(value);
-  const signedText = `${value > 0 ? "+" : ""}${value}${suffix ? ` ${suffix}` : ""}`;
-  const resolvedTone = tone ?? (value < 0 ? "negative" : value > 0 ? "positive" : "neutral");
+  const suffixText = suffix ? ` ${suffix}` : "";
+  const signedText = `${value > 0 ? "+" : ""}${value}${suffixText}`;
+  const resolvedTone = tone ?? resolveTone(value);
   const resolvedAriaLabel = ariaLabel ?? (typeof label === "string" ? label : signedText);
   const meterClassName = [
     "cph-meter",

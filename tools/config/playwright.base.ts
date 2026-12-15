@@ -1,4 +1,4 @@
-import { defineConfig, devices, type PlaywrightTestConfig } from "playwright/test";
+import { defineConfig, type PlaywrightTestConfig } from "playwright/test";
 
 export function createStorybookE2EConfig(options: {
   port: number;
@@ -25,4 +25,4 @@ export function createStorybookE2EConfig(options: {
   });
 }
 
-export { devices };
+export { devices } from "playwright/test";

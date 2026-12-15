@@ -19,6 +19,6 @@ describe("CphTooltip open delay", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
 
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.queryByRole("tooltip")).not.toBeNull();
+    expect(screen.getByRole("tooltip")).toBeInTheDocument();
   });
 });

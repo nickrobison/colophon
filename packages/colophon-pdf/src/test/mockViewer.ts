@@ -97,15 +97,15 @@ const eventHook = () => vi.fn<() => () => void>(() => () => {});
 
 function createMockDocuments(document: DocumentInfo): MockDocumentsCapability {
   return {
-    open: vi.fn<DocumentsCapability["open"]>(async () => ({ document })),
-    retry: vi.fn<DocumentsCapability["retry"]>(async () => ({ document })),
-    identify: vi.fn<DocumentsCapability["identify"]>(async () => undefined),
+    open: vi.fn<DocumentsCapability["open"]>(() => Promise.resolve({ document })),
+    retry: vi.fn<DocumentsCapability["retry"]>(() => Promise.resolve({ document })),
+    identify: vi.fn<DocumentsCapability["identify"]>(() => Promise.resolve(undefined)),
     declineIdentity: vi.fn<DocumentsCapability["declineIdentity"]>(() => undefined),
     rename: vi.fn<DocumentsCapability["rename"]>(() => undefined),
     openAll: vi.fn<DocumentsCapability["openAll"]>(() => [document.id]),
-    unlock: vi.fn<DocumentsCapability["unlock"]>(async () => undefined),
-    close: vi.fn<DocumentsCapability["close"]>(async () => undefined),
-    closeAll: vi.fn<DocumentsCapability["closeAll"]>(async () => undefined),
+    unlock: vi.fn<DocumentsCapability["unlock"]>(() => Promise.resolve(undefined)),
+    close: vi.fn<DocumentsCapability["close"]>(() => Promise.resolve(undefined)),
+    closeAll: vi.fn<DocumentsCapability["closeAll"]>(() => Promise.resolve(undefined)),
     setActive: vi.fn<DocumentsCapability["setActive"]>(() => undefined),
     getActiveId: vi.fn<DocumentsCapability["getActiveId"]>(() => document.id),
     getActive: vi.fn<DocumentsCapability["getActive"]>(() => document),
@@ -117,11 +117,13 @@ function createMockDocuments(document: DocumentInfo): MockDocumentsCapability {
     setOrder: vi.fn<DocumentsCapability["setOrder"]>(() => undefined),
     move: vi.fn<DocumentsCapability["move"]>(() => undefined),
     swap: vi.fn<DocumentsCapability["swap"]>(() => undefined),
-    download: vi.fn<DocumentsCapability["download"]>(async () => new Uint8Array()),
-    downloadLayer: vi.fn<DocumentsCapability["downloadLayer"]>(async () => new Uint8Array()),
+    download: vi.fn<DocumentsCapability["download"]>(() => Promise.resolve(new Uint8Array())),
+    downloadLayer: vi.fn<DocumentsCapability["downloadLayer"]>(() =>
+      Promise.resolve(new Uint8Array()),
+    ),
     canDownload: vi.fn<DocumentsCapability["canDownload"]>(() => true),
-    preparePrint: vi.fn<DocumentsCapability["preparePrint"]>(async () => ({}) as never),
-    print: vi.fn<DocumentsCapability["print"]>(async () => undefined),
+    preparePrint: vi.fn<DocumentsCapability["preparePrint"]>(() => Promise.resolve({} as never)),
+    print: vi.fn<DocumentsCapability["print"]>(() => Promise.resolve(undefined)),
     getPrintQuality: vi.fn<DocumentsCapability["getPrintQuality"]>(() => null),
     canPrint: vi.fn<DocumentsCapability["canPrint"]>(() => false),
     canOpenFiles: vi.fn<DocumentsCapability["canOpenFiles"]>(() => true),
@@ -172,22 +174,22 @@ export function createMockViewer(options: CreateMockViewerOptions = {}): MockPdf
       rotateViewBy: vi.fn<(delta: 90 | -90) => void>(() => undefined),
     },
     search: {
-      findAll: vi.fn<(query: string) => Promise<unknown>>(async () => ({})),
+      findAll: vi.fn<(query: string) => Promise<unknown>>(() => Promise.resolve({})),
       findNext: vi.fn<() => void>(() => undefined),
       findPrevious: vi.fn<() => void>(() => undefined),
       clear: vi.fn<() => void>(() => undefined),
       getActiveHit: vi.fn<() => unknown>(() => null),
     },
     annotation: {
-      createFromSelection: vi.fn<(kind: string, options?: unknown) => Promise<unknown>>(
-        async () => ({}),
+      createFromSelection: vi.fn<(kind: string, options?: unknown) => Promise<unknown>>(() =>
+        Promise.resolve({}),
       ),
       list: vi.fn<() => readonly unknown[]>(() => []),
-      delete: vi.fn<(id: string) => Promise<void>>(async () => undefined),
+      delete: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve(undefined)),
       buildCommentThreads: vi.fn<(annotations: readonly unknown[]) => readonly unknown[]>(() => []),
     },
     outline: {
-      get: vi.fn<() => Promise<unknown>>(async () => ({ items: [] })),
+      get: vi.fn<() => Promise<unknown>>(() => Promise.resolve({ items: [] })),
       getState: vi.fn<() => unknown>(() => ({})),
     },
     interaction: {

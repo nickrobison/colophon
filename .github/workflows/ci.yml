@@ -12,8 +12,6 @@ on:
 
 permissions:
   contents: read
-  # dorny/paths-filter lists PR files through the REST API.
-  pull-requests: read
 
 # Cancel superseded runs on rapid pushes. Per-ref group, so stacked PRs
 # (different refs) are unaffected.
@@ -62,6 +60,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+    # dorny/paths-filter lists PR files through the REST API, so this job needs
+    # pull-request read access (scoped here rather than at workflow level).
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -73,7 +76,7 @@ jobs:
       - name: Detect story-relevant changes
         id: relevant
         if: matrix.os == 'macos-latest'
-        uses: dorny/paths-filter@v4
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
         with:
           filters: |
             stories:

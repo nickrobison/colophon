@@ -59,7 +59,7 @@ export interface HeaderCellProps {
 /**
  * Sort arrow glyph only — no words like "ascending" in the arrow.
  */
-function SortArrow({ direction }: { direction: "asc" | "desc" | undefined }) {
+function SortArrow({ direction }: Readonly<{ direction: "asc" | "desc" | undefined }>) {
   if (direction === "asc")
     return (
       <span className="cph-table__sort-arrow" aria-hidden="true">
@@ -82,11 +82,11 @@ function PinToggle({
   column,
   pinned,
   canPin,
-}: {
+}: Readonly<{
   column: HeaderCellColumn;
   pinned: "start" | "end" | false | undefined;
   canPin: boolean;
-}) {
+}>) {
   if (!canPin) return null;
 
   const isPinned = pinned === "start";

@@ -61,13 +61,13 @@ function SummaryCell<TData extends RowData>({
   filteredRows,
   filteredCount,
   totalCount,
-}: {
+}: Readonly<{
   column: Column<CphTableFeatures, TData, unknown>;
   isFirstColumn: boolean;
   filteredRows: Row<CphTableFeatures, TData>[];
   filteredCount: number;
   totalCount?: number;
-}) {
+}>) {
   const offset = usePinnedOffset(column.id);
   const meta = column.columnDef.meta;
   const aggregate = meta?.aggregate;

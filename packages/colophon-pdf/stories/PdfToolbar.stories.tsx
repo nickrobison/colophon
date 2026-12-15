@@ -25,7 +25,7 @@ interface ToolbarProps {
 
 /** The Kepler toolbar cluster composed inside a real viewer. No `play` — the
  * planned e2e specs target these exact stories. */
-function Toolbar({ minZoom, maxZoom, step, tool, onToolChange }: ToolbarProps) {
+function Toolbar({ minZoom, maxZoom, step, tool, onToolChange }: Readonly<ToolbarProps>) {
   return (
     <div className="cph-pdf-toolbar" role="toolbar" aria-label="Document tools">
       <CphPdfToolGroup
@@ -50,7 +50,7 @@ interface DocumentStudioProps extends ToolbarProps {
   layoutMode?: "single" | "continuous";
 }
 
-function DocumentStudio({ layoutMode = "single", ...toolbarProps }: DocumentStudioProps) {
+function DocumentStudio({ layoutMode = "single", ...toolbarProps }: Readonly<DocumentStudioProps>) {
   return (
     <CphPdfViewer source={fixtureUrl}>
       <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>

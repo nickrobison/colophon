@@ -1,7 +1,18 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Button } from "react-aria-components";
 
 import { CphBadge } from "../Badge/Badge";
+
+function resolveStageTone(stageLabel: string): "sage" | "orange" | "neutral" {
+  if (stageLabel === "Complete") {
+    return "sage";
+  }
+  if (stageLabel === "Synthesis") {
+    return "orange";
+  }
+  return "neutral";
+}
+
 export interface CphCardProps {
   id: string;
   title: string;
@@ -29,13 +40,7 @@ export function CphCard({
     <article className={`cph-card ${featured ? "cph-card--featured" : ""}`}>
       <div className="cph-card__folio">
         <span>{id}</span>
-        <CphBadge
-          tone={
-            stageLabel === "Complete" ? "sage" : stageLabel === "Synthesis" ? "orange" : "neutral"
-          }
-        >
-          {stageLabel}
-        </CphBadge>
+        <CphBadge tone={resolveStageTone(stageLabel)}>{stageLabel}</CphBadge>
       </div>
       <div className="cph-card__heading">
         <h3>{title}</h3>
@@ -67,4 +72,4 @@ export function CphCard({
     </article>
   );
 }
-export type { ReactNode };
+export type { ReactNode } from "react";

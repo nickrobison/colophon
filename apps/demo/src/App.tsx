@@ -101,12 +101,11 @@ function GraphPanel() {
       </div>
       <div className="cph-legend">
         <span>
-          <i className="cph-graph__dot cph-graph__dot--primary" aria-hidden="true" />
-          Highlighted cluster
+          <i className="cph-graph__dot cph-graph__dot--primary" aria-hidden="true" /> Highlighted
+          cluster
         </span>
         <span>
-          <i className="cph-graph__dot" aria-hidden="true" />
-          Adjacent concept
+          <i className="cph-graph__dot" aria-hidden="true" /> Adjacent concept
         </span>
       </div>
     </CphPanel>
@@ -146,7 +145,7 @@ function TopicsPanel() {
   );
 }
 
-function InquiryPanel({ initialView = "cards" }: { initialView?: "cards" | "table" }) {
+function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards" | "table" }>) {
   const [view, setView] = useState<"cards" | "table">(initialView);
   return (
     <CphPanel
@@ -224,8 +223,7 @@ export function App() {
         topBarActions={
           <>
             <span className="cph-sync" aria-live="polite">
-              <i aria-hidden="true" />
-              Index synced 4m ago
+              <i aria-hidden="true" /> Index synced 4m ago
             </span>
             <CphDensityToggle />
             <CphThemeToggle />
