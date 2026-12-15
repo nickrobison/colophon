@@ -8,7 +8,7 @@ test.describe("Colophon PDF E2E", () => {
 
     await expect(page.getByRole("heading", { name: "Kepler" })).toBeVisible();
     await expect(page.locator(".cph-pdf-save-state")).toHaveText("All changes saved.");
-    await expect(page.getByRole("group", { name: "Page navigation" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Page navigation" })).toBeVisible();
   });
 
   test("page navigation moves through the document", async ({ page }) => {
