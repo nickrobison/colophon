@@ -15,23 +15,13 @@ const mocks = vi.hoisted(() => {
   return {
     stage,
     stageState: null as unknown as MockStageState,
-    interactionState: { activeToolId: "pointer" as string | null, tools: [] as unknown[] },
   };
 });
 
-vi.mock("@embedpdf/react", () => ({
-  useStage: () => mocks.stage,
-  useStageState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.stageState) : mocks.stageState,
-  useInteraction: () => ({
-    hasTool: vi.fn(() => true),
-    registerTool: vi.fn(() => () => {}),
-    activateTool: vi.fn(),
-    getActiveToolId: vi.fn(() => "pointer"),
-  }),
-  useInteractionState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.interactionState) : mocks.interactionState,
-}));
+vi.mock("@embedpdf/react", async () => {
+  const { embedPdfReactMock } = await import("../../test/embedPdfReact");
+  return embedPdfReactMock(mocks);
+});
 
 function renderZoom(props: Parameters<typeof CphPdfZoom>[0] = {}) {
   return render(

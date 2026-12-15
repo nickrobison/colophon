@@ -7,6 +7,7 @@ import {
 } from "react-aria-components";
 
 import { useCphPdfZoom } from "../../pdf/viewerPrefsContext";
+import { setZoomFromSliderValue, thumbPercent } from "./zoomSliderValue";
 
 export interface CphPdfZoomSliderProps {
   /** Zoom floor as a factor (0.75 = 75%); default from context (0.75). */
@@ -51,9 +52,7 @@ export function CphPdfZoomSlider({
   const currentPercent = Math.min(Math.max(percentOf(zoom), minPercent), maxPercent);
 
   const handleChange = (value: number | number[]) => {
-    const next = Array.isArray(value) ? value[0] : value;
-    if (next === undefined) return;
-    setZoom(next / 100);
+    setZoomFromSliderValue(value, setZoom);
   };
 
   return (
@@ -72,7 +71,7 @@ export function CphPdfZoomSlider({
         <SliderThumb className="cph-pdf-zoom-slider__thumb">
           {({ state }: SliderThumbRenderProps) => (
             <span className="cph-pdf-zoom-slider__bubble" aria-hidden="true">
-              {Math.round(state.values[0] ?? currentPercent)}%
+              {thumbPercent(state.values, currentPercent)}%
             </span>
           )}
         </SliderThumb>

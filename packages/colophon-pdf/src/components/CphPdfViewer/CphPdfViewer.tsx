@@ -136,24 +136,9 @@ function toError(cause: unknown): Error {
   return new Error(String(cause));
 }
 
-interface CphPdfDocumentHostProps {
-  source: CphPdfDocumentSource;
-  onReady?: (documents: DocumentsCapability) => void;
-  onError?: (error: Error) => void;
-  page?: number;
-  onPageChange?: (page: number) => void;
-  density?: CphPdfDensityPreset;
-  onDensityChange?: (density: CphPdfDensityPreset) => void;
-  theme?: CphPdfTheme;
-  onThemeChange?: (theme: CphPdfTheme) => void;
-  zoom?: number;
-  onZoomChange?: (zoom: number) => void;
-  minZoom?: number;
-  maxZoom?: number;
-  children?: ReactNode;
-  className?: string;
-  annotationAdapter?: CphPdfAnnotationAdapter;
-}
+// The document host opens the source itself; it does not take the engine
+// or plugins (the document's stage plugins are used).
+interface CphPdfDocumentHostProps extends Omit<CphPdfViewerProps, "engine" | "plugins"> {}
 
 /**
  * Opens the source through EmbedPDF's document registry and publishes the
@@ -180,6 +165,8 @@ function CphPdfDocumentHost({
 }: Readonly<CphPdfDocumentHostProps>) {
   const annotationAdapterProps =
     annotationAdapter === undefined ? {} : { adapter: annotationAdapter };
+  const zoomProps = zoom === undefined ? {} : { zoom };
+  const onZoomChangeProps = onZoomChange === undefined ? {} : { onZoomChange };
   const documents = useDocuments();
   const [status, setStatus] = useState<CphPdfViewerStatus>("loading");
   const [error, setError] = useState<Error | null>(null);
@@ -328,8 +315,8 @@ function CphPdfDocumentHost({
                   {...(onDensityChange === undefined ? {} : { onDensityChange })}
                   {...(theme === undefined ? {} : { theme })}
                   {...(onThemeChange === undefined ? {} : { onThemeChange })}
-                  {...(zoom === undefined ? {} : { zoom })}
-                  {...(onZoomChange === undefined ? {} : { onZoomChange })}
+                  {...zoomProps}
+                  {...onZoomChangeProps}
                   {...(minZoom === undefined ? {} : { minZoom })}
                   {...(maxZoom === undefined ? {} : { maxZoom })}
                 >

@@ -5,34 +5,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CphPdfViewerPrefsProvider } from "../../pdf/viewerPrefs";
 import { createMockStageState, type MockStageState } from "../../test/mockViewer";
 import { CphPdfZoomSlider } from "./CphPdfZoomSlider";
+import { setZoomFromSliderValue, thumbPercent, zoomFromSliderValue } from "./zoomSliderValue";
 
-const mocks = vi.hoisted(() => {
-  const stage = {
+const mocks = vi.hoisted(() => ({
+  stage: {
     getZoomLevel: vi.fn(),
     zoomTo: vi.fn(),
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
-  };
-  return {
-    stage,
-    stageState: null as unknown as MockStageState,
-    interactionState: { activeToolId: "pointer" as string | null, tools: [] as unknown[] },
-  };
-});
-
-vi.mock("@embedpdf/react", () => ({
-  useStage: () => mocks.stage,
-  useStageState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.stageState) : mocks.stageState,
-  useInteraction: () => ({
-    hasTool: vi.fn(() => true),
-    registerTool: vi.fn(() => () => {}),
-    activateTool: vi.fn(),
-    getActiveToolId: vi.fn(() => "pointer"),
-  }),
-  useInteractionState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.interactionState) : mocks.interactionState,
+  },
+  stageState: null as unknown as MockStageState,
 }));
+
+vi.mock("@embedpdf/react", async () => {
+  const { embedPdfReactMock } = await import("../../test/embedPdfReact");
+  return embedPdfReactMock(mocks);
+});
 
 type SliderProps = Parameters<typeof CphPdfZoomSlider>[0];
 
@@ -109,6 +97,34 @@ describe("CphPdfZoomSlider", () => {
     renderSlider({ maxZoom: 1.5 });
 
     expect(sliderInput().value).toBe("150");
+  });
+
+  it("maps slider change values (bare, array, missing) to zoom factors", () => {
+    expect(zoomFromSliderValue(130)).toBe(1.3);
+    expect(zoomFromSliderValue([130])).toBe(1.3);
+    expect(zoomFromSliderValue([])).toBeNull();
+    expect(zoomFromSliderValue(undefined)).toBeNull();
+  });
+
+  it("ignores slider values that carry no percentage", () => {
+    const setZoom = vi.fn();
+    setZoomFromSliderValue([], setZoom);
+    setZoomFromSliderValue(undefined, setZoom);
+    expect(setZoom).not.toHaveBeenCalled();
+  });
+
+  it("applies a slider value to the zoom", () => {
+    const setZoom = vi.fn();
+    setZoomFromSliderValue(130, setZoom);
+    expect(setZoom).toHaveBeenCalledWith(1.3);
+    setZoomFromSliderValue([130], setZoom);
+    expect(setZoom).toHaveBeenLastCalledWith(1.3);
+  });
+
+  it("falls back to the current percent when the thumb has no values", () => {
+    expect(thumbPercent([], 100)).toBe(100);
+    expect(thumbPercent(undefined, 100)).toBe(100);
+    expect(thumbPercent([130], 100)).toBe(130);
   });
 
   it("reports through onZoomChange instead of moving a controlled stage", () => {

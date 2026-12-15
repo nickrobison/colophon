@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { Component, useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMockStageState, type MockStageState } from "../test/mockViewer";
@@ -29,14 +29,10 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("@embedpdf/react", () => ({
-  useStage: () => mocks.stage,
-  useStageState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.stageState) : mocks.stageState,
-  useInteraction: () => mocks.interaction,
-  useInteractionState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.interactionState) : mocks.interactionState,
-}));
+vi.mock("@embedpdf/react", async () => {
+  const { embedPdfReactMock } = await import("../test/embedPdfReact");
+  return embedPdfReactMock(mocks);
+});
 
 function PrefsProbe() {
   const { tool, canZoomIn, canZoomOut, setTool, setDensity, toggleTheme, zoomIn } =
@@ -75,6 +71,23 @@ function ZoomControllerProbe() {
   );
 }
 
+class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  render() {
+    return this.state.error ? <p>{this.state.error.message}</p> : this.props.children;
+  }
+}
+
+function PrefsOutsideProbe() {
+  useCphPdfViewerPrefs();
+  return null;
+}
+
 function renderPrefs(overrides: Record<string, unknown> = {}) {
   const { container } = render(
     <CphPdfViewerPrefsProvider {...overrides}>
@@ -108,6 +121,18 @@ describe("CphPdfViewerPrefsProvider", () => {
     const { shell } = renderPrefs();
     expect(shell).toHaveAttribute("data-density", "comfortable");
     expect(shell).toHaveAttribute("data-theme", "light");
+  });
+
+  it("throws when useCphPdfViewerPrefs is called outside a provider", () => {
+    render(
+      <ErrorBoundary>
+        <PrefsOutsideProbe />
+      </ErrorBoundary>,
+    );
+
+    expect(
+      screen.getByText("useCphPdfViewerPrefs must be used inside <CphPdfViewer>."),
+    ).toBeInTheDocument();
   });
 
   it("registers the comment placeholder only when the interaction plugin lacks it", () => {

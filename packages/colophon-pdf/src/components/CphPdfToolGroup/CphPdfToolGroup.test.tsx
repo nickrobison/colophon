@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => {
   return {
     interaction,
     interactionState: { activeToolId: "pointer" as string | null, tools: [] as unknown[] },
+    stage: { zoomIn: vi.fn(), zoomOut: vi.fn(), zoomBy: vi.fn() },
     stageState: {
       zoomLevel: 1,
       zoomMode: "custom",
@@ -27,14 +28,10 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("@embedpdf/react", () => ({
-  useStage: () => ({ zoomIn: vi.fn(), zoomOut: vi.fn(), zoomBy: vi.fn() }),
-  useStageState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.stageState) : mocks.stageState,
-  useInteraction: () => mocks.interaction,
-  useInteractionState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.interactionState) : mocks.interactionState,
-}));
+vi.mock("@embedpdf/react", async () => {
+  const { embedPdfReactMock } = await import("../../test/embedPdfReact");
+  return embedPdfReactMock(mocks);
+});
 
 function GroupTree(props: Parameters<typeof CphPdfToolGroup>[0] = {}) {
   return (

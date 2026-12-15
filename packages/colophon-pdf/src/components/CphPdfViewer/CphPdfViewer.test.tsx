@@ -29,11 +29,25 @@ const mocks = vi.hoisted(() => {
       getActiveToolId: vi.fn(() => "pointer"),
     },
     interactionState: { activeToolId: "pointer" as string | null, tools: [] as unknown[] },
+    // When set, the mocked `Viewer` invokes `renderError` with this cause
+    // instead of rendering the children.
+    bootCause: null as unknown,
   };
 });
 
 vi.mock("@embedpdf/react", () => ({
-  Viewer: ({ children }: { children?: ReactNode }) => children,
+  Viewer: ({
+    children,
+    renderError,
+  }: {
+    children?: ReactNode;
+    renderError?: (cause: unknown) => ReactNode;
+  }) => {
+    if (mocks.bootCause !== null) {
+      return renderError ? renderError(mocks.bootCause) : children;
+    }
+    return children;
+  },
   useDocuments: () => mocks.documents,
   DocumentScope: ({ children }: { children?: ReactNode }) => children,
   isCancelled: () => false,
@@ -115,6 +129,7 @@ function ZoomProbe() {
 
 describe("CphPdfViewer", () => {
   beforeEach(() => {
+    mocks.bootCause = null;
     mocks.open.mockReset();
     mocks.documents.getOrder.mockReset();
     mocks.documents.getOrder.mockReturnValue([]);
@@ -178,6 +193,56 @@ describe("CphPdfViewer", () => {
     // The failure is announced once, by the alert — the polite status region
     // must not change its text, or screen readers would double-announce.
     expect(screen.getByRole("status")).toHaveTextContent("Opening document…");
+  });
+
+  it("renders the boot error when the engine cannot start", () => {
+    mocks.bootCause = new Error("engine exploded");
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The PDF viewer could not start: engine exploded",
+    );
+  });
+
+  it("treats a locked document as an error and closes it", async () => {
+    mocks.open.mockResolvedValue({
+      document: { id: "doc-locked", status: "locked" as const },
+    });
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This document is password-protected.",
+    );
+    expect(mocks.documents.close).toHaveBeenCalledWith("doc-locked");
+  });
+
+  it("fails a document that errored", async () => {
+    mocks.open.mockResolvedValue({
+      document: { id: "doc-err", status: "error" as const, error: { message: "boom" } },
+    });
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("boom");
+    expect(mocks.documents.close).toHaveBeenCalledWith("doc-err");
+  });
+
+  it("reports a non-Error rejection via toError", async () => {
+    mocks.open.mockRejectedValue("kaboom");
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("kaboom");
+  });
+
+  it("reports an object rejection with a message via toError", async () => {
+    mocks.open.mockRejectedValue({ message: "obj boom" });
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("obj boom");
   });
 
   it("closes the previous document and returns to loading when the source changes", async () => {

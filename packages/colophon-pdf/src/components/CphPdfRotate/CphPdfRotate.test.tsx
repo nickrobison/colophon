@@ -10,11 +10,10 @@ const mocks = vi.hoisted(() => ({
   stageState: null as unknown as MockStageState,
 }));
 
-vi.mock("@embedpdf/react", () => ({
-  useStage: () => mocks.stage,
-  useStageState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.stageState) : mocks.stageState,
-}));
+vi.mock("@embedpdf/react", async () => {
+  const { embedPdfReactMock } = await import("../../test/embedPdfReact");
+  return embedPdfReactMock(mocks);
+});
 
 beforeEach(() => {
   mocks.stage.setViewRotation.mockClear();

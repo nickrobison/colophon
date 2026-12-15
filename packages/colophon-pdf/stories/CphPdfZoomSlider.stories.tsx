@@ -6,7 +6,7 @@ import { CphPdfStage, CphPdfViewer, CphPdfZoom, CphPdfZoomSlider } from "../src"
 
 /** Slider + buttons over a real viewer, sharing one zoom through the prefs
  * context. No `play` — the planned e2e specs target stories without one. */
-function ZoomStudio(props: { minZoom?: number; maxZoom?: number }) {
+function ZoomStudio(props: Readonly<{ minZoom?: number; maxZoom?: number }>) {
   return (
     <CphPdfViewer source={fixtureUrl}>
       <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
