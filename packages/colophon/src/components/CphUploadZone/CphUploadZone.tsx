@@ -1,4 +1,4 @@
-import { useImperativeHandle, useState, type Ref } from "react";
+import { useImperativeHandle, useState, type ReactNode, type Ref } from "react";
 import {
   DropZone,
   FileTrigger,
@@ -117,6 +117,25 @@ export function CphUploadZone({
 
   const zoneClassName = className ? `cph-upload-zone ${className}` : "cph-upload-zone";
 
+  let filePreview: ReactNode;
+  if (isUploading) {
+    filePreview = (
+      <CphMeter value={progress} max={100} ariaLabel={`Upload progress for ${label}`} />
+    );
+  } else if (selectedFiles.length > 0) {
+    filePreview = (
+      <ul className="cph-upload-zone__files">
+        {selectedFiles.map((file) => (
+          <li key={`${file.name}-${file.size}`} className="cph-upload-zone__file">
+            {`${file.name} (${file.size} B)`}
+          </li>
+        ))}
+      </ul>
+    );
+  } else {
+    filePreview = <p className="cph-upload-zone__hint">{resolvedHints.join(" · ")}</p>;
+  }
+
   return (
     <DropZone
       aria-label={label}
@@ -136,19 +155,7 @@ export function CphUploadZone({
             </button>
           </Pressable>
         </FileTrigger>
-        {isUploading ? (
-          <CphMeter value={progress} max={100} ariaLabel={`Upload progress for ${label}`} />
-        ) : selectedFiles.length > 0 ? (
-          <ul className="cph-upload-zone__files">
-            {selectedFiles.map((file) => (
-              <li key={`${file.name}-${file.size}`} className="cph-upload-zone__file">
-                {`${file.name} (${file.size} B)`}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="cph-upload-zone__hint">{resolvedHints.join(" · ")}</p>
-        )}
+        {filePreview}
         {error ? (
           <p className="cph-upload-zone__error" role="alert">
             {error}

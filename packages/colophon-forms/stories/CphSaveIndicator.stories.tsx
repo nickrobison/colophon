@@ -16,6 +16,7 @@ export const Saving: S = { args: { state: "saving" } };
 
 export const Saved: S = { args: { state: "saved" } };
 
-export const Error: S = {
+export const Invalid: S = {
+  name: "Error",
   args: { state: "error", errorMessage: "Could not save. Please try again." },
 };

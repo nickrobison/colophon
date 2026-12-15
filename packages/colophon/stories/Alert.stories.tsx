@@ -12,7 +12,8 @@ export const Sage: S = {
 export const Orange: S = {
   args: { tone: "orange", message: "3 sources have not been refreshed in 30 days." },
 };
-export const Error: S = {
+export const Invalid: S = {
+  name: "Error",
   args: { tone: "error", message: "Sync failed. Check the ingest endpoint and retry." },
 };
 export const WithHeader: S = {

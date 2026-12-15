@@ -70,6 +70,49 @@ function asMessage(value: unknown): string | undefined {
   return undefined;
 }
 
+/** Appends a message to a field/summary entry, space-separated. */
+function appendMessage(fieldErrors: Map<string, string>, id: string, message: string): void {
+  fieldErrors.set(id, [fieldErrors.get(id), message].filter(Boolean).join(" "));
+}
+
+/** Reads a bare string message from a validator result. */
+function asBareMessage(result: unknown): string | undefined {
+  const direct = asMessage(result);
+  if (direct !== undefined) return direct;
+  return typeof result === "object"
+    ? asMessage((result as { message?: unknown }).message)
+    : undefined;
+}
+
+/** Normalizes a validator result into a form/fields carrier. */
+function resolveCarrier(result: object): ErrorCarrier {
+  return Object.values(result).every(Array.isArray) ? { fields: result } : (result as ErrorCarrier);
+}
+
+/** Adds a validator carrier's field and form errors to the summary map. */
+function collectCarrierErrors(
+  carrier: ErrorCarrier,
+  fieldErrors: Map<string, string>,
+  errorSummaryId: string,
+  getFieldId: (fieldName: string) => string,
+): void {
+  // Per-field errors reported by a form-level validator.
+  if (carrier.fields && typeof carrier.fields === "object") {
+    for (const [name, value] of Object.entries(carrier.fields)) {
+      const message = asErrorMessage(value);
+      if (message !== undefined) {
+        appendMessage(fieldErrors, name === "" ? errorSummaryId : getFieldId(name), message);
+      }
+    }
+  }
+
+  // Form-level errors reported by a form-level validator.
+  const formMessage = asErrorMessage(carrier.form);
+  if (formMessage !== undefined) {
+    appendMessage(fieldErrors, errorSummaryId, formMessage);
+  }
+}
+
 /**
  * Flattens one validator's return value into summary entries.
  *
@@ -90,41 +133,14 @@ function entriesFromValidatorResult(
     return;
   }
 
-  const bare =
-    asMessage(result) ??
-    (typeof result === "object" ? asMessage((result as { message?: unknown }).message) : undefined);
+  const bare = asBareMessage(result);
   if (bare !== undefined) {
-    fieldErrors.set(
-      errorSummaryId,
-      [fieldErrors.get(errorSummaryId), bare].filter(Boolean).join(" "),
-    );
+    appendMessage(fieldErrors, errorSummaryId, bare);
     return;
   }
 
-  const carrier =
-    typeof result === "object" && Object.values(result).every(Array.isArray)
-      ? { fields: result }
-      : (result as ErrorCarrier);
-
-  // Per-field errors reported by a form-level validator.
-  if (carrier.fields && typeof carrier.fields === "object") {
-    for (const [name, value] of Object.entries(carrier.fields)) {
-      const message = asErrorMessage(value);
-      if (message !== undefined) {
-        const id = name === "" ? errorSummaryId : getFieldId(name);
-        fieldErrors.set(id, [fieldErrors.get(id), message].filter(Boolean).join(" "));
-      }
-    }
-  }
-
-  // Form-level errors reported by a form-level validator.
-  const formMessage = asErrorMessage(carrier.form);
-  if (formMessage !== undefined) {
-    fieldErrors.set(
-      errorSummaryId,
-      [fieldErrors.get(errorSummaryId), formMessage].filter(Boolean).join(" "),
-    );
-  }
+  if (typeof result !== "object") return;
+  collectCarrierErrors(resolveCarrier(result), fieldErrors, errorSummaryId, getFieldId);
 }
 
 /**

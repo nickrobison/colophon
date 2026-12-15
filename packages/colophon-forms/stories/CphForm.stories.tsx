@@ -34,14 +34,14 @@ const autosave = {
 
 const CphFormInquiry = CphForm<Inquiry>;
 
-function TitleField({ form }: { form: CphFormApi<Inquiry> }): ReactElement {
+function TitleField({ form }: Readonly<{ form: CphFormApi<Inquiry> }>): ReactElement {
   const title = useCphField(form, "title", {
     validators: [required("Give the inquiry a title.")],
   });
   return <CphField {...title.props} label="Inquiry title" />;
 }
 
-function ContactField({ form }: { form: CphFormApi<Inquiry> }): ReactElement {
+function ContactField({ form }: Readonly<{ form: CphFormApi<Inquiry> }>): ReactElement {
   const contact = useCphField(form, "contact", {
     validators: [email("Contact needs an email address.")],
   });

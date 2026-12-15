@@ -19,11 +19,11 @@ export const Default: S = {
     await userEvent.keyboard("12152024");
 
     await waitFor(
-      () => {
-        expect(c.getByRole("spinbutton", { name: /month/i })).toHaveTextContent("12");
-        expect(c.getByRole("spinbutton", { name: /day/i })).toHaveTextContent("15");
-        expect(c.getByRole("spinbutton", { name: /year/i })).toHaveTextContent("2024");
-        expect(c.getByRole("spinbutton", { name: /month/i })).toHaveAccessibleDescription(
+      async () => {
+        await expect(c.getByRole("spinbutton", { name: /month/i })).toHaveTextContent("12");
+        await expect(c.getByRole("spinbutton", { name: /day/i })).toHaveTextContent("15");
+        await expect(c.getByRole("spinbutton", { name: /year/i })).toHaveTextContent("2024");
+        await expect(c.getByRole("spinbutton", { name: /month/i })).toHaveAccessibleDescription(
           /Selected Date: December 15, 2024/,
         );
       },
@@ -44,7 +44,8 @@ export const Focus: S = {
   },
 };
 
-export const Error: S = {
+export const Invalid: S = {
+  name: "Error",
   args: { isInvalid: true },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);

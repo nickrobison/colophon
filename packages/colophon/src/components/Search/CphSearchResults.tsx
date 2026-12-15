@@ -52,6 +52,113 @@ function renderExcerpt(excerpt: CphSearchResult["excerpt"] | undefined): ReactNo
   return <>{parts}</>;
 }
 
+function describeHitCount(
+  status: CphSearchStatus,
+  total: number,
+  messages: { errorMessage?: string; busyMessage?: string; noResultsMessage?: string },
+): string {
+  if (status === "error") {
+    return messages.errorMessage ?? "Search failed.";
+  }
+  if (status === "searching") {
+    return messages.busyMessage ?? "Searching…";
+  }
+  if (status === "complete" && total <= 0) {
+    return messages.noResultsMessage ?? "No results found.";
+  }
+  return `${total} ${total === 1 ? "result" : "results"}`;
+}
+
+/** Previous/next match controls. */
+function MatchNavigation({
+  onNext,
+  onPrevious,
+  atFirst,
+  atLast,
+  resultsLabel,
+  nextLabel,
+  previousLabel,
+}: Readonly<{
+  onNext: () => void;
+  onPrevious: () => void;
+  atFirst: boolean;
+  atLast: boolean;
+  resultsLabel: string;
+  nextLabel: string;
+  previousLabel: string;
+}>) {
+  return (
+    <nav className="cph-search__nav" aria-label={resultsLabel}>
+      <CphButton variant="nav" isDisabled={atFirst} onPress={onPrevious} aria-label={previousLabel}>
+        <ChevronUp size={16} aria-hidden={true} />
+      </CphButton>
+      <CphButton variant="nav" isDisabled={atLast} onPress={onNext} aria-label={nextLabel}>
+        <ChevronDown size={16} aria-hidden={true} />
+      </CphButton>
+    </nav>
+  );
+}
+
+/** One result row in the results list. */
+function SearchResultItem({
+  result,
+  selected,
+  onResultSelect,
+}: Readonly<{
+  result: CphSearchResult;
+  selected: boolean;
+  onResultSelect?: (result: CphSearchResult) => void;
+}>) {
+  const disabled = result.disabled === true;
+  return (
+    <li>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-current={selected ? "true" : undefined}
+        onClick={() => {
+          if (!disabled) onResultSelect?.(result);
+        }}
+        className={["cph-search__result", selected ? "cph-search__result--active" : ""]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        <span className="cph-search__result-label">{result.label}</span>
+        {renderExcerpt(result.excerpt)}
+        {result.meta ? <span className="cph-search__result-meta">{result.meta}</span> : null}
+      </button>
+    </li>
+  );
+}
+
+/** Result list with the visible (possibly truncated) matches. */
+function SearchResultList({
+  results,
+  shown,
+  activeResultIndex,
+  resultsLabel,
+  onResultSelect,
+}: Readonly<{
+  results: readonly CphSearchResult[];
+  shown: readonly CphSearchResult[];
+  activeResultIndex: number;
+  resultsLabel: string;
+  onResultSelect?: (result: CphSearchResult) => void;
+}>) {
+  return (
+    <ul className="cph-search__list" aria-label={resultsLabel}>
+      {shown.map((result) => (
+        <SearchResultItem
+          key={result.id}
+          result={result}
+          selected={results.indexOf(result) === activeResultIndex}
+          {...(onResultSelect === undefined ? {} : { onResultSelect })}
+        />
+      ))}
+    </ul>
+  );
+}
+
 /**
  * Presentational search results: count announcement, match navigation, and
  * the hit list. Pure — query→search→navigate wiring lives in the consumer
@@ -80,18 +187,17 @@ export function CphSearchResults({
   const total = hitCount ?? results.length;
   const shown = results.slice(0, maxResults);
   const failed = status === "error";
-  const searching = status === "searching";
   const noHits = !failed && status === "complete" && total <= 0;
+  const showList = !failed && !noHits;
 
-  const countText = failed
-    ? (errorMessage ?? "Search failed.")
-    : searching
-      ? (busyMessage ?? "Searching…")
-      : noHits
-        ? (noResultsMessage ?? "No results found.")
-        : `${total} ${total === 1 ? "result" : "results"}`;
+  const countText = describeHitCount(status, total, {
+    ...(errorMessage === undefined ? {} : { errorMessage }),
+    ...(busyMessage === undefined ? {} : { busyMessage }),
+    ...(noResultsMessage === undefined ? {} : { noResultsMessage }),
+  });
 
   const atFirst = activeResultIndex <= 0;
+  const resultSelectProps = onResultSelect === undefined ? {} : { onResultSelect };
   const atLast = activeResultIndex < 0 || activeResultIndex >= results.length - 1;
 
   const showNav = Boolean(onNext) && Boolean(onPrevious) && results.length > 0;
@@ -99,63 +205,28 @@ export function CphSearchResults({
   return (
     <div className="cph-search__results" data-status={status}>
       {showNav && onNext && onPrevious ? (
-        <div className="cph-search__nav" role="group" aria-label={resultsLabel}>
-          <CphButton
-            variant="nav"
-            isDisabled={atFirst}
-            onPress={onPrevious}
-            aria-label={previousLabel}
-          >
-            <ChevronUp size={16} aria-hidden={true} />
-          </CphButton>
-          <CphButton variant="nav" isDisabled={atLast} onPress={onNext} aria-label={nextLabel}>
-            <ChevronDown size={16} aria-hidden={true} />
-          </CphButton>
-        </div>
+        <MatchNavigation
+          onNext={onNext}
+          onPrevious={onPrevious}
+          atFirst={atFirst}
+          atLast={atLast}
+          resultsLabel={resultsLabel}
+          nextLabel={nextLabel}
+          previousLabel={previousLabel}
+        />
       ) : null}
       <p className="cph-search__count" role="status" aria-live="polite">
         {countText}
       </p>
-      {failed ? null : noHits ? null : (
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
-        <ul className="cph-search__list" role="listbox" aria-label={resultsLabel}>
-          {shown.map((result, _shownIndex) => {
-            const index = results.indexOf(result);
-            const selected = index === activeResultIndex;
-            return (
-              <li
-                key={result.id}
-                // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
-                role="option"
-                aria-selected={selected}
-                aria-disabled={result.disabled ?? false}
-                onClick={() => {
-                  if (!result.disabled) onResultSelect?.(result);
-                }}
-                onKeyDown={(event) => {
-                  if ((event.key === "Enter" || event.key === " ") && !result.disabled) {
-                    event.preventDefault();
-                    onResultSelect?.(result);
-                  }
-                }}
-              >
-                <div
-                  className={["cph-search__result", selected ? "cph-search__result--active" : ""]
-                    .filter(Boolean)
-                    .join(" ")}
-                  aria-current={selected ? "true" : "false"}
-                >
-                  <span className="cph-search__result-label">{result.label}</span>
-                  {renderExcerpt(result.excerpt)}
-                  {result.meta ? (
-                    <span className="cph-search__result-meta">{result.meta}</span>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {showList ? (
+        <SearchResultList
+          results={results}
+          shown={shown}
+          activeResultIndex={activeResultIndex}
+          resultsLabel={resultsLabel}
+          {...resultSelectProps}
+        />
+      ) : null}
     </div>
   );
 }

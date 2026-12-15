@@ -12,7 +12,7 @@ interface DocumentStudioProps {
  * Full viewer composition: page nav above a sized stage. No `play` function —
  * the planned e2e specs target these exact stories.
  */
-function DocumentStudio({ layoutMode = "single" }: DocumentStudioProps) {
+function DocumentStudio({ layoutMode = "single" }: Readonly<DocumentStudioProps>) {
   return (
     <CphPdfViewer source={fixtureUrl}>
       <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>

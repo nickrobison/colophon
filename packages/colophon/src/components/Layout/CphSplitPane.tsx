@@ -112,7 +112,7 @@ export function CphSplitPane({
     <div
       className="cph-split-pane__divider"
       data-dragging={isDragging || undefined}
-      role="separator"
+      role="slider"
       aria-orientation="vertical"
       aria-valuenow={Math.round(percent)}
       aria-valuemin={minPrimaryPercent}

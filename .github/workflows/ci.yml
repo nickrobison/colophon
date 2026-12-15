@@ -10,11 +10,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  # dorny/paths-filter lists PR files through the REST API.
-  pull-requests: read
-
 # Cancel superseded runs on rapid pushes. Per-ref group, so stacked PRs
 # (different refs) are unaffected.
 concurrency:
@@ -29,8 +24,10 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
       - run: pnpm run format:check
       - run: pnpm run lint
@@ -38,16 +35,20 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
       - run: pnpm run test
 
   build:
     name: Build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
       - run: pnpm run build
 
@@ -62,8 +63,13 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+    # dorny/paths-filter lists PR files through the REST API, so this job needs
+    # pull-request read access (scoped here rather than at workflow level).
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
       # GitHub-hosted macOS runners cost roughly 10x their Linux equivalent, so
       # skip the macOS storybook legs unless the diff can affect Storybook
@@ -73,7 +79,7 @@ jobs:
       - name: Detect story-relevant changes
         id: relevant
         if: matrix.os == 'macos-latest'
-        uses: dorny/paths-filter@v4
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
         with:
           filters: |
             stories:
@@ -94,7 +100,7 @@ jobs:
         run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers (Linux)
         if: matrix.os == 'ubuntu-latest'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
@@ -102,7 +108,7 @@ jobs:
             playwright-${{ runner.os }}-
       - name: Cache Playwright browsers (macOS)
         if: matrix.os == 'macos-latest'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/Library/Caches/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}

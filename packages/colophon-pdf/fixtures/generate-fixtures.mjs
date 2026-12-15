@@ -120,7 +120,7 @@ function addOutlineItem(context, parentRef, itemRef, node, pages, previousRef, n
   });
   if (childRefs.length > 0) {
     item.set(PDFName.of("First"), childRefs[0]);
-    item.set(PDFName.of("Last"), childRefs[childRefs.length - 1]);
+    item.set(PDFName.of("Last"), childRefs.at(-1));
     item.set(PDFName.of("Count"), PDFNumber.of(childRefs.length));
   }
 

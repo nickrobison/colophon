@@ -1,11 +1,15 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 
 import { CphAppShell } from "./AppShell";
 const sidebar = {
   brand: { mark: "K", name: "Kepler", subtitle: "Knowledge Systems" },
   sectionTitle: "Workspace",
-  navItems: [{ id: "overview", label: "Overview", icon: "grid" as const }],
+  navItems: [
+    { id: "overview", label: "Overview", icon: "grid" as const },
+    { id: "sources", label: "Sources", icon: "list" as const },
+  ],
   profile: { initials: "AM", name: "Ada Mercer", role: "Fellow" },
 };
 describe("CphAppShell", () => {
@@ -26,5 +30,23 @@ describe("CphAppShell", () => {
       </CphAppShell>,
     );
     expect(screen.getByText("Actions")).toBeVisible();
+  });
+
+  it("forwards bottomNav selection state and changes to the mobile nav", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <CphAppShell
+        sidebar={sidebar}
+        bottomNav={{ items: sidebar.navItems, selectedId: "overview", onSelect }}
+      >
+        <p>Body</p>
+      </CphAppShell>,
+    );
+    const nav = screen.getByRole("listbox", { name: "Primary navigation" });
+    const selected = within(nav).getByRole("option", { name: /Overview/ });
+    expect(selected).toHaveAttribute("aria-selected", "true");
+    await user.click(within(nav).getByRole("option", { name: /Sources/ }));
+    expect(onSelect).toHaveBeenCalledWith("sources");
   });
 });

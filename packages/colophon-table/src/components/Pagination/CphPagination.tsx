@@ -69,8 +69,8 @@ export function CphPagination({
         <div style={{ display: "flex", alignItems: "center", gap: "var(--cph-space-2)" }}>
           <span className="cph-table__pagination-label">Rows per page:</span>
           <Select
-            selectedKey={String(pageSize)}
-            onSelectionChange={handlePageSizeChange}
+            value={String(pageSize)}
+            onChange={handlePageSizeChange}
             className={composeClassName("cph-table__pagination-select", undefined)}
             aria-label="Rows per page"
           >

@@ -65,6 +65,99 @@ describe("CphSearch", () => {
     );
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
+
+  it("moves the active result with ArrowDown/ArrowUp and selects with Enter", async () => {
+    const onActiveResultIndexChange = vi.fn();
+    const onResultSelect = vi.fn();
+    const user = userEvent.setup();
+    const second: CphSearchResult = { id: "hit-1", label: "Page 3" };
+    render(
+      <CphSearch
+        query="invoice"
+        status="complete"
+        results={[result, second]}
+        activeResultIndex={0}
+        onActiveResultIndexChange={onActiveResultIndexChange}
+        onResultSelect={onResultSelect}
+      />,
+    );
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    await user.click(input);
+    await user.keyboard("{ArrowDown}");
+    expect(onActiveResultIndexChange).toHaveBeenLastCalledWith(1);
+    await user.keyboard("{ArrowUp}");
+    expect(onActiveResultIndexChange).toHaveBeenLastCalledWith(0);
+    await user.keyboard("{Enter}");
+    expect(onResultSelect).toHaveBeenLastCalledWith(result);
+  });
+
+  it("clamps arrow navigation at both ends of the results", async () => {
+    const onActiveResultIndexChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <CphSearch
+        query="invoice"
+        status="complete"
+        results={[result]}
+        activeResultIndex={0}
+        onActiveResultIndexChange={onActiveResultIndexChange}
+      />,
+    );
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    await user.click(input);
+    await user.keyboard("{ArrowUp}");
+    expect(onActiveResultIndexChange).toHaveBeenLastCalledWith(0);
+    await user.keyboard("{ArrowDown}");
+    expect(onActiveResultIndexChange).toHaveBeenLastCalledWith(0);
+  });
+
+  it("ignores result keys without results or a missing target", async () => {
+    const onActiveResultIndexChange = vi.fn();
+    const onResultSelect = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <CphSearch
+        query="invoice"
+        status="complete"
+        results={[result]}
+        activeResultIndex={5}
+        onActiveResultIndexChange={onActiveResultIndexChange}
+        onResultSelect={onResultSelect}
+      />,
+    );
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    await user.click(input);
+    await user.keyboard("{Enter}");
+    expect(onResultSelect).not.toHaveBeenCalled();
+  });
+
+  it("does not react to arrow keys while results are absent", async () => {
+    const onActiveResultIndexChange = vi.fn();
+    const user = userEvent.setup();
+    render(<CphSearch onActiveResultIndexChange={onActiveResultIndexChange} />);
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    await user.click(input);
+    await user.keyboard("{ArrowDown}");
+    expect(onActiveResultIndexChange).not.toHaveBeenCalled();
+  });
+
+  it("clears the query and fires onClear from the clear affordance", async () => {
+    const onQueryChange = vi.fn();
+    const onClear = vi.fn();
+    const user = userEvent.setup();
+    render(<CphSearch defaultQuery="invoice" onQueryChange={onQueryChange} onClear={onClear} />);
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(onQueryChange).toHaveBeenCalledWith("");
+  });
+
+  it("fires onSubmit when the search field is submitted", async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(<CphSearch defaultQuery="invoice" onSubmit={onSubmit} />);
+    await user.type(screen.getByPlaceholderText("Search concepts, sources, people…"), "{Enter}");
+    expect(onSubmit).toHaveBeenCalledWith("invoice");
+  });
 });
 
 describe("CphSearchResults", () => {
@@ -82,7 +175,7 @@ describe("CphSearchResults", () => {
     }));
     render(<CphSearchResults query="invoice" status="complete" results={many} maxResults={2} />);
     expect(screen.getByText("5 results")).toBeVisible();
-    expect(screen.getAllByRole("option")).toHaveLength(2);
+    expect(screen.getAllByRole("button")).toHaveLength(2);
   });
 
   it("navigates matches through the next/previous handlers", async () => {

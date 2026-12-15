@@ -25,7 +25,7 @@ function renderSplitPane(
       {...(maxPrimaryPercent === undefined ? {} : { maxPrimaryPercent })}
     />,
   );
-  const divider = screen.getByRole("separator", { name: DIVIDER_NAME });
+  const divider = screen.getByRole("slider", { name: DIVIDER_NAME });
   const container = document.querySelector(".cph-split-pane") as HTMLElement;
   const primaryPane = document.querySelector(".cph-split-pane__primary") as HTMLElement;
   return { divider, container, primaryPane, onPrimaryPercentChange };
@@ -46,7 +46,7 @@ describe("CphSplitPane", () => {
     );
     expect(screen.getByText("Primary")).toBeInTheDocument();
     expect(screen.getByText("Secondary")).toBeInTheDocument();
-    const divider = screen.getByRole("separator", { name: DIVIDER_NAME });
+    const divider = screen.getByRole("slider", { name: DIVIDER_NAME });
     expect(divider).toHaveAttribute("aria-orientation", "vertical");
     expect(divider).toHaveAttribute("aria-valuemin", "15");
     expect(divider).toHaveAttribute("aria-valuemax", "70");

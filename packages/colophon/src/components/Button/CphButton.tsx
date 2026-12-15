@@ -16,10 +16,16 @@ export function CphButton({
   loadingText,
   ...rest
 }: Readonly<CphButtonProps>) {
+  const classNames = ["cph-btn", `cph-btn--${variant}`];
+  if (isLoading) {
+    classNames.push("cph-btn--loading");
+  }
+  if (className) {
+    classNames.push(className);
+  }
   const baseProps: Record<string, unknown> = {
     ...rest,
-    className:
-      `cph-btn cph-btn--${variant} ${isLoading ? "cph-btn--loading" : ""} ${className}`.trim(),
+    className: classNames.join(" "),
   };
   if (rest.isDisabled || isLoading) {
     baseProps.isDisabled = true;
@@ -31,7 +37,7 @@ export function CphButton({
       {isLoading ? (
         <span aria-busy="true">
           <Loader size={16} aria-hidden={true} className="cph-spin" />
-          {loadingText ? loadingText : children}
+          {loadingText ?? children}
         </span>
       ) : (
         children

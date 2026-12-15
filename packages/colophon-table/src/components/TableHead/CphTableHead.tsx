@@ -34,6 +34,20 @@ export interface CphTableHeadProps<TData extends RowData> {
 }
 
 /**
+ * Resolve the active sort direction when this column drives the primary sort.
+ */
+function resolveSortDirection(column: {
+  getIsSorted: () => false | "asc" | "desc";
+  getSortIndex: () => number;
+}): "asc" | "desc" | undefined {
+  const direction = column.getIsSorted();
+  if (!direction || column.getSortIndex() !== 0) {
+    return undefined;
+  }
+  return direction === "asc" ? "asc" : "desc";
+}
+
+/**
  * Renders all header groups from the table instance.
  *
  * Each header group becomes a `<tr>` containing {@link HeaderCell} components
@@ -58,14 +72,7 @@ export function CphTableHead<TData extends RowData>({
 
             const column = header.column;
             const canSort = column.getCanSort();
-            const isSorted = column.getIsSorted();
-            const sortDirection = isSorted
-              ? column.getSortIndex() === 0
-                ? column.getIsSorted() === "asc"
-                  ? "asc"
-                  : "desc"
-                : undefined
-              : undefined;
+            const sortDirection = resolveSortDirection(column);
             const pinned = column.getIsPinned();
             const canPin = column.getCanPin();
             const isLastPinned = pinned === "start" && column.getIsLastColumn("start");
@@ -73,9 +80,7 @@ export function CphTableHead<TData extends RowData>({
 
             // Resolve the select-all checkbox for this header, if any.
             const resolvedSelectAll =
-              selectAll && selectAll.columnId === column.id && !header.isPlaceholder
-                ? selectAll
-                : undefined;
+              selectAll?.columnId === column.id && !header.isPlaceholder ? selectAll : undefined;
 
             // Narrow header/column to minimal interfaces for HeaderCell
             const headerCellHeader: HeaderCellHeader = {

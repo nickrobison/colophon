@@ -841,8 +841,12 @@
   font-size: 0.92rem;
   cursor: pointer;
 }
-.cph-search__result:hover {
+.cph-search__result:hover:enabled {
   background: var(--cph-paper-raised);
+}
+.cph-search__result:disabled {
+  color: var(--cph-ink-faint);
+  cursor: not-allowed;
 }
 .cph-search__result--active {
   background: var(--cph-paper-raised);

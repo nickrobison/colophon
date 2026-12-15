@@ -94,15 +94,13 @@ export function CphToolbar({
       </SearchField>
 
       {filters.length > 0 && (
-        <div className="cph-table__filter" role="group" aria-label="Table filters">
+        <fieldset className="cph-table__filter" aria-label="Table filters">
           {filters.map((filter) => (
             <Select
               key={filter.key}
-              {...(filter.value !== undefined ? { selectedKey: filter.value } : {})}
+              {...(filter.value !== undefined ? { value: filter.value } : {})}
               aria-label={filter.label}
-              {...(filter.onChange
-                ? { onSelectionChange: createFilterChangeHandler(filter.onChange) }
-                : {})}
+              {...(filter.onChange ? { onChange: createFilterChangeHandler(filter.onChange) } : {})}
               className={composeClassName("cph-table__filter-select", undefined)}
             >
               <Button className="cph-table__filter-btn">
@@ -123,7 +121,7 @@ export function CphToolbar({
               </ListBox>
             </Select>
           ))}
-        </div>
+        </fieldset>
       )}
 
       {actions && (

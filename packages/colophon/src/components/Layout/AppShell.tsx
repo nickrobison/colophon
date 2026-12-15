@@ -28,6 +28,15 @@ export function CphAppShell({
   children,
 }: Readonly<CphAppShellProps>) {
   const navItems = bottomNav?.items ?? sidebar?.navItems;
+
+  const bottomNavExtras: Pick<CphBottomNavProps, "selectedId" | "onSelect"> = {};
+  if (bottomNav?.selectedId !== undefined) {
+    bottomNavExtras.selectedId = bottomNav.selectedId;
+  }
+  if (bottomNav?.onSelect !== undefined) {
+    bottomNavExtras.onSelect = bottomNav.onSelect;
+  }
+
   return (
     <div className="cph-app-shell">
       {sidebar ? (
@@ -38,8 +47,8 @@ export function CphAppShell({
 
       <main className="cph-main">
         <CphTopBar
-          {...(topBarLeading ? { leading: topBarLeading } : {})}
-          {...(topBarActions ? { actions: topBarActions } : {})}
+          {...(topBarLeading === undefined ? {} : { leading: topBarLeading })}
+          {...(topBarActions === undefined ? {} : { actions: topBarActions })}
         >
           {header}
         </CphTopBar>
@@ -47,12 +56,7 @@ export function CphAppShell({
       </main>
 
       {navItems ? (
-        <CphBottomNav
-          aria-label="Primary navigation"
-          items={navItems}
-          {...(bottomNav?.selectedId ? { selectedId: bottomNav.selectedId } : {})}
-          {...(bottomNav?.onSelect ? { onSelect: bottomNav.onSelect } : {})}
-        />
+        <CphBottomNav aria-label="Primary navigation" items={navItems} {...bottomNavExtras} />
       ) : null}
     </div>
   );
