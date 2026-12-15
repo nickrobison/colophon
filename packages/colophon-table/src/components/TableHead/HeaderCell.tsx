@@ -3,7 +3,7 @@
 import type { ColumnPinningPosition } from "@tanstack/react-table";
 import { useRef, useEffect, type ReactNode } from "react";
 
-import { usePinnedOffset } from "../DataTable/pinnedOffsets";
+import { pinnedCellStyle, usePinnedOffset } from "../DataTable/pinnedOffsets";
 
 /** Minimal header interface for HeaderCell — only the properties/methods we actually use. */
 export interface HeaderCellHeader {
@@ -103,6 +103,72 @@ function PinToggle({
   );
 }
 
+/** Builds the header cell's base class list. */
+function headerCellClasses(isPinnedStart: boolean, align: "left" | "right" | undefined): string {
+  const classes = ["cph-table__header-cell"];
+  if (isPinnedStart) {
+    classes.push("cph-table__pinned", "cph-table__pinned-head");
+  }
+  if (align === "right") {
+    // Mirrors Cell: right alignment implies numeric (right + tabular) styling.
+    classes.push("cph-table__numeric");
+  }
+  return classes.join(" ");
+}
+
+/** Composes the final class string, supporting React Aria render-prop callbacks. */
+function composeHeaderClassName(
+  baseClass: string,
+  className: HeaderCellProps["className"],
+): string {
+  if (typeof className === "function") {
+    return `${baseClass} ${className({ defaultClassName: undefined })}`;
+  }
+  return className ? `${baseClass} ${className}` : baseClass;
+}
+
+/** Maps a sort direction to the `aria-sort` token (absent when unsorted). */
+function ariaSortValue(
+  direction: "asc" | "desc" | undefined,
+): "ascending" | "descending" | undefined {
+  if (direction === "asc") return "ascending";
+  if (direction === "desc") return "descending";
+  return undefined;
+}
+
+/** Select-all checkbox with imperative indeterminate handling. */
+function SelectAllCheckbox({
+  checked,
+  indeterminate,
+  onChange,
+}: Readonly<{
+  checked: boolean;
+  indeterminate: boolean | undefined;
+  onChange?: (selected: boolean) => void;
+}>) {
+  const checkboxRef = useRef<HTMLInputElement>(null);
+
+  // React has no indeterminate prop; set it through the DOM node.
+  useEffect(() => {
+    if (checkboxRef.current && indeterminate !== undefined) {
+      checkboxRef.current.indeterminate = indeterminate;
+    }
+  }, [indeterminate]);
+
+  return (
+    <input
+      ref={checkboxRef}
+      type="checkbox"
+      className="cph-table__checkbox"
+      checked={checked}
+      aria-label="Select all rows"
+      {...(onChange === undefined
+        ? { readOnly: true }
+        : { onChange: (event) => onChange(event.target.checked) })}
+    />
+  );
+}
+
 export function HeaderCell({
   header,
   column,
@@ -117,52 +183,17 @@ export function HeaderCell({
   children,
   className,
 }: Readonly<HeaderCellProps>) {
-  const checkboxRef = useRef<HTMLInputElement>(null);
   const offset = usePinnedOffset(header.id);
-
-  // Handle indeterminate via ref callback (React has no indeterminate prop)
-  useEffect(() => {
-    if (checkboxRef.current && selectAllIndeterminate !== undefined) {
-      checkboxRef.current.indeterminate = selectAllIndeterminate;
-    }
-  }, [selectAllIndeterminate]);
-
   const isPinnedStart = pinned === "start";
-  const isPinnedEnd = pinned === "end";
-  const pinnedStyle =
-    offset === undefined
-      ? undefined
-      : isPinnedStart
-        ? { left: `${offset.left}px` }
-        : isPinnedEnd
-          ? { left: "auto", right: `${offset.right ?? 0}px` }
-          : undefined;
-
-  // Build className: base + pinned classes + align + custom className
-  const baseClasses = ["cph-table__header-cell"];
-  if (isPinnedStart) {
-    baseClasses.push("cph-table__pinned", "cph-table__pinned-head");
-  }
-  if (align === "right") {
-    // Mirrors Cell: right alignment implies numeric (right + tabular) styling.
-    baseClasses.push("cph-table__numeric");
-  }
-  const baseClass = baseClasses.join(" ");
-
-  // For native elements, we need a string className.
-  // If className is a function (render-props), we can't use it directly on native elements.
-  // We'll call it with minimal render props if it's a function.
-  let composedClassName: string;
-  if (typeof className === "function") {
-    composedClassName = `${baseClass} ${className({ defaultClassName: undefined })}`;
-  } else {
-    composedClassName = className ? `${baseClass} ${className}` : baseClass;
-  }
+  const pinnedStyle = pinnedCellStyle(pinned === false ? undefined : pinned, offset);
+  const composedClassName = composeHeaderClassName(
+    headerCellClasses(isPinnedStart, align),
+    className,
+  );
 
   // aria-sort: ONLY when sorted — "ascending" / "descending".
   // When unsorted the attribute must be ABSENT from the DOM, never "none".
-  const ariaSort =
-    sortDirection === "asc" ? "ascending" : sortDirection === "desc" ? "descending" : undefined;
+  const ariaSort = ariaSortValue(sortDirection);
 
   // For placeholder headers, render empty th
   if (header.isPlaceholder) {
@@ -185,18 +216,11 @@ export function HeaderCell({
       aria-sort={ariaSort}
     >
       <div className="cph-table__header-cell-content">
-        {selectAll !== undefined && (
-          <input
-            ref={checkboxRef}
-            type="checkbox"
-            className="cph-table__checkbox"
+        {selectAll === undefined ? null : (
+          <SelectAllCheckbox
             checked={selectAll}
-            aria-label="Select all rows"
-            {...(onSelectAllChange
-              ? {
-                  onChange: (event) => onSelectAllChange(event.target.checked),
-                }
-              : { readOnly: true })}
+            indeterminate={selectAllIndeterminate}
+            {...(onSelectAllChange === undefined ? {} : { onChange: onSelectAllChange })}
           />
         )}
 

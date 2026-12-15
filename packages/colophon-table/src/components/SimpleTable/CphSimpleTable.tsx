@@ -1,6 +1,13 @@
 /** @packageDocumentation Simple generic sortable/selectable data table. */
 
-import type { ColumnDef, RowSelectionState, SortingState, TableState } from "@tanstack/react-table";
+import type {
+  ColumnDef,
+  Row,
+  RowData,
+  RowSelectionState,
+  SortingState,
+  TableState,
+} from "@tanstack/react-table";
 import type { ReactNode } from "react";
 import type { Selection, SortDescriptor } from "react-aria-components";
 
@@ -136,6 +143,233 @@ function paginationSpreadProps(
   return props;
 }
 
+/** Maps a sort descriptor to TanStack sorting state. */
+function descriptorToSorting(descriptor: SortDescriptor | undefined): SortingState {
+  return descriptor === undefined
+    ? []
+    : [{ id: String(descriptor.column), desc: descriptor.direction === "descending" }];
+}
+
+/** Builds the sorting state slice, honoring controlled vs uncontrolled mode. */
+function buildSortingSlice(
+  isControlled: boolean,
+  sortDescriptor: SortDescriptor | undefined,
+  defaultSortDescriptor: SortDescriptor | undefined,
+  onSortChange: ((descriptor: SortDescriptor) => void) | undefined,
+): StateSlice<SortingState> {
+  if (!isControlled) {
+    return { controlled: false, initialValue: descriptorToSorting(defaultSortDescriptor) };
+  }
+  const value = descriptorToSorting(sortDescriptor);
+  return {
+    controlled: true,
+    value,
+    onChange: (updater) => {
+      const next = typeof updater === "function" ? updater(value) : updater;
+      const nextDescriptor: SortDescriptor | undefined = next[0]
+        ? { column: next[0].id, direction: next[0].desc ? "descending" : "ascending" }
+        : undefined;
+      if (nextDescriptor) {
+        onSortChange?.(nextDescriptor);
+      }
+    },
+  };
+}
+
+/** Builds the row-selection state slice, honoring controlled vs uncontrolled mode. */
+function buildSelectionSlice<T extends { id: string | number }>(
+  isControlled: boolean,
+  selectedKeys: Selection | undefined,
+  defaultSelectedKeys: Selection | undefined,
+  rows: T[],
+  onSelectionChange: ((keys: Selection) => void) | undefined,
+): StateSlice<RowSelectionState> {
+  if (!isControlled) {
+    return { controlled: false, initialValue: selectionToState(defaultSelectedKeys, rows) };
+  }
+  const value = selectionToState(selectedKeys, rows);
+  return {
+    controlled: true,
+    value,
+    onChange: (updater) => {
+      const next = typeof updater === "function" ? updater(value) : updater;
+      onSelectionChange?.(selectionToKeys(next, rows));
+    },
+  };
+}
+
+/** Builds TanStack column definitions from the presentation-only column list. */
+function buildTanstackColumns<T extends RowData>(
+  columns: readonly CphSimpleTableColumn<T>[],
+  isSelectionEnabled: boolean,
+): ColumnDef<CphTableFeatures, T, unknown>[] {
+  const helper = cphColumnHelper<T>();
+  const built: ColumnDef<CphTableFeatures, T, unknown>[] = [];
+
+  if (isSelectionEnabled) {
+    built.push(
+      helper.display({ id: SELECT_COLUMN_ID, header: "", meta: { widthClass: "select" } }),
+    );
+  }
+
+  for (const column of columns) {
+    const sortable = column.allowsSorting ?? Boolean(column.sortValue ?? column.accessor);
+    const meta: CphColumnMeta = {
+      ...(column.align ? { align: column.align } : undefined),
+      ...(column.meta ?? undefined),
+    };
+
+    if (!sortable) {
+      built.push(helper.display({ id: column.id, header: toCellText(column.header), meta }));
+      continue;
+    }
+
+    const accessorFn = (row: T): unknown => (column.sortValue ?? column.accessor)?.(row);
+
+    built.push(
+      helper.accessor(accessorFn, {
+        id: column.id,
+        header: toCellText(column.header),
+        enableSorting: true,
+        meta,
+      }),
+    );
+  }
+
+  return built;
+}
+
+/** Whether the pagination config exposes any control or cursor field. */
+function hasPaginationControls(pagination: CphCursorPaginationProps | undefined): boolean {
+  if (pagination === undefined) {
+    return false;
+  }
+  return (
+    pagination.onNextPage !== undefined ||
+    pagination.onPreviousPage !== undefined ||
+    pagination.hasNextPage !== undefined ||
+    pagination.hasPreviousPage !== undefined ||
+    pagination.startCursor !== undefined ||
+    pagination.endCursor !== undefined
+  );
+}
+
+/** Composes the simple table's wrapper class. */
+function dataTableClassName(className: string | undefined): string {
+  return className === undefined || className === ""
+    ? "cph-table-simple"
+    : `cph-table-simple ${className}`;
+}
+
+/** Builds the select-all header control when selection is enabled. */
+function buildSelectAll(
+  table: {
+    getIsAllRowsSelected: () => boolean;
+    getIsSomeRowsSelected: () => boolean;
+    toggleAllRowsSelected: (checked: boolean) => void;
+  },
+  isSelectionEnabled: boolean,
+): CphTableHeadSelectAll | undefined {
+  if (!isSelectionEnabled) {
+    return undefined;
+  }
+  const allSelected = table.getIsAllRowsSelected();
+  const someSelected = table.getIsSomeRowsSelected();
+  return {
+    columnId: SELECT_COLUMN_ID,
+    checked: allSelected,
+    indeterminate: someSelected && !allSelected,
+    onChange: (checked) => table.toggleAllRowsSelected(checked),
+  };
+}
+
+/** Renders the column cells for one row. */
+function SimpleTableCells<T>({
+  row,
+  columns,
+}: Readonly<{ row: T; columns: readonly CphSimpleTableColumn<T>[] }>) {
+  return (
+    <>
+      {columns.map((column) => {
+        const value: ReactNode = column.accessor
+          ? column.accessor(row)
+          : ((row as Record<string, unknown>)[column.id] as ReactNode);
+        return (
+          <Cell
+            key={column.id}
+            columnId={column.id}
+            {...(column.meta?.numeric === undefined ? {} : { numeric: column.meta.numeric })}
+            {...(column.align === undefined ? {} : { align: column.align })}
+          >
+            {value}
+          </Cell>
+        );
+      })}
+    </>
+  );
+}
+
+/** One table row, including the optional selection checkbox. */
+function SimpleTableRow<T extends RowData & { id: string | number }>({
+  row,
+  columns,
+  isSelectionEnabled,
+}: Readonly<{
+  row: Row<CphTableFeatures, T>;
+  columns: readonly CphSimpleTableColumn<T>[];
+  isSelectionEnabled: boolean;
+}>) {
+  const isRowSelected = row.getIsSelected();
+  return (
+    <CphTableRow className="cph-table__row" data-selected={isRowSelected ? "true" : undefined}>
+      {isSelectionEnabled ? (
+        <Cell className="cph-table__selection-cell">
+          <input
+            type="checkbox"
+            className="cph-table__checkbox"
+            aria-label={`Select row ${row.id}`}
+            checked={isRowSelected}
+            onChange={() => row.toggleSelected()}
+          />
+        </Cell>
+      ) : null}
+      <SimpleTableCells row={row.original} columns={columns} />
+    </CphTableRow>
+  );
+}
+
+/** Renders the table body, or the empty state when there are no rows. */
+function SimpleTableBody<T extends RowData & { id: string | number }>({
+  rows,
+  columns,
+  isSelectionEnabled,
+}: Readonly<{
+  rows: readonly Row<CphTableFeatures, T>[];
+  columns: readonly CphSimpleTableColumn<T>[];
+  isSelectionEnabled: boolean;
+}>) {
+  if (rows.length === 0) {
+    return (
+      <CphTableEmpty
+        message="No results"
+        visibleColumnCount={columns.length + (isSelectionEnabled ? 1 : 0)}
+      />
+    );
+  }
+  return (
+    <tbody>
+      {rows.map((row) => (
+        <SimpleTableRow
+          key={row.id}
+          row={row}
+          columns={columns}
+          isSelectionEnabled={isSelectionEnabled}
+        />
+      ))}
+    </tbody>
+  );
+}
+
 /**
  * Generic simple data table: consumer-supplied columns/rows with TanStack
  * sorting, checkbox selection, and cursor pagination — rendered through the
@@ -162,197 +396,34 @@ export function CphSimpleTable<T extends { id: string | number }>({
   const isSortControlled = sortDescriptor !== undefined || onSortChange !== undefined;
   const isSelectionControlled = selectedKeys !== undefined || onSelectionChange !== undefined;
 
-  const tanstackColumns = () => {
-    const helper = cphColumnHelper<T>();
-    const built: ColumnDef<CphTableFeatures, T, unknown>[] = [];
-
-    if (isSelectionEnabled) {
-      built.push(
-        helper.display({
-          id: SELECT_COLUMN_ID,
-          header: "",
-          meta: { widthClass: "select" },
-        }),
-      );
-    }
-
-    for (const column of columns) {
-      const sortable = column.allowsSorting ?? Boolean(column.sortValue ?? column.accessor);
-      const meta: CphColumnMeta = {
-        ...(column.align ? { align: column.align } : undefined),
-        ...(column.meta ?? undefined),
-      };
-
-      if (!sortable) {
-        built.push(
-          helper.display({
-            id: column.id,
-            header: toCellText(column.header),
-            ...(meta ? { meta } : {}),
-          }),
-        );
-        continue;
-      }
-
-      const accessorFn = (row: T): unknown =>
-        column.sortValue
-          ? column.sortValue(row)
-          : column.accessor
-            ? column.accessor(row)
-            : undefined;
-
-      built.push(
-        helper.accessor(accessorFn, {
-          id: column.id,
-          header: toCellText(column.header),
-          enableSorting: true,
-          ...(meta ? { meta } : {}),
-        }),
-      );
-    }
-
-    return built;
-  };
-
   const table = useCphTable<T, TableState<CphTableFeatures>>({
     data: rows,
-    columns: tanstackColumns(),
+    columns: buildTanstackColumns(columns, isSelectionEnabled),
     getRowId: (row) => String(row.id),
     enableSortingRemoval: false,
     ...(selectionMode === "single" ? { enableMultiRowSelection: false } : {}),
-    ...(isSortControlled
-      ? {
-          sorting: {
-            controlled: true,
-            value: sortDescriptor
-              ? [
-                  {
-                    id: String(sortDescriptor.column),
-                    desc: sortDescriptor.direction === "descending",
-                  },
-                ]
-              : [],
-            onChange: (updater) => {
-              const next = typeof updater === "function" ? updater(table.state.sorting) : updater;
-              const nextDescriptor: SortDescriptor | undefined = next[0]
-                ? { column: next[0].id, direction: next[0].desc ? "descending" : "ascending" }
-                : undefined;
-              if (nextDescriptor) {
-                onSortChange?.(nextDescriptor);
-              }
-            },
-          } satisfies StateSlice<SortingState>,
-        }
-      : {
-          sorting: {
-            controlled: false,
-            initialValue: defaultSortDescriptor
-              ? [
-                  {
-                    id: String(defaultSortDescriptor.column),
-                    desc: defaultSortDescriptor.direction === "descending",
-                  },
-                ]
-              : [],
-          } satisfies StateSlice<SortingState>,
-        }),
-    ...(isSelectionControlled
-      ? {
-          rowSelection: {
-            controlled: true,
-            value: selectionToState(selectedKeys, rows),
-            onChange: (updater) => {
-              const next =
-                typeof updater === "function" ? updater(table.state.rowSelection) : updater;
-              onSelectionChange?.(selectionToKeys(next, rows));
-            },
-          } satisfies StateSlice<RowSelectionState>,
-        }
-      : {
-          rowSelection: {
-            controlled: false,
-            initialValue: selectionToState(defaultSelectedKeys, rows),
-          } satisfies StateSlice<RowSelectionState>,
-        }),
+    sorting: buildSortingSlice(
+      isSortControlled,
+      sortDescriptor,
+      defaultSortDescriptor,
+      onSortChange,
+    ),
+    rowSelection: buildSelectionSlice(
+      isSelectionControlled,
+      selectedKeys,
+      defaultSelectedKeys,
+      rows,
+      onSelectionChange,
+    ),
   });
 
   const renderedRows = table.getRowModel().rows;
-  const isEmpty = renderedRows.length === 0;
-  const allSelected = table.getIsAllRowsSelected();
-  const someSelected = table.getIsSomeRowsSelected();
-
-  const selectAll: CphTableHeadSelectAll | undefined = isSelectionEnabled
-    ? {
-        columnId: SELECT_COLUMN_ID,
-        checked: allSelected,
-        indeterminate: someSelected && !allSelected,
-        onChange: (checked) => {
-          table.toggleAllRowsSelected(checked);
-        },
-      }
-    : undefined;
-
-  const content = isEmpty ? (
-    <CphTableEmpty
-      message="No results"
-      visibleColumnCount={columns.length + (isSelectionEnabled ? 1 : 0)}
-    />
-  ) : (
-    <tbody>
-      {renderedRows.map((row) => {
-        const rowId = row.id;
-        const isRowSelected = row.getIsSelected();
-        return (
-          <CphTableRow
-            key={rowId}
-            className="cph-table__row"
-            data-selected={isRowSelected ? "true" : undefined}
-          >
-            {isSelectionEnabled && (
-              <Cell className="cph-table__selection-cell">
-                <input
-                  type="checkbox"
-                  className="cph-table__checkbox"
-                  aria-label={`Select row ${rowId}`}
-                  checked={isRowSelected}
-                  onChange={() => row.toggleSelected()}
-                />
-              </Cell>
-            )}
-            {columns.map((column) => {
-              const value: ReactNode = column.accessor
-                ? column.accessor(row.original)
-                : ((row.original as Record<string, unknown>)[column.id] as ReactNode);
-              return (
-                <Cell
-                  key={column.id}
-                  columnId={column.id}
-                  {...(column.meta?.numeric === undefined ? {} : { numeric: column.meta.numeric })}
-                  {...(column.align === undefined ? {} : { align: column.align })}
-                >
-                  {value}
-                </Cell>
-              );
-            })}
-          </CphTableRow>
-        );
-      })}
-    </tbody>
-  );
-
-  const showPagination =
-    pagination !== undefined &&
-    (pagination.onNextPage !== undefined ||
-      pagination.onPreviousPage !== undefined ||
-      pagination.hasNextPage !== undefined ||
-      pagination.hasPreviousPage !== undefined ||
-      pagination.startCursor !== undefined ||
-      pagination.endCursor !== undefined);
+  const selectAll = buildSelectAll(table, isSelectionEnabled);
 
   const dataTableProps = {
     table,
     showSummary: false,
-    className: className ? `cph-table-simple ${className}` : "cph-table-simple",
+    className: dataTableClassName(className),
     ...(ariaLabel !== undefined ? { tableLabel: ariaLabel } : {}),
   };
 
@@ -360,9 +431,13 @@ export function CphSimpleTable<T extends { id: string | number }>({
     <>
       <CphDataTable {...dataTableProps}>
         <CphTableHead table={table} {...(selectAll === undefined ? {} : { selectAll })} />
-        {content}
+        <SimpleTableBody
+          rows={renderedRows}
+          columns={columns}
+          isSelectionEnabled={isSelectionEnabled}
+        />
       </CphDataTable>
-      {showPagination && pagination ? (
+      {hasPaginationControls(pagination) && pagination ? (
         <CphCursorPagination {...paginationSpreadProps(pagination)} />
       ) : null}
     </>

@@ -141,6 +141,16 @@ function toError(cause: unknown): Error {
 interface CphPdfDocumentHostProps extends Omit<CphPdfViewerProps, "engine" | "plugins"> {}
 
 /**
+ * Keeps only defined entries so optional props can be forwarded without
+ * assigning explicit `undefined` (required by `exactOptionalPropertyTypes`).
+ */
+function definedProps<T extends object>(values: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(values).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+}
+
+/**
  * Opens the source through EmbedPDF's document registry and publishes the
  * lifecycle to the Colophon context. Rendered inside `<Viewer>` so the
  * registry exists.
@@ -165,8 +175,6 @@ function CphPdfDocumentHost({
 }: Readonly<CphPdfDocumentHostProps>) {
   const annotationAdapterProps =
     annotationAdapter === undefined ? {} : { adapter: annotationAdapter };
-  const zoomProps = zoom === undefined ? {} : { zoom };
-  const onZoomChangeProps = onZoomChange === undefined ? {} : { onZoomChange };
   const documents = useDocuments();
   const [status, setStatus] = useState<CphPdfViewerStatus>("loading");
   const [error, setError] = useState<Error | null>(null);
@@ -305,20 +313,19 @@ function CphPdfDocumentHost({
       {status === "ready" && documentId ? (
         <CphPdfContext.Provider value={contextValue}>
           <DocumentScope id={documentId}>
-            <CphPdfPageStateProvider
-              {...(page === undefined ? {} : { page })}
-              {...(onPageChange === undefined ? {} : { onPageChange })}
-            >
+            <CphPdfPageStateProvider {...definedProps({ page, onPageChange })}>
               <CphPdfAnnotationsProvider {...annotationAdapterProps}>
                 <CphPdfViewerPrefsProvider
-                  {...(density === undefined ? {} : { density })}
-                  {...(onDensityChange === undefined ? {} : { onDensityChange })}
-                  {...(theme === undefined ? {} : { theme })}
-                  {...(onThemeChange === undefined ? {} : { onThemeChange })}
-                  {...zoomProps}
-                  {...onZoomChangeProps}
-                  {...(minZoom === undefined ? {} : { minZoom })}
-                  {...(maxZoom === undefined ? {} : { maxZoom })}
+                  {...definedProps({
+                    density,
+                    onDensityChange,
+                    theme,
+                    onThemeChange,
+                    zoom,
+                    onZoomChange,
+                    minZoom,
+                    maxZoom,
+                  })}
                 >
                   {children}
                 </CphPdfViewerPrefsProvider>

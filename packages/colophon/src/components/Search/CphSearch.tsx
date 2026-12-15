@@ -46,6 +46,43 @@ export interface CphSearchProps {
 
 const DEFAULT_PLACEHOLDER = "Search concepts, sources, people…";
 
+/** Clamp a result index into the valid range for `count` results. */
+function clampResultIndex(count: number, index: number): number {
+  return Math.min(Math.max(index, 0), count - 1);
+}
+
+interface SearchKeyHandlers {
+  results: readonly CphSearchResult[] | undefined;
+  activeResultIndex: number;
+  onActiveResultIndexChange?: (index: number) => void;
+  onResultSelect?: (result: CphSearchResult) => void;
+}
+
+/** Arrow/Enter navigation for the results list. */
+function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>, handlers: SearchKeyHandlers) {
+  const { results, activeResultIndex, onActiveResultIndexChange, onResultSelect } = handlers;
+  if (!results) {
+    return;
+  }
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    onActiveResultIndexChange?.(clampResultIndex(results.length, activeResultIndex + 1));
+    return;
+  }
+  if (event.key === "ArrowUp") {
+    event.preventDefault();
+    onActiveResultIndexChange?.(clampResultIndex(results.length, activeResultIndex - 1));
+    return;
+  }
+  if (event.key === "Enter") {
+    const target = results[activeResultIndex];
+    if (target) {
+      event.preventDefault();
+      onResultSelect?.(target);
+    }
+  }
+}
+
 /**
  * Colophon search: field + clear + live count + results (attached or
  * external). Presentational only — the consumer owns query state and the
@@ -93,21 +130,12 @@ export function CphSearch({
     results !== undefined;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "ArrowDown" && results) {
-      event.preventDefault();
-      const nextIndex = Math.min(activeResultIndex + 1, results.length - 1);
-      onActiveResultIndexChange?.(nextIndex);
-    } else if (event.key === "ArrowUp" && results) {
-      event.preventDefault();
-      const prevIndex = Math.max(activeResultIndex - 1, 0);
-      onActiveResultIndexChange?.(prevIndex);
-    } else if (event.key === "Enter" && results) {
-      const target = results[activeResultIndex];
-      if (target) {
-        event.preventDefault();
-        onResultSelect?.(target);
-      }
-    }
+    handleSearchKeyDown(event, {
+      results,
+      activeResultIndex,
+      ...(onActiveResultIndexChange ? { onActiveResultIndexChange } : {}),
+      ...(onResultSelect ? { onResultSelect } : {}),
+    });
   };
 
   const handleClear = () => {
