@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { usePdfViewer } from "../../pdf/context";
 import { usePdfPageState } from "../../pdf/pageStateContext";
+import { useCphPdfZoom } from "../../pdf/viewerPrefsContext";
 import { createMockStageState, type MockStageState } from "../../test/mockViewer";
 import { CphPdfViewer } from "./CphPdfViewer";
 
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => {
     // Assigned a fresh object by `beforeEach` before any test renders.
     stageState: null as unknown as MockStageState,
     goToPage: vi.fn<(index: number) => void>(),
+    zoomTo: vi.fn<(zoom: number) => void>(),
     interaction: {
       hasTool: vi.fn(() => true),
       registerTool: vi.fn(() => () => {}),
@@ -27,20 +29,36 @@ const mocks = vi.hoisted(() => {
       getActiveToolId: vi.fn(() => "pointer"),
     },
     interactionState: { activeToolId: "pointer" as string | null, tools: [] as unknown[] },
+    // When set, the mocked `Viewer` invokes `renderError` with this cause
+    // instead of rendering the children.
+    bootCause: null as unknown,
   };
 });
 
 vi.mock("@embedpdf/react", () => ({
-  Viewer: ({ children }: { children?: ReactNode }) => children,
+  Viewer: ({
+    children,
+    renderError,
+  }: {
+    children?: ReactNode;
+    renderError?: (cause: unknown) => ReactNode;
+  }) => {
+    if (mocks.bootCause !== null) {
+      return renderError ? renderError(mocks.bootCause) : children;
+    }
+    return children;
+  },
   useDocuments: () => mocks.documents,
   DocumentScope: ({ children }: { children?: ReactNode }) => children,
   isCancelled: () => false,
   useStage: () => ({
     goToPage: mocks.goToPage,
     getCurrentPageIndex: () => mocks.stageState?.currentPageIndex ?? 0,
+    getZoomLevel: () => mocks.stageState?.zoomLevel ?? 1,
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
     zoomBy: vi.fn(),
+    zoomTo: mocks.zoomTo,
   }),
   useStageState: (select?: (state: unknown) => unknown) =>
     select ? select(mocks.stageState) : mocks.stageState,
@@ -104,13 +122,20 @@ function PageProbe() {
   return <p data-testid="viewer-page">page {page}</p>;
 }
 
+function ZoomProbe() {
+  const { zoom } = useCphPdfZoom();
+  return <p data-testid="viewer-zoom">{Math.round(zoom * 100)}%</p>;
+}
+
 describe("CphPdfViewer", () => {
   beforeEach(() => {
+    mocks.bootCause = null;
     mocks.open.mockReset();
     mocks.documents.getOrder.mockReset();
     mocks.documents.getOrder.mockReturnValue([]);
     mocks.documents.close.mockReset();
     mocks.goToPage.mockReset();
+    mocks.zoomTo.mockReset();
     mocks.stageState = createMockStageState();
     mocks.interactionState.activeToolId = "pointer";
     mocks.interaction.activateTool.mockClear();
@@ -168,6 +193,56 @@ describe("CphPdfViewer", () => {
     // The failure is announced once, by the alert — the polite status region
     // must not change its text, or screen readers would double-announce.
     expect(screen.getByRole("status")).toHaveTextContent("Opening document…");
+  });
+
+  it("renders the boot error when the engine cannot start", () => {
+    mocks.bootCause = new Error("engine exploded");
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The PDF viewer could not start: engine exploded",
+    );
+  });
+
+  it("treats a locked document as an error and closes it", async () => {
+    mocks.open.mockResolvedValue({
+      document: { id: "doc-locked", status: "locked" as const },
+    });
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This document is password-protected.",
+    );
+    expect(mocks.documents.close).toHaveBeenCalledWith("doc-locked");
+  });
+
+  it("fails a document that errored", async () => {
+    mocks.open.mockResolvedValue({
+      document: { id: "doc-err", status: "error" as const, error: { message: "boom" } },
+    });
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("boom");
+    expect(mocks.documents.close).toHaveBeenCalledWith("doc-err");
+  });
+
+  it("reports a non-Error rejection via toError", async () => {
+    mocks.open.mockRejectedValue("kaboom");
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("kaboom");
+  });
+
+  it("reports an object rejection with a message via toError", async () => {
+    mocks.open.mockRejectedValue({ message: "obj boom" });
+
+    render(<CphPdfViewer source="/docs/basic.pdf" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("obj boom");
   });
 
   it("closes the previous document and returns to loading when the source changes", async () => {
@@ -268,6 +343,32 @@ describe("CphPdfViewer", () => {
     rerender(tree(2));
 
     expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it("threads the controlled zoom prop through to the stage and reports changes back", async () => {
+    mocks.open.mockResolvedValue({ document: readyDocument });
+    const onZoomChange = vi.fn();
+
+    const tree = (zoom: number) => (
+      <CphPdfViewer source="/docs/basic.pdf" zoom={zoom} onZoomChange={onZoomChange}>
+        <ZoomProbe />
+      </CphPdfViewer>
+    );
+
+    const { rerender } = render(tree(1.5));
+    expect(await screen.findByTestId("viewer-zoom")).toHaveTextContent("150%");
+    // Controlled mount: the viewer pushed the stage to 150%.
+    await waitFor(() => expect(mocks.zoomTo).toHaveBeenCalledWith(1.5));
+    mocks.zoomTo.mockClear();
+
+    // The stage zooms on its own (pinch/wheel in real life); the owner hears
+    // about it through onZoomChange and the prop snaps the stage back.
+    mocks.stageState = createMockStageState({ zoomLevel: 1.25 });
+    rerender(tree(1.5));
+
+    expect(onZoomChange).toHaveBeenCalledWith(1.25);
+    await waitFor(() => expect(mocks.zoomTo).toHaveBeenCalledWith(1.5));
+    expect(screen.getByTestId("viewer-zoom")).toHaveTextContent("150%");
   });
 
   it("threads density/theme props to the viewer shell", async () => {

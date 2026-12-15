@@ -303,6 +303,101 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Zoom slider — a React Aria slider whose level bubble appears on hover,
+   drag, and keyboard focus. The track keeps a tall hit area; the rail and the
+   fill are cut to a hairline through their backgrounds. */
+.cph-pdf-zoom-slider {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  width: 8rem;
+  min-width: 4rem;
+  color: var(--cph-ink-soft);
+}
+
+.cph-pdf-zoom-slider__track {
+  position: relative;
+  flex: 1;
+  height: 1.25rem;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.cph-pdf-zoom-slider__track::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cph-ink) 16%, transparent);
+}
+
+.cph-pdf-zoom-slider__fill {
+  border-radius: 999px;
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - 1px),
+    var(--cph-ink) calc(50% - 1px),
+    var(--cph-ink) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+.cph-pdf-zoom-slider__thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--cph-paper-raised);
+  border-radius: 999px;
+  background: var(--cph-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cph-ink) 30%, transparent);
+  cursor: grab;
+  outline: none;
+}
+
+.cph-pdf-zoom-slider__thumb[data-dragging] {
+  cursor: grabbing;
+}
+
+.cph-pdf-zoom-slider__thumb[data-focus-visible] {
+  outline: 2px solid var(--cph-ink);
+  outline-offset: 2px;
+}
+
+.cph-pdf-zoom-slider__bubble {
+  position: absolute;
+  bottom: calc(100% + 0.375rem);
+  left: 50%;
+  padding: 0.0625rem 0.375rem;
+  border-radius: var(--cph-radius-sm);
+  background: var(--cph-ink);
+  color: var(--cph-paper-raised);
+  font-size: var(--cph-pdf-type);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cph-pdf-leading);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 0.125rem);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.cph-pdf-zoom-slider__thumb[data-hovered] .cph-pdf-zoom-slider__bubble,
+.cph-pdf-zoom-slider__thumb[data-dragging] .cph-pdf-zoom-slider__bubble,
+.cph-pdf-zoom-slider__thumb[data-focus-visible] .cph-pdf-zoom-slider__bubble {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cph-pdf-zoom-slider__bubble {
+    transition: none;
+  }
+}
+
 /* Theme toggle. */
 .cph-pdf-theme-toggle {
   min-height: 2rem;

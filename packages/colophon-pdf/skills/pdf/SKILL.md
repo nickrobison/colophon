@@ -46,6 +46,15 @@ import { CphPdfViewer, CphPdfStage, InMemoryAdapter } from "@nickrobison/colopho
 
 Controlled state: pass `annotations` + `onAnnotationsChange` instead.
 
+## Controlled zoom
+
+Zoom is a factor (`1` = 100%). To own it, pass `zoom` + `onZoomChange` to the
+viewer; while `zoom` is set the prop is the truth and the stage follows it.
+`useCphPdfZoom()` (inside the viewer) returns `{ zoom, setZoom, zoomIn,
+zoomOut, canZoomIn, canZoomOut, minZoom, maxZoom }` for a custom toolbar.
+`CphPdfZoom` (buttons) and `CphPdfZoomSlider` (slider with a level bubble) both
+drive the same prefs, so a viewer can mix them.
+
 ## Anti-patterns
 
 - Do NOT import `@embedpdf/*` types from consumer code; use `CphPdfAnnotation` /

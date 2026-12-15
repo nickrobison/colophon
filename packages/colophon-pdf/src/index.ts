@@ -10,6 +10,10 @@ export {
 } from "./components/CphPdfToolGroup/CphPdfToolGroup";
 export { CphPdfZoom, type CphPdfZoomProps } from "./components/CphPdfZoom/CphPdfZoom";
 export {
+  CphPdfZoomSlider,
+  type CphPdfZoomSliderProps,
+} from "./components/CphPdfZoomSlider/CphPdfZoomSlider";
+export {
   CphPdfRotate,
   type CphPdfRotateProps,
   type CphPdfRotation,
@@ -45,10 +49,12 @@ export { CphPdfPageStateProvider, type CphPdfPageStateProviderProps } from "./pd
 export {
   CphPdfViewerPrefsContext,
   useCphPdfViewerPrefs,
+  useCphPdfZoom,
   type CphPdfDensityPreset,
   type CphPdfTheme,
   type CphPdfTool,
   type CphPdfViewerPrefs,
+  type CphPdfZoomController,
 } from "./pdf/viewerPrefsContext";
 export { CphPdfViewerPrefsProvider, type CphPdfViewerPrefsProviderProps } from "./pdf/viewerPrefs";
 export { toCphPdfOpenSource, type CphPdfDocumentSource } from "./pdf/source";

@@ -138,6 +138,32 @@ subtree:
   (`useAnnotation`, `useAnnotationState`, `useComments`, `useCommentThreads`, …)
 - `usePdfPageState` — current page, page count, navigation
 - `useCphPdfViewerPrefs` — tool, zoom, density, theme prefs
+- `useCphPdfZoom` — zoom slice only (`zoom`, `setZoom`, `zoomIn`/`zoomOut`,
+  `canZoomIn`/`canZoomOut`, `minZoom`/`maxZoom`) for an app-owned zoom control
+
+## Controlled zoom
+
+`CphPdfViewer` can own the zoom through a controlled `zoom` prop (a factor,
+`1` = 100%). Pair it with `onZoomChange`, which fires whenever the user moves
+the stage on their own (buttons, pinch, wheel):
+
+```tsx
+const [zoom, setZoom] = useState(1);
+
+<CphPdfViewer source={source} zoom={zoom} onZoomChange={setZoom}>
+  <div className="cph-pdf-toolbar" role="toolbar" aria-label="Document tools">
+    <CphPdfZoom />
+    <CphPdfZoomSlider />
+  </div>
+  <CphPdfStage layoutMode="single" />
+</CphPdfViewer>;
+```
+
+While `zoom` is set the prop is the truth: the stage follows it, and
+`zoomIn`/`zoomOut` compute the next round level from it instead of stepping the
+stage behind the owner's back. Omit `zoom` for the uncontrolled default, where
+the stage stays the source of truth. `minZoom`/`maxZoom` (defaults `0.75` and
+`1.5`) gate the ± buttons, the slider's ends, and the can-zoom flags.
 
 ## Components
 
@@ -148,6 +174,7 @@ subtree:
 | `CphPdfToolGroup`   | Read / Highlight / Comment tool switching.        |
 | `CphPdfSearch`      | Query, debounce, hits → results, jump.            |
 | `CphPdfZoom`        | Out / in / level readout with bounds.             |
+| `CphPdfZoomSlider`  | Discrete slider with a hover/drag level bubble.   |
 | `CphPdfDensity`     | Comfortable / compact / dense.                    |
 | `CphPdfThemeToggle` | Light / dark.                                     |
 | `CphPdfPageNav`     | Previous / next + live indicator.                 |

@@ -64,6 +64,16 @@ export interface CphPdfViewerProps {
   theme?: CphPdfTheme;
   /** Controlled: fired with the new theme when the user toggles it. */
   onThemeChange?: (theme: CphPdfTheme) => void;
+  /**
+   * Controlled zoom as a factor (1 = 100%), paired with
+   * {@link CphPdfViewerProps.onZoomChange}. While set, the stage follows this
+   * value and app-owned zoom controls read it through `useCphPdfViewerPrefs`
+   * or `useCphPdfZoom`. Omit for the uncontrolled default, where the stage owns
+   * the zoom.
+   */
+  zoom?: number;
+  /** Fired with the stage's new zoom (factor) whenever it changes after mount. */
+  onZoomChange?: (zoom: number) => void;
   /** Zoom floor (factor) below which zoom-out is disabled. Default `0.75`. */
   minZoom?: number;
   /** Zoom ceiling (factor) at which zoom-in is disabled. Default `1.5`. */
@@ -126,22 +136,9 @@ function toError(cause: unknown): Error {
   return new Error(String(cause));
 }
 
-interface CphPdfDocumentHostProps {
-  source: CphPdfDocumentSource;
-  onReady?: (documents: DocumentsCapability) => void;
-  onError?: (error: Error) => void;
-  page?: number;
-  onPageChange?: (page: number) => void;
-  density?: CphPdfDensityPreset;
-  onDensityChange?: (density: CphPdfDensityPreset) => void;
-  theme?: CphPdfTheme;
-  onThemeChange?: (theme: CphPdfTheme) => void;
-  minZoom?: number;
-  maxZoom?: number;
-  children?: ReactNode;
-  className?: string;
-  annotationAdapter?: CphPdfAnnotationAdapter;
-}
+// The document host opens the source itself; it does not take the engine
+// or plugins (the document's stage plugins are used).
+interface CphPdfDocumentHostProps extends Omit<CphPdfViewerProps, "engine" | "plugins"> {}
 
 /**
  * Opens the source through EmbedPDF's document registry and publishes the
@@ -158,6 +155,8 @@ function CphPdfDocumentHost({
   onDensityChange,
   theme,
   onThemeChange,
+  zoom,
+  onZoomChange,
   minZoom,
   maxZoom,
   children,
@@ -166,6 +165,8 @@ function CphPdfDocumentHost({
 }: Readonly<CphPdfDocumentHostProps>) {
   const annotationAdapterProps =
     annotationAdapter === undefined ? {} : { adapter: annotationAdapter };
+  const zoomProps = zoom === undefined ? {} : { zoom };
+  const onZoomChangeProps = onZoomChange === undefined ? {} : { onZoomChange };
   const documents = useDocuments();
   const [status, setStatus] = useState<CphPdfViewerStatus>("loading");
   const [error, setError] = useState<Error | null>(null);
@@ -314,6 +315,8 @@ function CphPdfDocumentHost({
                   {...(onDensityChange === undefined ? {} : { onDensityChange })}
                   {...(theme === undefined ? {} : { theme })}
                   {...(onThemeChange === undefined ? {} : { onThemeChange })}
+                  {...zoomProps}
+                  {...onZoomChangeProps}
                   {...(minZoom === undefined ? {} : { minZoom })}
                   {...(maxZoom === undefined ? {} : { maxZoom })}
                 >
@@ -354,6 +357,8 @@ export function CphPdfViewer({
   onDensityChange,
   theme,
   onThemeChange,
+  zoom,
+  onZoomChange,
   minZoom,
   maxZoom,
   children,
@@ -380,6 +385,8 @@ export function CphPdfViewer({
         {...(onDensityChange === undefined ? {} : { onDensityChange })}
         {...(theme === undefined ? {} : { theme })}
         {...(onThemeChange === undefined ? {} : { onThemeChange })}
+        {...(zoom === undefined ? {} : { zoom })}
+        {...(onZoomChange === undefined ? {} : { onZoomChange })}
         {...(minZoom === undefined ? {} : { minZoom })}
         {...(maxZoom === undefined ? {} : { maxZoom })}
         {...(className === undefined ? {} : { className })}

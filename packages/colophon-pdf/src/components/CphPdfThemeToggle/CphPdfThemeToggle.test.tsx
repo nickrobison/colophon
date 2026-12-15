@@ -7,23 +7,14 @@ import { createMockStageState, type MockStageState } from "../../test/mockViewer
 import { CphPdfThemeToggle } from "./CphPdfThemeToggle";
 
 const mocks = vi.hoisted(() => ({
+  stage: { zoomIn: vi.fn(), zoomOut: vi.fn(), zoomBy: vi.fn() },
   stageState: null as unknown as MockStageState,
-  interactionState: { activeToolId: "pointer" as string | null, tools: [] as unknown[] },
 }));
 
-vi.mock("@embedpdf/react", () => ({
-  useStage: () => ({ zoomIn: vi.fn(), zoomOut: vi.fn(), zoomBy: vi.fn() }),
-  useStageState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.stageState) : mocks.stageState,
-  useInteraction: () => ({
-    hasTool: vi.fn(() => true),
-    registerTool: vi.fn(() => () => {}),
-    activateTool: vi.fn(),
-    getActiveToolId: vi.fn(() => "pointer"),
-  }),
-  useInteractionState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.interactionState) : mocks.interactionState,
-}));
+vi.mock("@embedpdf/react", async () => {
+  const { embedPdfReactMock } = await import("../../test/embedPdfReact");
+  return embedPdfReactMock(mocks);
+});
 
 function renderToggle(props: Record<string, unknown> = {}) {
   const { container } = render(

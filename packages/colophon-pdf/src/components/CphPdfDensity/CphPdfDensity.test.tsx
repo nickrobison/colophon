@@ -7,24 +7,18 @@ import { CphPdfViewerPrefsProvider } from "../../pdf/viewerPrefs";
 import { createMockStageState, type MockStageState } from "../../test/mockViewer";
 import { CphPdfDensity } from "./CphPdfDensity";
 
-const mocks = vi.hoisted(() => ({
-  stageState: null as unknown as MockStageState,
-  interactionState: { activeToolId: "pointer" as string | null, tools: [] as unknown[] },
-}));
+const mocks = vi.hoisted(() => {
+  const stage = { zoomIn: vi.fn(), zoomOut: vi.fn(), zoomBy: vi.fn() };
+  return {
+    stage,
+    stageState: null as unknown as MockStageState,
+  };
+});
 
-vi.mock("@embedpdf/react", () => ({
-  useStage: () => ({ zoomIn: vi.fn(), zoomOut: vi.fn(), zoomBy: vi.fn() }),
-  useStageState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.stageState) : mocks.stageState,
-  useInteraction: () => ({
-    hasTool: vi.fn(() => true),
-    registerTool: vi.fn(() => () => {}),
-    activateTool: vi.fn(),
-    getActiveToolId: vi.fn(() => "pointer"),
-  }),
-  useInteractionState: (select?: (state: unknown) => unknown) =>
-    select ? select(mocks.interactionState) : mocks.interactionState,
-}));
+vi.mock("@embedpdf/react", async () => {
+  const { embedPdfReactMock } = await import("../../test/embedPdfReact");
+  return embedPdfReactMock(mocks);
+});
 
 function renderDensity(props: Record<string, unknown> = {}) {
   const { container } = render(

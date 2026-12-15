@@ -1,5 +1,5 @@
 import type { CphDensity } from "@nickrobison/colophon";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 /** The v1 annotation tools (behavior itself lands in plans 08–09). */
 export type CphPdfTool = "read" | "highlight" | "comment";
@@ -38,6 +38,12 @@ export interface CphPdfViewerPrefs {
   setTool: (tool: CphPdfTool) => void;
   /** Current zoom as a factor (1 = 100%). */
   zoom: number;
+  /**
+   * Set the zoom to a factor (1 = 100%). In controlled mode (a `zoom` prop on
+   * `CphPdfViewer`) this reports through `onZoomChange`; otherwise it drives
+   * the stage directly.
+   */
+  setZoom: (zoom: number) => void;
   zoomIn: () => void;
   zoomOut: () => void;
   canZoomIn: boolean;
@@ -63,4 +69,36 @@ export function useCphPdfViewerPrefs(): CphPdfViewerPrefs {
     throw new Error("useCphPdfViewerPrefs must be used inside <CphPdfViewer>.");
   }
   return value;
+}
+
+/** The zoom slice returned by {@link useCphPdfZoom}. */
+export interface CphPdfZoomController {
+  /** Current zoom as a factor (1 = 100%), following a controlled `zoom` prop. */
+  zoom: number;
+  /** Set the zoom to a factor; reports through `onZoomChange` while controlled. */
+  setZoom: (zoom: number) => void;
+  /** Step to the next round level (controlled mode derives it from `zoom`). */
+  zoomIn: () => void;
+  /** Step to the previous round level. */
+  zoomOut: () => void;
+  canZoomIn: boolean;
+  canZoomOut: boolean;
+  /** Zoom bounds (factors) used for the can-zoom flags. */
+  minZoom: number;
+  maxZoom: number;
+}
+
+/**
+ * Reports and changes the viewer's zoom. The controller form of
+ * {@link useCphPdfViewerPrefs}, for an app-owned zoom toolbar: read `zoom`,
+ * drive it with `setZoom`/`zoomIn`/`zoomOut`, and pass `zoom` +
+ * `onZoomChange` to `CphPdfViewer` to persist the level.
+ */
+export function useCphPdfZoom(): CphPdfZoomController {
+  const { zoom, setZoom, zoomIn, zoomOut, canZoomIn, canZoomOut, minZoom, maxZoom } =
+    useCphPdfViewerPrefs();
+  return useMemo(
+    () => ({ zoom, setZoom, zoomIn, zoomOut, canZoomIn, canZoomOut, minZoom, maxZoom }),
+    [zoom, setZoom, zoomIn, zoomOut, canZoomIn, canZoomOut, minZoom, maxZoom],
+  );
 }
