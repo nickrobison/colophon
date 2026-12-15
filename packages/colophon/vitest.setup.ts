@@ -7,6 +7,4 @@ class IntersectionObserverStub {
   unobserve = () => {};
   disconnect = () => {};
 }
-if (window.IntersectionObserver === undefined) {
-  window.IntersectionObserver = IntersectionObserverStub as unknown as typeof IntersectionObserver;
-}
+window.IntersectionObserver ??= IntersectionObserverStub as unknown as typeof IntersectionObserver;

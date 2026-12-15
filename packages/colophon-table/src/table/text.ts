@@ -10,8 +10,13 @@ export function toCellText(value: unknown): string {
   if (value === null || value === undefined) {
     return "";
   }
-  if (typeof value === "object") {
-    return JSON.stringify(value);
+  switch (typeof value) {
+    case "object":
+      return JSON.stringify(value);
+    case "function":
+      return String(value);
+    default:
+      // string | number | boolean | bigint | symbol — all convert safely.
+      return String(value);
   }
-  return String(value);
 }

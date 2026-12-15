@@ -99,7 +99,7 @@ function MatchNavigation({
   );
 }
 
-/** One option row in the results list. */
+/** One result row in the results list. */
 function SearchResultItem({
   result,
   selected,
@@ -111,36 +111,27 @@ function SearchResultItem({
 }>) {
   const disabled = result.disabled === true;
   return (
-    <li
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
-      role="option"
-      aria-selected={selected}
-      aria-disabled={disabled}
-      onClick={() => {
-        if (!disabled) onResultSelect?.(result);
-      }}
-      onKeyDown={(event) => {
-        if ((event.key === "Enter" || event.key === " ") && !disabled) {
-          event.preventDefault();
-          onResultSelect?.(result);
-        }
-      }}
-    >
-      <div
+    <li>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-current={selected ? "true" : undefined}
+        onClick={() => {
+          if (!disabled) onResultSelect?.(result);
+        }}
         className={["cph-search__result", selected ? "cph-search__result--active" : ""]
           .filter(Boolean)
           .join(" ")}
-        aria-current={selected ? "true" : "false"}
       >
         <span className="cph-search__result-label">{result.label}</span>
         {renderExcerpt(result.excerpt)}
         {result.meta ? <span className="cph-search__result-meta">{result.meta}</span> : null}
-      </div>
+      </button>
     </li>
   );
 }
 
-/** Result listbox with the visible (possibly truncated) matches. */
+/** Result list with the visible (possibly truncated) matches. */
 function SearchResultList({
   results,
   shown,
@@ -155,8 +146,7 @@ function SearchResultList({
   onResultSelect?: (result: CphSearchResult) => void;
 }>) {
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
-    <ul className="cph-search__list" role="listbox" aria-label={resultsLabel}>
+    <ul className="cph-search__list" aria-label={resultsLabel}>
       {shown.map((result) => (
         <SearchResultItem
           key={result.id}
@@ -207,6 +197,7 @@ export function CphSearchResults({
   });
 
   const atFirst = activeResultIndex <= 0;
+  const resultSelectProps = onResultSelect === undefined ? {} : { onResultSelect };
   const atLast = activeResultIndex < 0 || activeResultIndex >= results.length - 1;
 
   const showNav = Boolean(onNext) && Boolean(onPrevious) && results.length > 0;
@@ -233,7 +224,7 @@ export function CphSearchResults({
           shown={shown}
           activeResultIndex={activeResultIndex}
           resultsLabel={resultsLabel}
-          {...(onResultSelect === undefined ? {} : { onResultSelect })}
+          {...resultSelectProps}
         />
       ) : null}
     </div>

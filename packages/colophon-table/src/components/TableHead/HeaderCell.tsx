@@ -12,6 +12,9 @@ export interface HeaderCellHeader {
   placeholderId?: string;
 }
 
+/** Sort direction tracked by the table: "asc", "desc", or undefined for unsorted. */
+type SortDirection = "asc" | "desc" | undefined;
+
 /** Minimal column interface for HeaderCell — only the methods we actually call. */
 export interface HeaderCellColumn {
   getCanSort: () => boolean;
@@ -32,7 +35,7 @@ export interface HeaderCellProps {
   /** Whether this column can be sorted. */
   canSort: boolean;
   /** Current sort direction: "asc", "desc", or undefined for unsorted. */
-  sortDirection: "asc" | "desc" | undefined;
+  sortDirection: SortDirection;
   /** Pin state: "start", "end", or undefined. */
   pinned: "start" | "end" | false | undefined;
   /** Whether this column can be pinned. */
@@ -59,7 +62,7 @@ export interface HeaderCellProps {
 /**
  * Sort arrow glyph only — no words like "ascending" in the arrow.
  */
-function SortArrow({ direction }: Readonly<{ direction: "asc" | "desc" | undefined }>) {
+function SortArrow({ direction }: Readonly<{ direction: SortDirection }>) {
   if (direction === "asc")
     return (
       <span className="cph-table__sort-arrow" aria-hidden="true">
@@ -128,9 +131,7 @@ function composeHeaderClassName(
 }
 
 /** Maps a sort direction to the `aria-sort` token (absent when unsorted). */
-function ariaSortValue(
-  direction: "asc" | "desc" | undefined,
-): "ascending" | "descending" | undefined {
+function ariaSortValue(direction: SortDirection): "ascending" | "descending" | undefined {
   if (direction === "asc") return "ascending";
   if (direction === "desc") return "descending";
   return undefined;
@@ -194,6 +195,8 @@ export function HeaderCell({
   // aria-sort: ONLY when sorted — "ascending" / "descending".
   // When unsorted the attribute must be ABSENT from the DOM, never "none".
   const ariaSort = ariaSortValue(sortDirection);
+  const selectAllChangeProps =
+    onSelectAllChange === undefined ? {} : { onChange: onSelectAllChange };
 
   // For placeholder headers, render empty th
   if (header.isPlaceholder) {
@@ -220,7 +223,7 @@ export function HeaderCell({
           <SelectAllCheckbox
             checked={selectAll}
             indeterminate={selectAllIndeterminate}
-            {...(onSelectAllChange === undefined ? {} : { onChange: onSelectAllChange })}
+            {...selectAllChangeProps}
           />
         )}
 
