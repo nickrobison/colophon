@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 
 import { CphSheet } from "./CphSheet";
 
@@ -28,5 +29,18 @@ describe("CphSheet", () => {
     const sheet = document.querySelector(".cph-sheet");
     expect(sheet).not.toBeNull();
     expect(sheet).toHaveClass("cph-sheet", "cph-sheet--right", "cph-test-extra");
+  });
+
+  it("reports onOpenChange and closes the uncontrolled sheet on Escape", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <CphSheet defaultOpen onOpenChange={onOpenChange}>
+        Pane body
+      </CphSheet>,
+    );
+    await user.click(document.body);
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    await waitFor(() => expect(screen.queryByText("Pane body")).not.toBeInTheDocument());
   });
 });
