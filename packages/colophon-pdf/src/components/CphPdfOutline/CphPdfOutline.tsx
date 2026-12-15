@@ -69,7 +69,7 @@ export function CphPdfOutline({
               <CphButton
                 variant="text"
                 className="cph-pdf-outline__entry"
-                onPress={() => void outline.activate(row.item.ref)}
+                onPress={() => outline.activate(row.item.ref)}
               >
                 {row.item.title}
               </CphButton>

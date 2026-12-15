@@ -92,7 +92,7 @@ export function CphPdfSearch({
   useEffect(() => {
     const text = currentQuery.trim();
     if (text.length < minQueryLength) {
-      if (text.length === 0) void search.clear();
+      if (text.length === 0) search.clear();
       return;
     }
     const runSearch = async () => {
@@ -138,21 +138,21 @@ export function CphPdfSearch({
   }));
 
   const handleClear = () => {
-    void search.clear();
+    search.clear();
     setQuery("");
   };
 
   const handleNext = () => {
-    void search.nextHit();
+    search.nextHit();
   };
 
   const handlePrevious = () => {
-    void search.previousHit();
+    search.previousHit();
   };
 
   const handleActiveResultIndexChange = (index: number) => {
     if (index < 0) return;
-    void search.goToHit(index);
+    search.goToHit(index);
   };
 
   const handleResultSelect = (result: CphSearchResult) => {
@@ -161,7 +161,7 @@ export function CphPdfSearch({
     );
     if (hit) {
       // goToHit sets the active highlight; goTo navigates to the page.
-      void search.goToHit(hit);
+      search.goToHit(hit);
       goTo(hit.pageIndex + 1);
     }
     if (clearOnSelect) handleClear();

@@ -36,7 +36,8 @@ export function CphMeter({
 }: Readonly<CphMeterProps>) {
   const abs = Math.abs(value);
   const suffixText = suffix ? ` ${suffix}` : "";
-  const signedText = `${value > 0 ? "+" : ""}${value}${suffixText}`;
+  const sign = value > 0 ? "+" : "";
+  const signedText = `${sign}${value}${suffixText}`;
   const resolvedTone = tone ?? resolveTone(value);
   const resolvedAriaLabel = ariaLabel ?? (typeof label === "string" ? label : signedText);
   const meterClassName = [

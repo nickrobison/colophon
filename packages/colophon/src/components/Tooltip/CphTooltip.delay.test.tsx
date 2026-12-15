@@ -16,7 +16,7 @@ describe("CphTooltip open delay", () => {
     fireEvent.pointerEnter(trigger);
 
     act(() => vi.advanceTimersByTime(299));
-    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole("tooltip")).toBeInTheDocument();

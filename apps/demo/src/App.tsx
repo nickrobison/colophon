@@ -39,7 +39,7 @@ function PageHeading() {
         <h1>The shape of your knowledge.</h1>
         <p>Trace the ideas, people, and evidence moving through your research corpus.</p>
       </div>
-      <div className="cph-period" role="group" aria-label="Select time period">
+      <div className="cph-period" role="toolbar" aria-label="Select time period">
         {["30 days", "Quarter", "All time"].map((p) => (
           <button key={p} type="button" className="cph-period__btn">
             {p}
@@ -101,11 +101,12 @@ function GraphPanel() {
       </div>
       <div className="cph-legend">
         <span>
-          <i className="cph-graph__dot cph-graph__dot--primary" aria-hidden="true" /> Highlighted
-          cluster
+          <i className="cph-graph__dot cph-graph__dot--primary" aria-hidden="true" />
+          {"Highlighted cluster"}
         </span>
         <span>
-          <i className="cph-graph__dot" aria-hidden="true" /> Adjacent concept
+          <i className="cph-graph__dot" aria-hidden="true" />
+          {"Adjacent concept"}
         </span>
       </div>
     </CphPanel>
@@ -168,7 +169,7 @@ function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards
         </>
       }
     >
-      <div className="cph-view-switcher" role="group" aria-label="Choose inquiry layout">
+      <div className="cph-view-switcher" role="toolbar" aria-label="Choose inquiry layout">
         <CphButton variant="text" aria-pressed={view === "cards"} onPress={() => setView("cards")}>
           <CphIcon name="grid" size={16} />
           <span>Cards</span>
@@ -223,7 +224,8 @@ export function App() {
         topBarActions={
           <>
             <span className="cph-sync" aria-live="polite">
-              <i aria-hidden="true" /> Index synced 4m ago
+              <i aria-hidden="true" />
+              {"Index synced 4m ago"}
             </span>
             <CphDensityToggle />
             <CphThemeToggle />

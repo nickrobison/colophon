@@ -518,6 +518,18 @@
 
 .cph-table__mobile-cards {
   display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Sonar S6819: native fieldset replaces role="group"; reset UA defaults. */
+fieldset.cph-table__filter,
+fieldset.cph-table__filter-range {
+  border: 0;
+  min-inline-size: auto;
+  margin: 0;
+  padding: 0;
 }
 
 .cph-table__mobile-card {

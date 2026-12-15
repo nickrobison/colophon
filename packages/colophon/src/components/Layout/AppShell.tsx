@@ -47,8 +47,8 @@ export function CphAppShell({
 
       <main className="cph-main">
         <CphTopBar
-          {...(topBarLeading ? { leading: topBarLeading } : {})}
-          {...(topBarActions ? { actions: topBarActions } : {})}
+          {...(topBarLeading === undefined ? {} : { leading: topBarLeading })}
+          {...(topBarActions === undefined ? {} : { actions: topBarActions })}
         >
           {header}
         </CphTopBar>

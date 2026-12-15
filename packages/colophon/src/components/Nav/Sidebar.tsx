@@ -56,7 +56,7 @@ export function CphSidebar({
         <CphNavMenu
           aria-label={sectionTitle}
           items={navItems}
-          {...(selectedId ? { selectedId } : {})}
+          {...(selectedId === undefined ? {} : { selectedId })}
           onSelect={(id) => {
             setSelectedId(id);
             onSelect?.(id);

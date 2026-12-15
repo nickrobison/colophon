@@ -79,7 +79,7 @@ describe("CphPdfPageNav", () => {
   it("exposes an accessible group label and keyboard-reachable buttons", async () => {
     const user = userEvent.setup();
     renderNav();
-    expect(screen.getByRole("group", { name: "Page navigation" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Page navigation" })).toBeInTheDocument();
 
     // With Previous disabled at page 1, Tab lands on Next — both are real
     // buttons, so keyboard paging stays reachable (stage-native keyboard

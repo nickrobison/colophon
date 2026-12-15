@@ -194,7 +194,7 @@ function CphPdfDocumentHost({
 
   // The latest open attempt lives here so the retry handler (an event, not an
   // effect) can kick off a fresh attempt without holding stale closures.
-  const openRef = useRef<() => void>(() => {});
+  const openRef = useRef<() => Promise<void>>(() => Promise.resolve());
 
   // Defer the open off the synchronous effect body so state only ever changes
   // from async completions (or the retry event handler). `open` resets to

@@ -192,19 +192,19 @@ export function CphPdfAnnotationsProvider({
   useAnnotationEvent(
     (capability) => capability.onCreated,
     () => {
-      void refresh();
+      refresh();
     },
   );
   useAnnotationEvent(
     (capability) => capability.onUpdated,
     () => {
-      void refresh();
+      refresh();
     },
   );
   useAnnotationEvent(
     (capability) => capability.onDeleted,
     () => {
-      void refresh();
+      refresh();
     },
   );
 

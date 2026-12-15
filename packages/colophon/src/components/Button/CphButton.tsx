@@ -16,10 +16,16 @@ export function CphButton({
   loadingText,
   ...rest
 }: Readonly<CphButtonProps>) {
+  const classNames = ["cph-btn", `cph-btn--${variant}`];
+  if (isLoading) {
+    classNames.push("cph-btn--loading");
+  }
+  if (className) {
+    classNames.push(className);
+  }
   const baseProps: Record<string, unknown> = {
     ...rest,
-    className:
-      `cph-btn cph-btn--${variant} ${isLoading ? "cph-btn--loading" : ""} ${className}`.trim(),
+    className: classNames.join(" "),
   };
   if (rest.isDisabled || isLoading) {
     baseProps.isDisabled = true;

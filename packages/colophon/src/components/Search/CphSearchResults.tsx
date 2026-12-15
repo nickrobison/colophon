@@ -88,14 +88,14 @@ function MatchNavigation({
   previousLabel: string;
 }>) {
   return (
-    <div className="cph-search__nav" role="group" aria-label={resultsLabel}>
+    <nav className="cph-search__nav" aria-label={resultsLabel}>
       <CphButton variant="nav" isDisabled={atFirst} onPress={onPrevious} aria-label={previousLabel}>
         <ChevronUp size={16} aria-hidden={true} />
       </CphButton>
       <CphButton variant="nav" isDisabled={atLast} onPress={onNext} aria-label={nextLabel}>
         <ChevronDown size={16} aria-hidden={true} />
       </CphButton>
-    </div>
+    </nav>
   );
 }
 

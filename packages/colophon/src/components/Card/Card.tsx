@@ -36,8 +36,10 @@ export function CphCard({
   defaultExpanded = false,
 }: Readonly<CphCardProps>) {
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const featuredClass = featured ? " cph-card--featured" : "";
+  const actionLabel = expanded ? "Close note" : "Read note";
   return (
-    <article className={`cph-card ${featured ? "cph-card--featured" : ""}`}>
+    <article className={["cph-card", featuredClass].filter(Boolean).join(" ")}>
       <div className="cph-card__folio">
         <span>{id}</span>
         <CphBadge tone={resolveStageTone(stageLabel)}>{stageLabel}</CphBadge>
@@ -56,11 +58,11 @@ export function CphCard({
       <div className="cph-card__footer">
         <Button
           aria-expanded={expanded}
-          aria-label={expanded ? "Close note" : "Read note"}
+          aria-label={actionLabel}
           className="cph-btn cph-btn--text"
           onPress={() => setExpanded((v) => !v)}
         >
-          {expanded ? "Close note" : "Read note"}
+          {actionLabel}
         </Button>
       </div>
       {expanded && (
