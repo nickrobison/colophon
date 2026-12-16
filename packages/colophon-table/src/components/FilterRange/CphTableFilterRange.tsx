@@ -66,9 +66,8 @@ export function CphTableFilterRange({
   };
 
   return (
-    <div
+    <fieldset
       className={`cph-table__filter-range ${className}`}
-      role="group"
       aria-label={accessibleName}
       data-testid="filter-range"
     >
@@ -104,6 +103,6 @@ export function CphTableFilterRange({
         {...(step === undefined ? {} : { step })}
         {...(placeholder?.max === undefined ? {} : { placeholder: placeholder.max })}
       />
-    </div>
+    </fieldset>
   );
 }

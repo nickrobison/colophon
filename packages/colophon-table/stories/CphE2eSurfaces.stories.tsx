@@ -117,7 +117,7 @@ const surfaceFactories = {
 
 type SurfaceName = keyof typeof surfaceFactories;
 
-function E2ESurface({ surface }: { surface: SurfaceName }) {
+function E2ESurface({ surface }: Readonly<{ surface: SurfaceName }>) {
   const Surface = surfaceFactories[surface];
   return <Surface />;
 }

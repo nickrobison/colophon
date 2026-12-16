@@ -8,4 +8,7 @@ export const Orange: StoryObj<typeof CphBadge> = {
   args: { children: "Synthesis", tone: "orange" },
 };
 export const Sage: StoryObj<typeof CphBadge> = { args: { children: "+8.4%", tone: "sage" } };
-export const Error: StoryObj<typeof CphBadge> = { args: { children: "3 urgent", tone: "error" } };
+export const Invalid: StoryObj<typeof CphBadge> = {
+  name: "Error",
+  args: { children: "3 urgent", tone: "error" },
+};

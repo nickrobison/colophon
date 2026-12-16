@@ -90,27 +90,94 @@ export interface UseCphTableStateReturn {
   }>;
 }
 
+/** Applies a TanStack updater-or-value argument to the current state. */
+function resolveUpdater<T>(current: T, updaterOrValue: Updater<T>): T {
+  return typeof updaterOrValue === "function"
+    ? (updaterOrValue as (previous: T) => T)(current)
+    : updaterOrValue;
+}
+
+/** Fully resolved slice: exposed value, change handler, and initial value. */
+interface ResolvedSlice<T> {
+  readonly value: T;
+  readonly onChange: OnChangeFn<T>;
+  readonly initialValue: T | undefined;
+}
+
 /**
- * Resolves a slice to its controlled value, consumer change handler, and initial value.
+ * Resolves one controlled/uncontrolled slice.
  *
- * @returns `[controlledValue, consumerChangeHandler, initialValue]` where exactly one of
- * `controlledValue`/`consumerChangeHandler` or `initialValue` is defined per slice.
+ * Controlled slices yield the consumer's value and handler. Uncontrolled
+ * slices own internal state seeded from `initialValue`, falling back to
+ * `defaultInitial`.
  */
-function resolveSlice<T>(
+function useResolvedSlice<T>(
   slice: StateSlice<T> | undefined,
   defaultInitial: T,
-): [
-  controlledValue: T | undefined,
-  consumerChangeHandler: OnChangeFn<T> | undefined,
-  initialValue: T | undefined,
-] {
-  if (!slice) {
-    return [undefined, undefined, defaultInitial];
+): ResolvedSlice<T> {
+  const [internalValue, setInternalValue] = useState<T>(() =>
+    slice?.controlled === false ? (slice.initialValue ?? defaultInitial) : defaultInitial,
+  );
+
+  const internalOnChange: OnChangeFn<T> = (updaterOrValue) => {
+    setInternalValue((current) => resolveUpdater(current, updaterOrValue));
+  };
+
+  if (slice?.controlled === true) {
+    return { value: slice.value, onChange: slice.onChange, initialValue: undefined };
   }
-  if (slice.controlled) {
-    return [slice.value, slice.onChange, undefined];
+
+  return {
+    value: internalValue,
+    onChange: internalOnChange,
+    initialValue:
+      slice?.controlled === false ? (slice.initialValue ?? defaultInitial) : defaultInitial,
+  };
+}
+
+/**
+ * Normalizes an expansion update so at most one row stays expanded.
+ *
+ * `true` means "expand all rows" in TanStack; normalize it to collapsed so the
+ * single-row guarantee holds no matter how the update arrives.
+ */
+function collapseToSingleRow(next: ExpandedState): ExpandedState {
+  if (next === true) {
+    return {};
   }
-  return [undefined, undefined, slice.initialValue ?? defaultInitial];
+  if (typeof next !== "object" || next === null) {
+    return next;
+  }
+  const record: Record<string, boolean> = next;
+  const expandedKeys = Object.keys(record).filter((key) => record[key]);
+  if (expandedKeys.length <= 1) {
+    return next;
+  }
+  const lastKey = expandedKeys.at(-1);
+  return lastKey === undefined ? next : { [lastKey]: true };
+}
+
+/** Expansion slice: controlled yields to the consumer, uncontrolled enforces one open row. */
+function useExpandedSlice(
+  slice: StateSlice<ExpandedState> | undefined,
+): ResolvedSlice<ExpandedState> {
+  const [internalValue, setInternalValue] = useState<ExpandedState>(() =>
+    slice?.controlled === false ? (slice.initialValue ?? {}) : {},
+  );
+
+  const internalOnChange: OnChangeFn<ExpandedState> = (updaterOrValue) => {
+    setInternalValue((current) => collapseToSingleRow(resolveUpdater(current, updaterOrValue)));
+  };
+
+  if (slice?.controlled === true) {
+    return { value: slice.value, onChange: slice.onChange, initialValue: undefined };
+  }
+
+  return {
+    value: internalValue,
+    onChange: internalOnChange,
+    initialValue: slice?.controlled === false ? (slice.initialValue ?? {}) : {},
+  };
 }
 
 /**
@@ -138,214 +205,65 @@ function resolveSlice<T>(
  * ```
  */
 export function useCphTableState(options: UseCphTableStateOptions = {}): UseCphTableStateReturn {
-  const {
-    sorting,
-    columnFilters,
-    columnVisibility,
-    columnPinning,
-    rowSelection,
-    expanded,
-    pagination,
-  } = options;
-
-  // Uncontrolled internal state (only used when slice is uncontrolled)
-  const [_internalSorting, setInternalSorting] = useState<SortingState>(() =>
-    sorting?.controlled === false ? (sorting.initialValue ?? []) : [],
-  );
-  const [_internalColumnFilters, setInternalColumnFilters] = useState<ColumnFiltersState>(() =>
-    columnFilters?.controlled === false ? (columnFilters.initialValue ?? []) : [],
-  );
-  const [_internalColumnVisibility, setInternalColumnVisibility] = useState<ColumnVisibilityState>(
-    () => (columnVisibility?.controlled === false ? (columnVisibility.initialValue ?? {}) : {}),
-  );
-  const [_internalColumnPinning, setInternalColumnPinning] = useState<ColumnPinningState>(() =>
-    columnPinning?.controlled === false
-      ? (columnPinning.initialValue ?? { start: [], end: [] })
-      : { start: [], end: [] },
-  );
-  const [_internalRowSelection, setInternalRowSelection] = useState<RowSelectionState>(() =>
-    rowSelection?.controlled === false ? (rowSelection.initialValue ?? {}) : {},
-  );
-  const [_internalExpanded, setInternalExpanded] = useState<ExpandedState>(() =>
-    expanded?.controlled === false ? (expanded.initialValue ?? {}) : {},
-  );
-  const [_internalPagination, setInternalPagination] = useState<PaginationState>(() =>
-    pagination?.controlled === false
-      ? (pagination.initialValue ?? { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE })
-      : { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE },
-  );
-
-  // Resolve each slice: controlled value, consumer handler, initial value
-  const [controlledSorting, consumerOnSortingChange, initialSorting] = resolveSlice(sorting, []);
-
-  const [controlledColumnFilters, consumerOnColumnFiltersChange, initialColumnFilters] =
-    resolveSlice(columnFilters, []);
-
-  const [controlledColumnVisibility, consumerOnColumnVisibilityChange, initialColumnVisibility] =
-    resolveSlice(columnVisibility, {});
-
-  const [controlledColumnPinning, consumerOnColumnPinningChange, initialColumnPinning] =
-    resolveSlice(columnPinning, { start: [], end: [] });
-
-  const [controlledRowSelection, consumerOnRowSelectionChange, initialRowSelection] = resolveSlice(
-    rowSelection,
+  const sortingSlice = useResolvedSlice<SortingState>(options.sorting, []);
+  const columnFiltersSlice = useResolvedSlice<ColumnFiltersState>(options.columnFilters, []);
+  const columnVisibilitySlice = useResolvedSlice<ColumnVisibilityState>(
+    options.columnVisibility,
     {},
   );
+  const columnPinningSlice = useResolvedSlice<ColumnPinningState>(options.columnPinning, {
+    start: [],
+    end: [],
+  });
+  const rowSelectionSlice = useResolvedSlice<RowSelectionState>(options.rowSelection, {});
+  const expandedSlice = useExpandedSlice(options.expanded);
+  const paginationSlice = useResolvedSlice<PaginationState>(options.pagination, {
+    pageIndex: 0,
+    pageSize: DEFAULT_PAGE_SIZE,
+  });
 
-  const [controlledExpanded, consumerOnExpandedChange, initialExpanded] = resolveSlice(
-    expanded,
-    {},
-  );
-
-  const [controlledPagination, consumerOnPaginationChange, initialPagination] = resolveSlice(
-    pagination,
-    { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE },
-  );
-
-  // Internal setters for uncontrolled slices (stable callbacks)
-  const internalOnSortingChange = (updaterOrValue: Updater<SortingState>) => {
-    setInternalSorting((current: SortingState) =>
-      typeof updaterOrValue === "function" ? updaterOrValue(current) : updaterOrValue,
-    );
-  };
-
-  const internalOnColumnFiltersChange = (updaterOrValue: Updater<ColumnFiltersState>) => {
-    setInternalColumnFilters((current: ColumnFiltersState) =>
-      typeof updaterOrValue === "function" ? updaterOrValue(current) : updaterOrValue,
-    );
-  };
-
-  const internalOnColumnVisibilityChange = (updaterOrValue: Updater<ColumnVisibilityState>) => {
-    setInternalColumnVisibility((current: ColumnVisibilityState) =>
-      typeof updaterOrValue === "function" ? updaterOrValue(current) : updaterOrValue,
-    );
-  };
-
-  const internalOnColumnPinningChange = (updaterOrValue: Updater<ColumnPinningState>) => {
-    setInternalColumnPinning((current: ColumnPinningState) =>
-      typeof updaterOrValue === "function" ? updaterOrValue(current) : updaterOrValue,
-    );
-  };
-
-  const internalOnRowSelectionChange = (updaterOrValue: Updater<RowSelectionState>) => {
-    setInternalRowSelection((current: RowSelectionState) =>
-      typeof updaterOrValue === "function" ? updaterOrValue(current) : updaterOrValue,
-    );
-  };
-
-  // Internal setter for expansion with single-row enforcement
-  const internalOnExpandedChange = (updaterOrValue: Updater<ExpandedState>) => {
-    setInternalExpanded((current: ExpandedState) => {
-      const next = typeof updaterOrValue === "function" ? updaterOrValue(current) : updaterOrValue;
-
-      // `true` means "expand all rows" in TanStack — normalize to collapsed so
-      // the single-row guarantee holds no matter how the update arrives.
-      if (next === true) return {};
-      if (typeof next === "object" && next !== null) {
-        const record = next as Record<string, boolean>;
-        const keys = Object.keys(record);
-        const trueKeys = keys.filter((k) => record[k]);
-        if (trueKeys.length > 1) {
-          const lastKey = trueKeys[trueKeys.length - 1];
-          if (lastKey !== undefined) {
-            const singleExpansion: Record<string, boolean> = {};
-            singleExpansion[lastKey] = true;
-            return singleExpansion;
-          }
-        }
-      }
-      return next;
-    });
-  };
-
-  const internalOnPaginationChange = (updaterOrValue: Updater<PaginationState>) => {
-    setInternalPagination((current) =>
-      typeof updaterOrValue === "function" ? updaterOrValue(current) : updaterOrValue,
-    );
-  };
-
-  // Build the return object with conditional spreads to satisfy exactOptionalPropertyTypes.
   // Controlled slices expose consumer values; uncontrolled slices expose the
   // hook-owned values so updates through the internal handlers are visible
   // to TanStack on the next render.
   const state = {
-    ...(sorting?.controlled === true && controlledSorting !== undefined
-      ? { sorting: controlledSorting }
-      : {}),
-    ...(sorting?.controlled === false || sorting === undefined
-      ? { sorting: _internalSorting }
-      : {}),
-    ...(columnFilters?.controlled === true && controlledColumnFilters !== undefined
-      ? { columnFilters: controlledColumnFilters }
-      : {}),
-    ...(columnFilters?.controlled === false || columnFilters === undefined
-      ? { columnFilters: _internalColumnFilters }
-      : {}),
-    ...(columnVisibility?.controlled === true && controlledColumnVisibility !== undefined
-      ? { columnVisibility: controlledColumnVisibility }
-      : {}),
-    ...(columnVisibility?.controlled === false || columnVisibility === undefined
-      ? { columnVisibility: _internalColumnVisibility }
-      : {}),
-    ...(columnPinning?.controlled === true && controlledColumnPinning !== undefined
-      ? { columnPinning: controlledColumnPinning }
-      : {}),
-    ...(columnPinning?.controlled === false || columnPinning === undefined
-      ? { columnPinning: _internalColumnPinning }
-      : {}),
-    ...(rowSelection?.controlled === true && controlledRowSelection !== undefined
-      ? { rowSelection: controlledRowSelection }
-      : {}),
-    ...(rowSelection?.controlled === false || rowSelection === undefined
-      ? { rowSelection: _internalRowSelection }
-      : {}),
-    ...(expanded?.controlled === true && controlledExpanded !== undefined
-      ? { expanded: controlledExpanded }
-      : {}),
-    ...(expanded?.controlled === false || expanded === undefined
-      ? { expanded: _internalExpanded }
-      : {}),
-    ...(pagination?.controlled === true && controlledPagination !== undefined
-      ? { pagination: controlledPagination }
-      : {}),
-    ...(pagination?.controlled === false || pagination === undefined
-      ? { pagination: _internalPagination }
-      : {}),
+    sorting: sortingSlice.value,
+    columnFilters: columnFiltersSlice.value,
+    columnVisibility: columnVisibilitySlice.value,
+    columnPinning: columnPinningSlice.value,
+    rowSelection: rowSelectionSlice.value,
+    expanded: expandedSlice.value,
+    pagination: paginationSlice.value,
   };
 
   const initialState = {
-    ...(initialSorting !== undefined ? { sorting: initialSorting } : {}),
-    ...(initialColumnFilters !== undefined ? { columnFilters: initialColumnFilters } : {}),
-    ...(initialColumnVisibility !== undefined ? { columnVisibility: initialColumnVisibility } : {}),
-    ...(initialColumnPinning !== undefined ? { columnPinning: initialColumnPinning } : {}),
-    ...(initialRowSelection !== undefined ? { rowSelection: initialRowSelection } : {}),
-    ...(initialExpanded !== undefined ? { expanded: initialExpanded } : {}),
-    ...(initialPagination !== undefined ? { pagination: initialPagination } : {}),
+    ...(sortingSlice.initialValue === undefined ? {} : { sorting: sortingSlice.initialValue }),
+    ...(columnFiltersSlice.initialValue === undefined
+      ? {}
+      : { columnFilters: columnFiltersSlice.initialValue }),
+    ...(columnVisibilitySlice.initialValue === undefined
+      ? {}
+      : { columnVisibility: columnVisibilitySlice.initialValue }),
+    ...(columnPinningSlice.initialValue === undefined
+      ? {}
+      : { columnPinning: columnPinningSlice.initialValue }),
+    ...(rowSelectionSlice.initialValue === undefined
+      ? {}
+      : { rowSelection: rowSelectionSlice.initialValue }),
+    ...(expandedSlice.initialValue === undefined ? {} : { expanded: expandedSlice.initialValue }),
+    ...(paginationSlice.initialValue === undefined
+      ? {}
+      : { pagination: paginationSlice.initialValue }),
   };
 
   return {
     state,
-    ...(sorting?.controlled === true && consumerOnSortingChange !== undefined
-      ? { onSortingChange: consumerOnSortingChange }
-      : { onSortingChange: internalOnSortingChange }),
-    ...(columnFilters?.controlled === true && consumerOnColumnFiltersChange !== undefined
-      ? { onColumnFiltersChange: consumerOnColumnFiltersChange }
-      : { onColumnFiltersChange: internalOnColumnFiltersChange }),
-    ...(columnVisibility?.controlled === true && consumerOnColumnVisibilityChange !== undefined
-      ? { onColumnVisibilityChange: consumerOnColumnVisibilityChange }
-      : { onColumnVisibilityChange: internalOnColumnVisibilityChange }),
-    ...(columnPinning?.controlled === true && consumerOnColumnPinningChange !== undefined
-      ? { onColumnPinningChange: consumerOnColumnPinningChange }
-      : { onColumnPinningChange: internalOnColumnPinningChange }),
-    ...(rowSelection?.controlled === true && consumerOnRowSelectionChange !== undefined
-      ? { onRowSelectionChange: consumerOnRowSelectionChange }
-      : { onRowSelectionChange: internalOnRowSelectionChange }),
-    ...(expanded?.controlled === true && consumerOnExpandedChange !== undefined
-      ? { onExpandedChange: consumerOnExpandedChange }
-      : { onExpandedChange: internalOnExpandedChange }),
-    ...(pagination?.controlled === true && consumerOnPaginationChange !== undefined
-      ? { onPaginationChange: consumerOnPaginationChange }
-      : { onPaginationChange: internalOnPaginationChange }),
+    onSortingChange: sortingSlice.onChange,
+    onColumnFiltersChange: columnFiltersSlice.onChange,
+    onColumnVisibilityChange: columnVisibilitySlice.onChange,
+    onColumnPinningChange: columnPinningSlice.onChange,
+    onRowSelectionChange: rowSelectionSlice.onChange,
+    onExpandedChange: expandedSlice.onChange,
+    onPaginationChange: paginationSlice.onChange,
     initialState,
   };
 }

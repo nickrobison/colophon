@@ -19,9 +19,8 @@ export function CphPdfPageNav({ className }: Readonly<CphPdfPageNavProps>) {
   const atEnd = noDocument || page >= pageCount;
 
   return (
-    <div
+    <nav
       className={["cph-pdf-page-nav", className].filter(Boolean).join(" ")}
-      role="group"
       aria-label="Page navigation"
     >
       <CphButton
@@ -43,6 +42,6 @@ export function CphPdfPageNav({ className }: Readonly<CphPdfPageNavProps>) {
       >
         <ChevronRight size={16} aria-hidden={true} />
       </CphButton>
-    </div>
+    </nav>
   );
 }

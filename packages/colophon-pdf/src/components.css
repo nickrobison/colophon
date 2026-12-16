@@ -270,6 +270,14 @@
   color: var(--cph-ink);
 }
 
+/* Sonar S6819: native fieldset replaces role="group"; reset UA defaults. */
+fieldset.cph-pdf-zoom {
+  border: 0;
+  min-inline-size: auto;
+  margin: 0;
+  padding: 0;
+}
+
 /* Zoom — minus / level / plus with a polite-live readout. */
 .cph-pdf-zoom {
   display: inline-flex;

@@ -58,12 +58,14 @@ export function CphTableFilterMultiSelect({
     .filter((option) => value.includes(option.value))
     .map((option) => option.label);
 
-  const triggerText =
-    selectedLabels.length === 0
-      ? placeholder
-      : selectedLabels.length <= 2
-        ? selectedLabels.join(", ")
-        : `${selectedLabels.length} selected`;
+  let triggerText: string;
+  if (selectedLabels.length === 0) {
+    triggerText = placeholder;
+  } else if (selectedLabels.length <= 2) {
+    triggerText = selectedLabels.join(", ");
+  } else {
+    triggerText = `${selectedLabels.length} selected`;
+  }
 
   const handleSelectionChange = (selection: Selection) => {
     onValueChange?.(selectionToStrings(selection, options));

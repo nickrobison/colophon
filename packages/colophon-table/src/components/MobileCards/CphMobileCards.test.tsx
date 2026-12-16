@@ -22,7 +22,7 @@ describe("CphMobileCards", () => {
   it("renders mobile cards container with cph-table__mobile-cards class", () => {
     render(<CphMobileCards rows={defaultRows} />);
     expect(screen.getByTestId("mobile-cards")).toHaveClass("cph-table__mobile-cards");
-    expect(screen.getByTestId("mobile-cards")).toHaveAttribute("role", "list");
+    expect(screen.getByTestId("mobile-cards").tagName).toBe("UL");
   });
 
   it("renders each row as a card", () => {

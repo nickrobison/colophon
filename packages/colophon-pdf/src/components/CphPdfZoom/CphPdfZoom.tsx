@@ -54,11 +54,7 @@ export function CphPdfZoom({ minZoom, maxZoom, step, className }: Readonly<CphPd
   };
 
   return (
-    <div
-      className={["cph-pdf-zoom", className].filter(Boolean).join(" ")}
-      role="group"
-      aria-label="Zoom"
-    >
+    <fieldset className={["cph-pdf-zoom", className].filter(Boolean).join(" ")} aria-label="Zoom">
       <CphButton
         variant="nav"
         aria-label="Zoom out"
@@ -78,6 +74,6 @@ export function CphPdfZoom({ minZoom, maxZoom, step, className }: Readonly<CphPd
       >
         <Plus size={16} aria-hidden={true} />
       </CphButton>
-    </div>
+    </fieldset>
   );
 }

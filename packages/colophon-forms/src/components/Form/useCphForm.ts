@@ -66,6 +66,65 @@ export interface UseCphFormResult<TValues> {
   autosave: CphAutosaveResult;
 }
 
+/** Appends a message to an existing field/summary entry, space-separated. */
+function appendFieldMessage(
+  fieldErrors: Map<string, unknown[]>,
+  name: string,
+  error: unknown,
+): void {
+  fieldErrors.set(name, [...(fieldErrors.get(name) ?? []), error].flat());
+}
+
+/** Normalizes a non-global validator result into a form error. */
+function normalizeFormResult(result: unknown): unknown {
+  return typeof result === "object" && result !== null && "form" in result
+    ? { form: (result as { form: unknown }).form, fields: {} }
+    : result;
+}
+
+/** Records one field (or root) error from a global validation error. */
+function appendGlobalFieldError(
+  name: string,
+  error: unknown,
+  formError: unknown,
+  formErrors: unknown[],
+  fieldErrors: Map<string, unknown[]>,
+): void {
+  if (name !== "") {
+    appendFieldMessage(fieldErrors, name, error);
+    return;
+  }
+  // Root issues must not create a phantom field that cannot clear on edits.
+  const mirroredInForm =
+    formError !== undefined &&
+    formError !== null &&
+    typeof formError === "object" &&
+    Object.hasOwn(formError, "");
+  if (!mirroredInForm) {
+    formErrors.push({ fields: { "": error } });
+  }
+}
+
+/** Flattens one validator result into the form and field error collections. */
+function appendValidationErrors(
+  result: unknown,
+  formErrors: unknown[],
+  fieldErrors: Map<string, unknown[]>,
+): void {
+  if (!isGlobalFormValidationError(result)) {
+    formErrors.push(normalizeFormResult(result));
+    return;
+  }
+  if (result.form) {
+    formErrors.push(result.form);
+  }
+  for (const [name, error] of Object.entries(result.fields ?? {})) {
+    if (error) {
+      appendGlobalFieldError(name, error, result.form, formErrors, fieldErrors);
+    }
+  }
+}
+
 function composeSubmitValidators<TValues>(
   schema: FormValidateOrFn<TValues>,
   inline: FormValidateOrFn<TValues>,
@@ -79,32 +138,13 @@ function composeSubmitValidators<TValues>(
         ? context.formApi.parseValuesWithSchema(validator)
         : validator(context),
     );
-    if (!results.some(Boolean)) return undefined;
+    const failures = results.filter(Boolean);
+    if (failures.length === 0) return undefined;
 
     const formErrors: unknown[] = [];
     const fieldErrors = new Map<string, unknown[]>();
-    for (const result of results) {
-      if (!result) continue;
-      if (isGlobalFormValidationError(result)) {
-        if (result.form) formErrors.push(result.form);
-        for (const [name, error] of Object.entries(result.fields ?? {})) {
-          if (!error) continue;
-          // Root issues must not create a phantom field that cannot clear on edits.
-          if (name === "") {
-            const mirroredInForm =
-              result.form && typeof result.form === "object" && Object.hasOwn(result.form, "");
-            if (!mirroredInForm) formErrors.push({ fields: { "": error } });
-          } else {
-            fieldErrors.set(name, [...(fieldErrors.get(name) ?? []), error].flat());
-          }
-        }
-      } else {
-        formErrors.push(
-          typeof result === "object" && "form" in result
-            ? { form: result.form, fields: {} }
-            : result,
-        );
-      }
+    for (const result of failures) {
+      appendValidationErrors(result, formErrors, fieldErrors);
     }
     return {
       form: formErrors.length ? formErrors : undefined,

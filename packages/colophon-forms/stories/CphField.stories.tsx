@@ -20,7 +20,8 @@ export const Default: S = {
   },
 };
 
-export const Error: S = {
+export const Invalid: S = {
+  name: "Error",
   args: { validate: (v: string) => (v.length < 3 ? "Too short." : true) },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);

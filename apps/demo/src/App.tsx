@@ -103,11 +103,11 @@ function GraphPanel() {
       <div className="cph-legend">
         <span>
           <i className="cph-graph__dot cph-graph__dot--primary" aria-hidden="true" />
-          Highlighted cluster
+          {"Highlighted cluster"}
         </span>
         <span>
           <i className="cph-graph__dot" aria-hidden="true" />
-          Adjacent concept
+          {"Adjacent concept"}
         </span>
       </div>
     </CphPanel>
@@ -226,7 +226,7 @@ export function App() {
           <>
             <span className="cph-sync" aria-live="polite">
               <i aria-hidden="true" />
-              Index synced 4m ago
+              {"Index synced 4m ago"}
             </span>
             <CphNotificationCenter />
             <CphToaster />

@@ -3,7 +3,8 @@ import type { ReactElement, ReactNode } from "react";
 import {
   FieldError,
   Label,
-  Radio,
+  RadioButton,
+  RadioField,
   RadioGroup,
   Text,
   type RadioGroupProps,
@@ -38,22 +39,24 @@ export function CphRadio(props: Readonly<CphRadioProps>): ReactElement {
           </Text>
         )}
         {options.map((option) => (
-          <Radio key={option.value} value={option.value} className="cph-choice">
-            {({ isSelected }) => (
-              <>
-                <span
-                  className={`cph-choice__mark cph-choice__mark--radio${
-                    isSelected ? " cph-choice__mark--selected" : ""
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="cph-choice__label">{option.label}</span>
-                {option.description && (
-                  <span className="cph-choice__description">{option.description}</span>
-                )}
-              </>
-            )}
-          </Radio>
+          <RadioField key={option.value} value={option.value}>
+            <RadioButton className="cph-choice">
+              {({ isSelected }) => (
+                <>
+                  <span
+                    className={`cph-choice__mark cph-choice__mark--radio${
+                      isSelected ? " cph-choice__mark--selected" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="cph-choice__label">{option.label}</span>
+                  {option.description && (
+                    <span className="cph-choice__description">{option.description}</span>
+                  )}
+                </>
+              )}
+            </RadioButton>
+          </RadioField>
         ))}
         {/* FieldError registers on the group's aria-describedby, but renders
             only while React Aria considers the group invalid, so a supplied

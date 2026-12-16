@@ -1,15 +1,16 @@
 import { TriangleAlert } from "lucide-react";
 import { useId, type ReactElement, type ReactNode } from "react";
 import {
-  Checkbox,
+  CheckboxButton,
+  CheckboxField,
   Text,
-  type CheckboxProps,
-  type CheckboxRenderProps,
+  type CheckboxButtonRenderProps,
+  type CheckboxFieldProps,
 } from "react-aria-components";
 
 import { composeClassName } from "../../utils/composeClassName";
 
-export interface CphCheckboxProps extends Omit<CheckboxProps, "children"> {
+export interface CphCheckboxProps extends Omit<CheckboxFieldProps, "children"> {
   label: string;
   help?: string;
   errorMessage?: ReactNode;
@@ -17,10 +18,10 @@ export interface CphCheckboxProps extends Omit<CheckboxProps, "children"> {
 
 export function CphCheckbox(props: Readonly<CphCheckboxProps>): ReactElement {
   const { label, help, errorMessage, className, ...rest } = props;
-  // Checkbox has no description slot, so help and error are wired through
-  // aria-describedby with stable IDs. They are merged with any caller-supplied
-  // value rather than replacing it, and the error is omitted from the
-  // description while React Aria is already announcing it via role="alert".
+  // CheckboxField wires help and error through aria-describedby with stable
+  // IDs. They are merged with any caller-supplied value rather than replacing
+  // it, and the error is omitted from the description while React Aria is
+  // already announcing it via role="alert".
   const helpId = useId();
   const errorId = useId();
   const describedBy =
@@ -34,17 +35,18 @@ export function CphCheckbox(props: Readonly<CphCheckboxProps>): ReactElement {
 
   return (
     <div>
-      <Checkbox
+      <CheckboxField
         {...rest}
         {...(errorMessage === undefined ? {} : { isInvalid: true })}
         {...(describedBy === undefined ? {} : { "aria-describedby": describedBy })}
-        className={composeClassName<CheckboxRenderProps>(
-          "cph-choice cph-choice--checkbox",
-          className,
-        )}
       >
-        {({ isSelected }) => (
-          <>
+        <CheckboxButton
+          className={composeClassName<CheckboxButtonRenderProps>(
+            "cph-choice cph-choice--checkbox",
+            className,
+          )}
+        >
+          {({ isSelected }) => (
             <span className="cph-choice__input-wrap">
               <span
                 className={`cph-choice__mark cph-choice__mark--checkbox${
@@ -54,9 +56,9 @@ export function CphCheckbox(props: Readonly<CphCheckboxProps>): ReactElement {
               />
               <span className="cph-choice__label">{label}</span>
             </span>
-          </>
-        )}
-      </Checkbox>
+          )}
+        </CheckboxButton>
+      </CheckboxField>
       {help && (
         <Text id={helpId} className="cph-field__help">
           {help}

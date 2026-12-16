@@ -1,7 +1,7 @@
 /** @packageDocumentation Mobile stacked card layout for table rows. */
 
 import type { HTMLAttributes, ReactNode } from "react";
-import { Checkbox } from "react-aria-components";
+import { CheckboxButton, CheckboxField } from "react-aria-components";
 
 import { composeClassName } from "../../utils/composeClassName";
 
@@ -29,33 +29,33 @@ export function CphMobileCard({
   actions,
 }: Readonly<CphMobileCardProps>) {
   return (
-    <article
+    <li
       className="cph-table__mobile-card"
       data-selected={isSelected}
       data-cph-table="mobile-card"
       data-testid={`mobile-card-${id}`}
-      role="listitem"
     >
       {(onSelectionChange !== undefined || actions) && (
         <div className="cph-table__mobile-card-header">
           {onSelectionChange !== undefined ? (
-            <Checkbox
+            <CheckboxField
               isSelected={isSelected}
               onChange={(selected) => onSelectionChange(id, selected)}
-              className="cph-table__mobile-select"
               aria-label={`Select row ${id}`}
-            />
+            >
+              <CheckboxButton className="cph-table__mobile-select" />
+            </CheckboxField>
           ) : null}
           {actions && <div className="cph-table__mobile-card-actions">{actions}</div>}
         </div>
       )}
       <div className="cph-table__mobile-card-content">{children}</div>
       {secondary && <div className="cph-table__mobile-card-secondary">{secondary}</div>}
-    </article>
+    </li>
   );
 }
 
-export interface CphMobileCardsProps extends HTMLAttributes<HTMLDivElement> {
+export interface CphMobileCardsProps extends HTMLAttributes<HTMLUListElement> {
   /** Array of row data to render as cards. */
   rows: Array<{
     id: string;
@@ -91,12 +91,11 @@ export function CphMobileCards({
   })();
 
   return (
-    <div
+    <ul
       {...props}
       className={rootClassName}
       data-cph-table="mobile-cards"
       data-testid="mobile-cards"
-      role="list"
       aria-label="Table rows as cards"
     >
       {rows.map((row) => (
@@ -112,6 +111,6 @@ export function CphMobileCards({
         </CphMobileCard>
       ))}
       {children}
-    </div>
+    </ul>
   );
 }

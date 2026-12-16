@@ -1,7 +1,7 @@
 /** @packageDocumentation Pure pinned-column offset computation. */
 
 import type { ColumnPinningPosition } from "@tanstack/react-table";
-import { createContext, useContext } from "react";
+import { createContext, type CSSProperties, useContext } from "react";
 
 /**
  * Minimal structural interface for a leaf header used by offset computation.
@@ -37,6 +37,22 @@ export interface PinnedOffsetEntry {
 }
 
 /**
+ * Inline style that pins a cell to its computed start or end edge offset.
+ */
+export function pinnedCellStyle(
+  pinned: ColumnPinningPosition | undefined,
+  offset: PinnedOffsetEntry | undefined,
+): CSSProperties | undefined {
+  if (pinned === undefined || offset === undefined) {
+    return undefined;
+  }
+  if (pinned === "start") {
+    return { left: `${offset.left}px` };
+  }
+  return { left: "auto", right: `${offset.right ?? 0}px` };
+}
+
+/**
  * Computes sticky offsets for pinned leaf headers.
  *
  * Walks visible leaf headers in order, accumulating `header.getSize()` for
@@ -65,7 +81,7 @@ export function computePinnedOffsets(
   let runningRight = 0;
   for (let index = headers.length - 1; index >= 0; index -= 1) {
     const header = headers[index];
-    if (header === undefined || header.column.getIsPinned() !== "end") {
+    if (header?.column.getIsPinned() !== "end") {
       continue;
     }
 

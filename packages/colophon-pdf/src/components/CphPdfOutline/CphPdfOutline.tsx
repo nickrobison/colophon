@@ -69,7 +69,7 @@ export function CphPdfOutline({
               <CphButton
                 variant="text"
                 className="cph-pdf-outline__entry"
-                onPress={() => void outline.activate(row.item.ref)}
+                onPress={() => outline.activate(row.item.ref)}
               >
                 {row.item.title}
               </CphButton>
@@ -82,6 +82,7 @@ export function CphPdfOutline({
               role="treeitem"
               aria-level={row.depth + 1}
               aria-expanded={row.hasChildren ? row.expanded : undefined}
+              aria-selected={isCurrent}
               aria-current={isCurrent ? "page" : undefined}
             >
               {content}
@@ -91,6 +92,19 @@ export function CphPdfOutline({
       </ul>
     </nav>
   );
+
+  let body: ReactNode;
+  if (isCollapsed) {
+    body = null;
+  } else if (failed) {
+    body = <p className="cph-pdf-outline__empty">Outline unavailable.</p>;
+  } else if (loading) {
+    body = <p className="cph-pdf-outline__empty">Loading outline…</p>;
+  } else if (empty) {
+    body = <p className="cph-pdf-outline__empty">{NO_OUTLINE_MESSAGE}</p>;
+  } else {
+    body = tree;
+  }
 
   return (
     <aside
@@ -108,15 +122,7 @@ export function CphPdfOutline({
           {isCollapsed ? "Show" : "Hide"}
         </CphButton>
       </div>
-      {isCollapsed ? null : failed ? (
-        <p className="cph-pdf-outline__empty">Outline unavailable.</p>
-      ) : loading ? (
-        <p className="cph-pdf-outline__empty">Loading outline…</p>
-      ) : empty ? (
-        <p className="cph-pdf-outline__empty">{NO_OUTLINE_MESSAGE}</p>
-      ) : (
-        tree
-      )}
+      {isCollapsed ? null : body}
     </aside>
   );
 }

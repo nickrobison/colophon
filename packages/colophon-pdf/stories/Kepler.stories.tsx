@@ -59,7 +59,7 @@ function DocumentStudio() {
           <main
             style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", minHeight: 0 }}
           >
-            <div className="cph-pdf-toolbar" role="group" aria-label="Document tools">
+            <div className="cph-pdf-toolbar" role="toolbar" aria-label="Document tools">
               <CphPdfToolGroup tool={tool} onToolChange={setTool} />
               <CphPdfSearch />
               <CphPdfZoom />

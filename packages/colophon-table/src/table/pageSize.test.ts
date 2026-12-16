@@ -15,7 +15,7 @@ describe("pageSize.ts", () => {
   describe("PAGE_SIZES", () => {
     it("is a const tuple of [8, 12, 20]", () => {
       expect(PAGE_SIZES).toEqual([8, 12, 20]);
-      expect(PAGE_SIZES.length).toBe(3);
+      expect(PAGE_SIZES).toHaveLength(3);
     });
 
     it("is readonly (TypeScript enforces this at compile time)", () => {

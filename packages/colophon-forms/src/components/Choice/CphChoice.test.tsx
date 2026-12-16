@@ -165,7 +165,6 @@ describe("CphRadio", () => {
     render(<CphRadio legend="Choose a plan" name="plan" options={optionsWithDesc} />);
 
     expect(screen.getByText("Good for starters")).toBeVisible();
-    expect(screen.queryByText("Good for starters")).toBeInTheDocument();
   });
 
   it("renders help text when provided; omits when not", () => {

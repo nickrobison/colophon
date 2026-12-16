@@ -33,6 +33,15 @@ export function CphSidebar({
   children,
 }: Readonly<CphSidebarProps>) {
   const [selectedId, setSelectedId] = useState<string | undefined>(defaultSelectedId);
+
+  let noteNode: ReactNode = null;
+  if (note !== undefined) {
+    noteNode = <CphFieldNote index={note.index} quote={note.quote} />;
+    if (note.caption !== undefined) {
+      noteNode = <CphFieldNote index={note.index} quote={note.quote} caption={note.caption} />;
+    }
+  }
+
   return (
     <div className="cph-sidebar__inner">
       <div className="cph-brand">
@@ -47,7 +56,7 @@ export function CphSidebar({
         <CphNavMenu
           aria-label={sectionTitle}
           items={navItems}
-          {...(selectedId ? { selectedId } : {})}
+          {...(selectedId === undefined ? {} : { selectedId })}
           onSelect={(id) => {
             setSelectedId(id);
             onSelect?.(id);
@@ -57,13 +66,7 @@ export function CphSidebar({
 
       {children}
 
-      {note ? (
-        <CphFieldNote
-          index={note.index}
-          quote={note.quote}
-          {...(note.caption ? { caption: note.caption } : {})}
-        />
-      ) : null}
+      {noteNode}
 
       <div className="cph-profile">
         <span className="cph-profile__avatar" aria-hidden="true">
