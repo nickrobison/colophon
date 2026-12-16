@@ -17,7 +17,7 @@
     "test:storybook": "pnpm --filter @nickrobison/colophon test-storybook",
     "storybook:demo": "pnpm --filter @nickrobison/colophon-demo storybook",
     "demo": "pnpm --filter @nickrobison/colophon-demo dev",
-    "validate:skills": "intent validate ./packages"
+    "validate:skills": "intent validate"
   },
   "devDependencies": {
     "@storybook/addon-vitest": "catalog:",

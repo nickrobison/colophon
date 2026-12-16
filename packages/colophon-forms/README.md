@@ -1,0 +1,148 @@
+# @nickrobison/colophon-forms
+
+Colophon forms — labeled fields with focus + error states (red + icon + text).
+
+## Status: in development (unreleased)
+
+This package implements labeled text fields, textareas, choice controls,
+selects, date fields, tabs, form sections, field rows, step indicators, error
+summaries, save indicators, and form actions on top of React Aria Components
+and TanStack Form. It is not yet released; APIs may still change before the
+first publish.
+
+## Peer dependency
+
+This package peer-depends on `@nickrobison/colophon` for its design tokens and
+shared primitives. Import the base layers before the forms component layer:
+
+```ts
+import "@nickrobison/colophon/foundation.css";
+import "@nickrobison/colophon/components.css";
+import "@nickrobison/colophon-forms/components.css";
+```
+
+Install with the base package and React peers:
+
+```sh
+pnpm add @nickrobison/colophon-forms @nickrobison/colophon react react-dom
+```
+
+## Quickstart
+
+`CphForm` wires TanStack Form, the error summary, the save indicator, and the
+form actions. Bind each input with `useCphField`, which adapts Colophon
+validators and spreads the props onto `CphField`.
+
+```tsx
+import {
+  CphField,
+  CphForm,
+  email,
+  required,
+  useCphField,
+  type CphFormApi,
+} from "@nickrobison/colophon-forms";
+
+interface Inquiry {
+  title: string;
+  contact: string;
+}
+
+function TitleField({ form }: Readonly<{ form: CphFormApi<Inquiry> }>) {
+  const title = useCphField(form, "title", {
+    validators: [required("Give the inquiry a title.")],
+  });
+  return <CphField {...title.props} label="Inquiry title" marker="required" />;
+}
+
+function ContactField({ form }: Readonly<{ form: CphFormApi<Inquiry> }>) {
+  const contact = useCphField(form, "contact", {
+    validators: [required(), email("Contact needs an email address.")],
+  });
+  return <CphField {...contact.props} label="Contact email" />;
+}
+
+function InquiryForm() {
+  return (
+    <CphForm<Inquiry>
+      defaultValues={{ title: "", contact: "" }}
+      onSubmit={(values) => console.log(values)}
+    >
+      {(form) => (
+        <>
+          <TitleField form={form} />
+          <ContactField form={form} />
+        </>
+      )}
+    </CphForm>
+  );
+}
+```
+
+`useCphField` wraps raw Colophon validators (`required`, `email`, `range`,
+`minLength`) automatically and validates on blur and on submit by default;
+pass `validateOn: "change"` for change-time validation. `CphForm` also accepts
+`validators` (`onChange`, `onBlur`, `onSubmit`, `onSubmitAsync`) and a `schema`
+for any Standard Schema (such as Zod), applied on submit. Field ids follow the
+`<name>-field` convention so error-summary links resolve without configuration.
+Use `useCphForm` directly when building a custom form layout around the same
+TanStack wiring.
+
+## Autosave
+
+Pass `autosave={{ onSave }}` to `CphForm` to debounce edits and persist them.
+Saves are serialized, pending edits coalesce to the latest values, and a
+rejected save surfaces as the `"error"` state in the save indicator.
+
+```tsx
+<CphForm<Inquiry>
+  defaultValues={{ title: "", contact: "" }}
+  onSubmit={saveInquiry}
+  autosave={{ onSave: (values) => saveInquiry(values) }}
+>
+  {(form) => <TitleField form={form} />}
+</CphForm>
+```
+
+Pair autosave with `explicitSave` for a manual-save form, or use
+`useCphAutosave({ form, onSave, enabled })` directly with `CphSaveIndicator` in
+a custom composition.
+
+## Components
+
+`CphField`, `CphTextarea`, `CphCheckbox`, `CphRadio`, `CphSelect`,
+`CphDateField`, `CphTabs`, `CphForm`, `CphFormSection`, `CphFieldRow`,
+`CphStepIndicator`, `CphErrorSummary`, `CphSaveIndicator`, and `CphFormActions`.
+
+## Storybook
+
+Interactive examples for every component and interaction state live in the
+package Storybook (port 6006):
+
+```sh
+pnpm --filter @nickrobison/colophon-forms storybook
+```
+
+## Scripts
+
+| Script               | Purpose                                               |
+| -------------------- | ----------------------------------------------------- |
+| `build`              | Type-check, then bundle the library with Vite.        |
+| `lint`               | `tsc --noEmit` against the package tsconfig.          |
+| `test`               | Vitest with V8 coverage.                              |
+| `storybook`          | Storybook dev server on port 6006.                    |
+| `build-storybook`    | Static Storybook build.                               |
+| `test-storybook`     | Run story interaction + a11y tests (Firefox, WebKit). |
+| `test:e2e`           | Playwright end-to-end suite.                          |
+| `playwright:install` | Install Firefox + WebKit browsers.                    |
+
+## Conventions
+
+Built on `react-aria-components` and TanStack Form — do not import directly
+from `react-aria` or `react-stately`. Format with the repository's Oxfmt
+configuration. Run the workspace gates before submitting:
+`pnpm run format:check`, `pnpm run lint`, `pnpm run test`, `pnpm run build`.
+
+## License
+
+MIT
