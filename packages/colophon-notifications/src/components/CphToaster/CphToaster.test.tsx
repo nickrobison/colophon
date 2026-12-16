@@ -44,6 +44,8 @@ describe("CphToaster", () => {
   it("renders a close button on each toast by default", async () => {
     render(<CphToaster />);
     notify.info("With close", { id: "toaster-close" });
-    expect(await screen.findByRole("button", { name: "Dismiss toast" })).toBeInTheDocument();
+    const closeButton = await screen.findByRole("button", { name: "Dismiss toast" });
+    expect(closeButton).toBeInTheDocument();
+    expect(closeButton).toHaveClass("cph-toast__close");
   });
 });

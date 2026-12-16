@@ -15,6 +15,7 @@ import {
   CphTable,
   CphThemeToggle,
 } from "@nickrobison/colophon";
+import { CphNotificationCenter, CphToaster } from "@nickrobison/colophon-notifications";
 import { useState } from "react";
 
 import { graphEdges, graphNodes, navItems, rows, signals, topics } from "./data";
@@ -39,7 +40,7 @@ function PageHeading() {
         <h1>The shape of your knowledge.</h1>
         <p>Trace the ideas, people, and evidence moving through your research corpus.</p>
       </div>
-      <div className="cph-period" role="toolbar" aria-label="Select time period">
+      <div className="cph-period" aria-label="Select time period">
         {["30 days", "Quarter", "All time"].map((p) => (
           <button key={p} type="button" className="cph-period__btn">
             {p}
@@ -169,7 +170,7 @@ function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards
         </>
       }
     >
-      <div className="cph-view-switcher" role="toolbar" aria-label="Choose inquiry layout">
+      <div className="cph-view-switcher" aria-label="Choose inquiry layout">
         <CphButton variant="text" aria-pressed={view === "cards"} onPress={() => setView("cards")}>
           <CphIcon name="grid" size={16} />
           <span>Cards</span>
@@ -227,6 +228,8 @@ export function App() {
               <i aria-hidden="true" />
               {"Index synced 4m ago"}
             </span>
+            <CphNotificationCenter />
+            <CphToaster />
             <CphDensityToggle />
             <CphThemeToggle />
             <CphButton variant="primary">
