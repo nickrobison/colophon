@@ -1,6 +1,6 @@
 {
   "name": "@nickrobison/colophon",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Colophon design system — calm, dense, typographic scholar's ledger. Pure react-aria + Tailwind v4.",
   "keywords": [
     "design-system",

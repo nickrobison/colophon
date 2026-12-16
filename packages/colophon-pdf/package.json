@@ -1,6 +1,6 @@
 {
   "name": "@nickrobison/colophon-pdf",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Colophon PDF — PDF document-studio components on EmbedPDF headless mode.",
   "keywords": [
     "design-system",
