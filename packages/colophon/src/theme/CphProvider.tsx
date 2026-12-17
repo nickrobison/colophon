@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useOptionalCphConfig } from "@nickrobison/colophon-config";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { DensityContext, ThemeContext, type CphDensity, type CphTheme } from "./cphContext";
 
@@ -11,21 +12,38 @@ export interface CphProviderProps {
 /**
  * Colophon root provider — applies data-theme / data-density to a wrapper div.
  * Pure react-aria compatible, no Radix dependency.
+ *
+ * Precedence for the effective theme/density: explicit `defaultTheme` /
+ * `defaultDensity` prop, then an in-app `setTheme`/`setDensity` call, then
+ * the `core` domain of the config system (when a config provider is
+ * present), then the builtin defaults. Values flow through during render,
+ * so config and preference changes live-sync whenever nothing above them
+ * in the chain sets the value — the provider never duplicates config state.
  */
 export function CphProvider({
   children,
-  defaultTheme = "light",
-  defaultDensity = "comfortable",
+  defaultTheme,
+  defaultDensity,
 }: Readonly<CphProviderProps>) {
-  const [theme, setTheme] = useState<CphTheme>(defaultTheme);
-  const [density, setDensity] = useState<CphDensity>(defaultDensity);
+  const config = useOptionalCphConfig();
+
+  // In-app overrides start unset; props, config, and the builtin defaults
+  // remain the ambient fallbacks.
+  const [localTheme, setLocalTheme] = useState<CphTheme | null>(null);
+  const [localDensity, setLocalDensity] = useState<CphDensity | null>(null);
+
+  const theme = defaultTheme ?? localTheme ?? config?.core.theme ?? "light";
+  const density = defaultDensity ?? localDensity ?? config?.core.density ?? "comfortable";
+
+  const setTheme = useCallback((next: CphTheme) => setLocalTheme(next), []);
+  const setDensity = useCallback((next: CphDensity) => setLocalDensity(next), []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  const themeValue = useMemo(() => ({ theme, setTheme }), [theme]);
-  const densityValue = useMemo(() => ({ density, setDensity }), [density]);
+  const themeValue = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
+  const densityValue = useMemo(() => ({ density, setDensity }), [density, setDensity]);
 
   return (
     <ThemeContext.Provider value={themeValue}>
