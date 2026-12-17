@@ -4,6 +4,7 @@ export function createVitestConfig(options?: { excludeE2E?: boolean }) {
   return defineConfig({
     test: {
       environment: "jsdom",
+      pool: "vmThreads",
       globals: true,
       setupFiles: ["./vitest.setup.ts"],
       coverage: { provider: "v8", reporter: ["text", "lcov"] },
