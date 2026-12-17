@@ -380,7 +380,7 @@ export function CphPdfViewer({
     <Viewer
       engine={engineValue}
       plugins={activePlugins}
-      renderError={(cause) => <CphPdfBootError cause={cause} />}
+      renderError={(cause: unknown) => <CphPdfBootError cause={cause} />}
     >
       <CphPdfDocumentHost
         source={source}
