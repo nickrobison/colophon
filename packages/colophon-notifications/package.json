@@ -1,6 +1,6 @@
 {
   "name": "@nickrobison/colophon-notifications",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Colophon Notifications — toast + notification-center components built on sonner headless.",
   "keywords": [
     "design-system",

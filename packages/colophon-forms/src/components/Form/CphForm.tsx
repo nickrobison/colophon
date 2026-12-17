@@ -250,7 +250,10 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
 
       {!hideErrorSummary && (
         <form.Subscribe selector={(state) => [state.errorMap, state.fieldMeta] as const}>
-          {([errorMap, fieldMeta]) => (
+          {([errorMap, fieldMeta]: readonly [
+            CphFormApi<TValues>["state"]["errorMap"],
+            CphFormApi<TValues>["state"]["fieldMeta"],
+          ]) => (
             <div id={errorSummaryId} tabIndex={-1}>
               <CphErrorSummary
                 errors={collectErrors({ errorMap, fieldMeta }, getFieldId, errorSummaryId)}
@@ -268,7 +271,10 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
       />
 
       <form.Subscribe selector={(state) => [state.isSubmitting, state.isDirty] as const}>
-        {([isSubmitting, isDirty]) => (
+        {([isSubmitting, isDirty]: readonly [
+          CphFormApi<TValues>["state"]["isSubmitting"],
+          CphFormApi<TValues>["state"]["isDirty"],
+        ]) => (
           <CphFormActions
             isDirty={isDirty}
             isSubmitting={isSubmitting}

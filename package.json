@@ -1,6 +1,6 @@
 {
   "name": "@nickrobison/colophon-workspace",
-  "version": "0.0.0",
+  "version": "0.0.2",
   "private": true,
   "keywords": [
     "tanstack-intent"
@@ -40,5 +40,5 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@10.33.2"
+  "packageManager": "pnpm@12.29.0"
 }
