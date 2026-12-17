@@ -25,9 +25,7 @@ export function defineConfigDomain<
   TName extends keyof CphConfigRegistry & string,
   TSchema extends z.ZodType,
   TPrefs extends z.ZodType | undefined,
->(
-  desc: Omit<CphConfigDomain<TSchema, TPrefs>, "name"> & { readonly name: TName },
-): CphConfigDomain<TSchema, TPrefs> & { readonly name: TName } {
+>(desc: Omit<CphConfigDomain<TSchema, TPrefs>, "name"> & { readonly name: TName }) {
   return desc;
 }
 

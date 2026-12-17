@@ -64,6 +64,36 @@ describe("resolveConfig precedence", () => {
   });
 });
 
+describe("resolveDomainValue nested merge and immutability", () => {
+  const nestedDomainDef: CphConfigDomain = {
+    name: "table",
+    schema: z.object({
+      layout: z
+        .object({
+          density: z.enum(["compact", "comfortable"]).default("comfortable"),
+          borders: z.boolean().default(true),
+        })
+        .default({ density: "comfortable", borders: true }),
+    }),
+  };
+
+  it("preserves sibling keys on a nested partial override", () => {
+    const override = { layout: { density: "compact" } } as unknown as CphDomainInput<"table">;
+    const resolved = resolveDomainValue("table", nestedDomainDef, undefined, undefined, [override]);
+    expect(resolved).toEqual({ layout: { density: "compact", borders: true } });
+  });
+
+  it("deep-freezes resolved values and the resolved config graph", () => {
+    const resolved = resolveDomainValue("table", nestedDomainDef, undefined, undefined, []);
+    expect(Object.isFrozen(resolved)).toBe(true);
+    expect(Object.isFrozen((resolved as unknown as { layout: object }).layout)).toBe(true);
+
+    const config = resolveConfig({ table: nestedDomainDef }, undefined, {}, []);
+    expect(Object.isFrozen(config)).toBe(true);
+    expect(Object.isFrozen(config.table)).toBe(true);
+  });
+});
+
 describe("resolveDomainValue required fields", () => {
   const requiredDomainDef: CphConfigDomain = {
     name: "table",

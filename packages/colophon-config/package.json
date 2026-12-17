@@ -23,6 +23,8 @@
     "lint": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "deepmerge-ts": "catalog:",
+    "immer": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

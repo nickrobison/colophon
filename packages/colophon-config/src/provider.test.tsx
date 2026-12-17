@@ -26,6 +26,11 @@ function ConfigProbe() {
   return <div data-testid="density">{config.table?.density ?? "none"}</div>;
 }
 
+function LayoutProbe() {
+  const config = useCphConfig();
+  return <div data-testid="layout">{JSON.stringify(config.table)}</div>;
+}
+
 function PreferenceProbe() {
   const { current, setPreference } = useCphPreferences();
   return (
@@ -75,6 +80,45 @@ describe("CphConfigProvider", () => {
     const densities = screen.getAllByTestId("density");
     expect(densities[0]).toHaveTextContent("comfortable");
     expect(densities[1]).toHaveTextContent("compact");
+  });
+
+  it("nested scoped override preserves sibling keys", () => {
+    const nestedDomain = defineConfigDomain({
+      name: "table",
+      schema: z.object({
+        layout: z
+          .object({
+            density: z.enum(["compact", "comfortable"]).default("comfortable"),
+            borders: z.boolean().default(true),
+          })
+          .default({ density: "comfortable", borders: true }),
+      }),
+    });
+    const nestedDomains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      table: nestedDomain,
+    };
+    render(
+      <CphConfigProvider domains={nestedDomains}>
+        <CphConfigOverride
+          domain="table"
+          value={
+            { layout: { density: "compact" } } as unknown as {
+              readonly density: "compact" | "comfortable";
+            }
+          }
+        >
+          <LayoutProbe />
+        </CphConfigOverride>
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("layout")).toHaveTextContent(
+      JSON.stringify({ layout: { density: "compact", borders: true } }),
+    );
+  });
+
+  it("resolved config exposed via context is frozen", () => {
+    const { result } = renderHook(() => useCphConfig(), { wrapper: ConfigProviderWrapper });
+    expect(Object.isFrozen(result.current)).toBe(true);
   });
 
   it("setPreference writes a preference", () => {

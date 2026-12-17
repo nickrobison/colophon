@@ -1,3 +1,5 @@
+import { deepmerge } from "deepmerge-ts";
+import { freeze } from "immer";
 import {
   useContext,
   useCallback,
@@ -18,7 +20,7 @@ import type {
 import type { CphPreferenceStorage } from "./preferences";
 import type { CphConfigRegistry } from "./registry";
 import { resolveConfig, formatZodError, type CphPreferenceValues } from "./resolve";
-import type { CphConfigInput } from "./types";
+import type { CphConfigInput, CphResolvedConfig } from "./types";
 
 export interface CphConfigOverrideProps<P extends keyof CphConfigRegistry> {
   readonly domain: P;
@@ -37,7 +39,9 @@ export function CphConfigOverride<P extends keyof CphConfigRegistry>(
   const scoped = useMemo((): CphConfigContextValue | null => {
     if (context === null) return null;
     const current = context.resolved[props.domain];
-    const merged = { ...(current as Record<string, unknown>), ...props.value };
+    // Deep merge preserves sibling keys when the override is partial;
+    // the override wins for scalar leaves.
+    const merged = deepmerge(current as Record<string, unknown>, props.value);
     const domainDef = context.domains[props.domain];
     const parsed = domainDef.schema.safeParse(merged);
     if (!parsed.success) {
@@ -45,7 +49,7 @@ export function CphConfigOverride<P extends keyof CphConfigRegistry>(
     }
     return {
       ...context,
-      resolved: { ...context.resolved, [props.domain]: parsed.data },
+      resolved: freeze({ ...context.resolved, [props.domain]: parsed.data }) as CphResolvedConfig,
     };
   }, [context, props.domain, props.value]);
 
@@ -103,7 +107,10 @@ export function CphConfigProvider(props: CphConfigProviderProps) {
               );
               continue;
             }
-            next[key] = parsed.data as CphDomainPreferenceOutput<keyof CphConfigRegistry>;
+            next[key] = freeze(
+              parsed.data as CphDomainPreferenceOutput<keyof CphConfigRegistry>,
+              true,
+            );
           }
         }
         setPreferenceValues((current) => ({ ...current, ...next }));
@@ -145,7 +152,10 @@ export function CphConfigProvider(props: CphConfigProviderProps) {
       if (!parsed.success) {
         throw new Error(formatZodError(domain, parsed.error));
       }
-      setPreferenceValues((current) => ({ ...current, [domain]: parsed.data }));
+      setPreferenceValues((current) => ({
+        ...current,
+        [domain]: freeze(parsed.data as object, true),
+      }));
     },
     [domains],
   );

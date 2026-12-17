@@ -18,5 +18,4 @@ declare module "@nickrobison/colophon-config" {
 // Type-level proof: the augmented registry key flows into CphResolvedConfig.
 type Resolved = CphResolvedConfig;
 type TableResolved = Resolved["table"];
-const tableResolved: TableResolved = {} as TableResolved;
-void tableResolved;
+export const tableResolved: TableResolved = {} as TableResolved;

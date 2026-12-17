@@ -1,3 +1,5 @@
+import { deepmerge } from "deepmerge-ts";
+import { freeze } from "immer";
 import type { z } from "zod";
 
 import type { CphConfigDomain, CphDomainPreferenceOutput } from "./domain";
@@ -55,15 +57,23 @@ export function resolveDomainValue<K extends keyof CphConfigRegistry>(
 ): CphDomainOutput<K> {
   const baseResult = domainDef.schema.safeParse({});
   const base = baseResult.success && isRecord(baseResult.data) ? baseResult.data : {};
-  let value = { ...(base as Record<string, unknown>) };
-  if (appValue !== undefined) Object.assign(value, appValue);
-  if (preferenceValue !== undefined) Object.assign(value, preferenceValue);
-  for (const override of overrides) Object.assign(value, override);
-  const parsed = domainDef.schema.safeParse(value);
+  // Deep merge preserves sibling keys when a partial value overrides nested
+  // objects; later inputs win for scalar leaves. deepmerge does not mutate
+  // its inputs, so the schema defaults stay pristine.
+  const inputs: Array<Record<string, unknown>> = [base];
+  if (isRecord(appValue)) inputs.push(appValue);
+  if (isRecord(preferenceValue)) inputs.push(preferenceValue);
+  for (const override of overrides) {
+    if (isRecord(override)) inputs.push(override);
+  }
+  const merged = deepmerge(...inputs) as Record<string, unknown>;
+  const parsed = domainDef.schema.safeParse(merged);
   if (!parsed.success) {
     throw new Error(formatZodError(domain, parsed.error));
   }
-  return parsed.data as CphDomainOutput<K>;
+  // Deep-freeze the resolved value so consumers cannot mutate the shared
+  // config graph through context.
+  return freeze(parsed.data as CphDomainOutput<K>, true) as CphDomainOutput<K>;
 }
 
 /**
@@ -90,5 +100,7 @@ export function resolveConfig(
       domainOverrides,
     );
   }
-  return resolved;
+  // Domain values are already deep-frozen; freeze the top-level record so
+  // the whole resolved graph is immutable.
+  return freeze(resolved) as CphResolvedConfig;
 }
