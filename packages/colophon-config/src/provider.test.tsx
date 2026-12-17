@@ -227,6 +227,38 @@ describe("storage behaviors", () => {
     window.localStorage.clear();
   });
 
+  it("falls back to defaults for non-object stored JSON via CphLocalStorageAdapter", async () => {
+    window.localStorage.setItem("colophon.preferences", "null");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <CphConfigProvider domains={domains} storage={new CphLocalStorageAdapter()}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("density")).toHaveTextContent("comfortable");
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+    window.localStorage.clear();
+  });
+
+  it("ignores non-object values returned by custom storage", async () => {
+    const storage: CphPreferenceStorage = {
+      read: async () => null as unknown as Record<string, unknown>,
+      write: async () => {},
+    };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("density")).toHaveTextContent("comfortable");
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it("warns when CphConfigOverride is used outside a provider", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     render(

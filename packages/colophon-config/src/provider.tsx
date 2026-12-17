@@ -93,6 +93,11 @@ export function CphConfigProvider(props: CphConfigProviderProps) {
       .read()
       .then((raw) => {
         if (cancelled) return;
+        if (!isRecord(raw)) {
+          console.warn("Stored preferences must be a JSON object; ignoring stored values.");
+          hydratedRef.current = true;
+          return;
+        }
         const next = {} as CphPreferenceValues;
         for (const key of Object.keys(domains) as Array<keyof CphConfigRegistry>) {
           const preferenceSchema = domains[key].preferences;

@@ -9,6 +9,10 @@ export interface CphPreferenceStorage {
 
 const STORAGE_KEY = "colophon.preferences";
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /**
  * Built-in `localStorage` adapter for `CphPreferenceStorage`.
  */
@@ -17,7 +21,12 @@ export class CphLocalStorageAdapter implements CphPreferenceStorage {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw === null) return {};
     try {
-      return JSON.parse(raw) as Record<string, unknown>;
+      const parsed: unknown = JSON.parse(raw);
+      if (!isRecord(parsed)) {
+        console.warn("Stored preferences must be a JSON object.");
+        return {};
+      }
+      return parsed;
     } catch (error) {
       console.warn("Stored preferences are not valid JSON.", error);
       return {};
