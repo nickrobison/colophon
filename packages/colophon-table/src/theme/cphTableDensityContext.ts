@@ -1,4 +1,5 @@
 import type { CphDensity } from "@nickrobison/colophon";
+import { useOptionalCphConfig } from "@nickrobison/colophon-config";
 import { createContext, useContext } from "react";
 
 /**
@@ -20,5 +21,7 @@ export function resolveCphTableDensity(
 export const CphTableDensityContext = createContext<CphDensity | undefined>(undefined);
 
 export function useCphTableDensity(): CphDensity {
-  return useContext(CphTableDensityContext) ?? "compact";
+  const context = useContext(CphTableDensityContext);
+  const config = useOptionalCphConfig();
+  return context ?? config?.table.density ?? "compact";
 }

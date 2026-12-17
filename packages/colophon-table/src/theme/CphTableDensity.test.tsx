@@ -1,5 +1,12 @@
+import { accessibilityDomain, coreDomain, interactionDomain } from "@nickrobison/colophon";
+import {
+  CphConfigProvider,
+  type CphConfigDomain,
+  type CphConfigRegistry,
+} from "@nickrobison/colophon-config";
 import { render, screen } from "@testing-library/react";
 
+import { tableDomain } from "../config/domains";
 import { CphTableDensityProvider } from "./CphTableDensity";
 import { resolveCphTableDensity, useCphTableDensity } from "./cphTableDensityContext";
 
@@ -27,6 +34,57 @@ describe("CphTableDensityProvider", () => {
       <CphTableDensityProvider>
         <DensityProbe />
       </CphTableDensityProvider>,
+    );
+    expect(screen.getByTestId("density-probe")).toHaveTextContent("compact");
+  });
+
+  it("uses the resolved table config density as the default", () => {
+    const domains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      core: coreDomain,
+      accessibility: accessibilityDomain,
+      interaction: interactionDomain,
+      table: tableDomain,
+    };
+    render(
+      <CphConfigProvider domains={domains} config={{ table: { density: "dense" } }}>
+        <CphTableDensityProvider>
+          <DensityProbe />
+        </CphTableDensityProvider>
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("density-probe")).toHaveTextContent("dense");
+  });
+
+  it("explicit density prop wins over the resolved config", () => {
+    const domains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      core: coreDomain,
+      accessibility: accessibilityDomain,
+      interaction: interactionDomain,
+      table: tableDomain,
+    };
+    render(
+      <CphConfigProvider domains={domains} config={{ table: { density: "dense" } }}>
+        <CphTableDensityProvider density="compact">
+          <DensityProbe />
+        </CphTableDensityProvider>
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("density-probe")).toHaveTextContent("compact");
+  });
+
+  it("does not inherit core density from the config", () => {
+    const domains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      core: coreDomain,
+      accessibility: accessibilityDomain,
+      interaction: interactionDomain,
+      table: tableDomain,
+    };
+    render(
+      <CphConfigProvider domains={domains} config={{ core: { density: "dense" } }}>
+        <CphTableDensityProvider>
+          <DensityProbe />
+        </CphTableDensityProvider>
+      </CphConfigProvider>,
     );
     expect(screen.getByTestId("density-probe")).toHaveTextContent("compact");
   });

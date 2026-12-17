@@ -26,6 +26,9 @@ export {
 
 export { composeClassName } from "./utils/composeClassName";
 export { toCellText } from "./table/text";
+// Registers the table config domain via module augmentation.
+export * from "./config/domains";
+
 export { CphTableDensityProvider } from "./theme/CphTableDensity";
 export { useCphTableDensity } from "./theme/cphTableDensityContext";
 

@@ -1,8 +1,16 @@
 /** @packageDocumentation Tests for useCphTableState and useCphRowSelection. */
 
+import { accessibilityDomain, coreDomain, interactionDomain } from "@nickrobison/colophon";
+import {
+  CphConfigProvider,
+  type CphConfigDomain,
+  type CphConfigRegistry,
+} from "@nickrobison/colophon-config";
 import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { tableDomain } from "../config/domains";
 import { DEFAULT_PAGE_SIZE } from "./pageSize";
 import {
   useCphRowSelection,
@@ -330,6 +338,26 @@ describe("useCphTableState", () => {
       expect(result.current.initialState.rowSelection).toEqual(defaultRowSelection);
       expect(result.current.initialState.expanded).toEqual(defaultExpanded);
       expect(result.current.initialState.pagination).toEqual(defaultPagination);
+    });
+
+    it("initial page size comes from the resolved table config", () => {
+      const domains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+        core: coreDomain,
+        accessibility: accessibilityDomain,
+        interaction: interactionDomain,
+        table: tableDomain,
+      };
+      function ConfigWrapper({ children }: { children?: ReactNode }) {
+        return (
+          <CphConfigProvider domains={domains} config={{ table: { pageSize: 20 } }}>
+            {children}
+          </CphConfigProvider>
+        );
+      }
+      const { result } = renderHook(() => useCphTableState({}), {
+        wrapper: ConfigWrapper,
+      });
+      expect(result.current.state.pagination).toEqual({ pageIndex: 0, pageSize: 20 });
     });
   });
 
