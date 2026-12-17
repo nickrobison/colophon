@@ -1,4 +1,12 @@
-import { useContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { z } from "zod";
 
 import { CphConfigContext, type CphConfigContextValue } from "./context";
@@ -42,6 +50,11 @@ export function CphConfigOverride<P extends keyof CphConfigRegistry>(
   }, [context, props.domain, props.value]);
 
   if (scoped === null) {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn(
+        "CphConfigOverride used outside a CphConfigProvider; the override will not apply.",
+      );
+    }
     return <>{props.children}</>;
   }
   return <CphConfigContext.Provider value={scoped}>{props.children}</CphConfigContext.Provider>;
@@ -67,6 +80,7 @@ export function CphConfigProvider(props: CphConfigProviderProps) {
   const [preferenceValues, setPreferenceValues] = useState<CphPreferenceValues>(
     {} as CphPreferenceValues,
   );
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
     if (storage === undefined) return;
@@ -81,20 +95,39 @@ export function CphConfigProvider(props: CphConfigProviderProps) {
           if (preferenceSchema !== undefined && isRecord(raw[key])) {
             const parsed = preferenceSchema.safeParse(raw[key]);
             if (!parsed.success) {
-              throw new Error(`Invalid stored preference for domain "${key}".`);
+              // Degrade gracefully: warn and skip this domain; the rest
+              // still hydrate from storage.
+              console.warn(
+                `Invalid stored preference for domain "${key}":`,
+                formatZodError(key, parsed.error),
+              );
+              continue;
             }
             next[key] = parsed.data as CphDomainPreferenceOutput<keyof CphConfigRegistry>;
           }
         }
-        setPreferenceValues(next);
+        setPreferenceValues((current) => ({ ...current, ...next }));
+        hydratedRef.current = true;
       })
       .catch((error: unknown) => {
-        if (!cancelled) throw error;
+        // Never create an unhandled promise rejection; preferences
+        // simply stay unset.
+        console.error("Failed to read stored preferences.", error);
+        hydratedRef.current = true;
       });
     return () => {
       cancelled = true;
     };
   }, [domains, storage]);
+
+  // Persist preference changes after hydration, so the adapter's stored
+  // values are the single source of truth.
+  useEffect(() => {
+    if (storage === undefined || !hydratedRef.current) return;
+    storage.write(preferenceValues).catch((error: unknown) => {
+      console.error("Failed to write preferences.", error);
+    });
+  }, [storage, preferenceValues]);
 
   const resolved = useMemo(
     () => resolveConfig(domains, config, preferenceValues, []),

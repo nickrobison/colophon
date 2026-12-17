@@ -3,7 +3,12 @@ import { z } from "zod";
 
 import { defineConfigDomain, type CphConfigDomain } from "./domain";
 import type { CphConfigRegistry } from "./registry";
-import { resolveConfig, type CphOverride } from "./resolve";
+import {
+  resolveConfig,
+  resolveDomainValue,
+  type CphOverride,
+  type CphDomainInput,
+} from "./resolve";
 import type { CphConfigInput } from "./types";
 
 const tableDomain = defineConfigDomain({
@@ -56,5 +61,24 @@ describe("resolveConfig precedence", () => {
   it("throws with domain and property path for invalid app config", () => {
     const config = { table: { density: "bogus" as unknown as "compact" } };
     expect(() => resolveConfig(domains, config, {}, [])).toThrow(/table: density/);
+  });
+});
+
+describe("resolveDomainValue required fields", () => {
+  const requiredDomainDef: CphConfigDomain = {
+    name: "table",
+    schema: z.object({ mode: z.enum(["a", "b"]) }),
+  };
+
+  it("throws a formatted error when a required field is missing", () => {
+    expect(() => resolveDomainValue("table", requiredDomainDef, undefined, undefined, [])).toThrow(
+      /table: mode/,
+    );
+  });
+
+  it("resolves when the app config supplies the required field", () => {
+    const appValue = { mode: "a" } as unknown as CphDomainInput<"table">;
+    const resolved = resolveDomainValue("table", requiredDomainDef, appValue, undefined, []);
+    expect(resolved).toEqual({ mode: "a" });
   });
 });

@@ -3,13 +3,18 @@ import type { z } from "zod";
 import type { CphConfigRegistry } from "./registry";
 
 /**
- * Structural shape of a domain descriptor. The schema is generic so the
+ * Structural shape of a domain descriptor. `schema` is generic so the
  * concrete Zod schema type flows into registry-derived types.
+ * `preferences` is generic so domains without preferences can be
+ * distinguished from domains with a preferences schema.
  */
-export interface CphConfigDomain<TSchema extends z.ZodType = z.ZodType> {
+export interface CphConfigDomain<
+  TSchema extends z.ZodType = z.ZodType,
+  TPrefs extends z.ZodType | undefined = z.ZodType | undefined,
+> {
   readonly name: string;
   readonly schema: TSchema;
-  readonly preferences?: z.ZodType;
+  readonly preferences?: TPrefs;
 }
 
 /**
@@ -19,25 +24,29 @@ export interface CphConfigDomain<TSchema extends z.ZodType = z.ZodType> {
 export function defineConfigDomain<
   TName extends keyof CphConfigRegistry & string,
   TSchema extends z.ZodType,
+  TPrefs extends z.ZodType | undefined,
 >(
-  desc: Omit<CphConfigDomain<TSchema>, "name"> & { readonly name: TName },
-): CphConfigDomain<TSchema> & { readonly name: TName } {
+  desc: Omit<CphConfigDomain<TSchema, TPrefs>, "name"> & { readonly name: TName },
+): CphConfigDomain<TSchema, TPrefs> & { readonly name: TName } {
   return desc;
 }
+
+/**
+ * The concrete preferences schema for a domain, if the domain declares one.
+ */
+type DomainPreferenceSchema<K extends keyof CphConfigRegistry> = NonNullable<
+  CphConfigRegistry[K]["preferences"]
+>;
 
 /**
  * App input type for a domain's preference fields (undefined when the
  * domain declares no preferences schema).
  */
 export type CphDomainPreferenceInput<K extends keyof CphConfigRegistry> =
-  CphConfigRegistry[K]["preferences"] extends undefined
-    ? undefined
-    : z.input<CphConfigRegistry[K]["preferences"]>;
+  DomainPreferenceSchema<K> extends undefined ? undefined : z.input<DomainPreferenceSchema<K>>;
 
 /**
  * Resolved output type for a domain's preference fields.
  */
 export type CphDomainPreferenceOutput<K extends keyof CphConfigRegistry> =
-  CphConfigRegistry[K]["preferences"] extends undefined
-    ? undefined
-    : z.output<CphConfigRegistry[K]["preferences"]>;
+  DomainPreferenceSchema<K> extends undefined ? undefined : z.output<DomainPreferenceSchema<K>>;

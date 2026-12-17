@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src", "vitest.setup.ts", "vitest.config.ts"]
+  "include": ["src", "dev", "vitest.setup.ts", "vitest.config.ts"]
 }

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { defineConfigDomain } from "./domain";
-import type { CphResolvedConfig } from "./types";
+import { defineConfigDomain } from "../src/domain";
+import type { CphResolvedConfig } from "../src/types";
 
 const tableDomain = defineConfigDomain({
   name: "table",

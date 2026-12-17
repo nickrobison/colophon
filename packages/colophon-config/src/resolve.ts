@@ -11,6 +11,10 @@ export type CphDomainOutput<K extends keyof CphConfigRegistry> = z.output<
   CphConfigRegistry[K]["schema"]
 >;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /**
  * A scoped override (from `CphConfigOverride`).
  */
@@ -49,7 +53,8 @@ export function resolveDomainValue<K extends keyof CphConfigRegistry>(
   preferenceValue: CphDomainPreferenceOutput<K> | undefined,
   overrides: readonly CphDomainInput<K>[],
 ): CphDomainOutput<K> {
-  const base = domainDef.schema.parse({});
+  const baseResult = domainDef.schema.safeParse({});
+  const base = baseResult.success && isRecord(baseResult.data) ? baseResult.data : {};
   let value = { ...(base as Record<string, unknown>) };
   if (appValue !== undefined) Object.assign(value, appValue);
   if (preferenceValue !== undefined) Object.assign(value, preferenceValue);

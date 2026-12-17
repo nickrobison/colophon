@@ -14,7 +14,14 @@ const STORAGE_KEY = "colophon.preferences";
  */
 export class CphLocalStorageAdapter implements CphPreferenceStorage {
   async read(): Promise<Record<string, unknown>> {
-    return JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}") as Record<string, unknown>;
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return {};
+    try {
+      return JSON.parse(raw) as Record<string, unknown>;
+    } catch (error) {
+      console.warn("Stored preferences are not valid JSON.", error);
+      return {};
+    }
   }
 
   async write(values: Record<string, unknown>): Promise<void> {

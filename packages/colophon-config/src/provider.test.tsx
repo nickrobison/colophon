@@ -1,11 +1,11 @@
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { defineConfigDomain, type CphConfigDomain } from "./domain";
 import { useCphConfig, useCphPreferences } from "./hooks";
-import type { CphPreferenceStorage } from "./preferences";
+import { CphLocalStorageAdapter, type CphPreferenceStorage } from "./preferences";
 import { CphConfigProvider, CphConfigOverride } from "./provider";
 import type { CphConfigRegistry } from "./registry";
 
@@ -21,20 +21,16 @@ function ConfigProviderWrapper({ children }: { children?: ReactNode }) {
   return <CphConfigProvider domains={domains}>{children}</CphConfigProvider>;
 }
 
-type TableDensity = { density?: "compact" | "comfortable" };
-
 function ConfigProbe() {
   const config = useCphConfig();
-  const table = config.table as TableDensity | undefined;
-  return <div data-testid="density">{table?.density ?? "none"}</div>;
+  return <div data-testid="density">{config.table?.density ?? "none"}</div>;
 }
 
 function PreferenceProbe() {
   const { current, setPreference } = useCphPreferences();
-  const table = (current.table ?? {}) as TableDensity;
   return (
     <div>
-      <div data-testid="pref-density">{table?.density ?? "none"}</div>
+      <div data-testid="pref-density">{current.table?.density ?? "none"}</div>
       <button
         onClick={() => {
           setPreference("table", { density: "compact" });
@@ -94,7 +90,7 @@ describe("CphConfigProvider", () => {
 });
 
 class FakeStorage implements CphPreferenceStorage {
-  private values: Record<string, unknown> = {};
+  values: Record<string, unknown> = {};
 
   async read() {
     return this.values;
@@ -139,5 +135,91 @@ describe("validation", () => {
     expect(() => result.current.setPreference("table", { density: "bogus" as never })).toThrow(
       /table: density/,
     );
+  });
+});
+
+describe("storage behaviors", () => {
+  it("persists preference writes via storage", async () => {
+    const storage = new FakeStorage();
+    render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <PreferenceProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.click(screen.getByRole("button", { name: "set" }));
+    expect(screen.getByTestId("pref-density")).toHaveTextContent("compact");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(storage.values).toEqual({ table: { density: "compact" } });
+  });
+
+  it("warns and skips invalid stored preference", async () => {
+    const storage = new FakeStorage();
+    storage.values = { table: { density: "bogus" } };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <PreferenceProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("pref-density")).toHaveTextContent("none");
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("falls back to defaults for malformed JSON via CphLocalStorageAdapter", async () => {
+    window.localStorage.setItem("colophon.preferences", "not json");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <CphConfigProvider domains={domains} storage={new CphLocalStorageAdapter()}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("density")).toHaveTextContent("comfortable");
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+    window.localStorage.clear();
+  });
+
+  it("warns when CphConfigOverride is used outside a provider", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <CphConfigOverride domain="table" value={{ density: "compact" }}>
+        <div />
+      </CphConfigOverride>,
+    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside a CphConfigProvider"));
+    warn.mockRestore();
+  });
+});
+
+function deferredStorage() {
+  let resolveRead!: (values: Record<string, unknown>) => void;
+  const promise = new Promise<Record<string, unknown>>((resolve) => {
+    resolveRead = resolve;
+  });
+  const storage: CphPreferenceStorage = {
+    read: () => promise,
+    write: async () => {},
+  };
+  return { storage, resolveRead };
+}
+
+describe("hydration merge", () => {
+  it("preserves a preference written before storage read resolves", async () => {
+    const { storage, resolveRead } = deferredStorage();
+    render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <PreferenceProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.click(screen.getByRole("button", { name: "set" }));
+    expect(screen.getByTestId("pref-density")).toHaveTextContent("compact");
+    resolveRead({});
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("pref-density")).toHaveTextContent("compact");
   });
 });
