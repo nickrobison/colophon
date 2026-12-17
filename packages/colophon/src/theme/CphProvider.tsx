@@ -13,12 +13,13 @@ export interface CphProviderProps {
  * Colophon root provider — applies data-theme / data-density to a wrapper div.
  * Pure react-aria compatible, no Radix dependency.
  *
- * Precedence for the effective theme/density: explicit `defaultTheme` /
- * `defaultDensity` prop, then an in-app `setTheme`/`setDensity` call, then
- * the `core` domain of the config system (when a config provider is
- * present), then the builtin defaults. Values flow through during render,
- * so config and preference changes live-sync whenever nothing above them
- * in the chain sets the value — the provider never duplicates config state.
+ * Precedence for the effective theme/density: an in-app `setTheme` /
+ * `setDensity` call, then the explicit `defaultTheme` / `defaultDensity`
+ * prop, then the `core` domain of the config system (when a config
+ * provider is present), then the builtin defaults. Values flow through
+ * during render, so config and preference changes live-sync whenever
+ * nothing above them in the chain sets the value — the provider never
+ * duplicates config state.
  */
 export function CphProvider({
   children,
@@ -32,8 +33,8 @@ export function CphProvider({
   const [localTheme, setLocalTheme] = useState<CphTheme | null>(null);
   const [localDensity, setLocalDensity] = useState<CphDensity | null>(null);
 
-  const theme = defaultTheme ?? localTheme ?? config?.core.theme ?? "light";
-  const density = defaultDensity ?? localDensity ?? config?.core.density ?? "comfortable";
+  const theme = localTheme ?? defaultTheme ?? config?.core.theme ?? "light";
+  const density = localDensity ?? defaultDensity ?? config?.core.density ?? "comfortable";
 
   const setTheme = useCallback((next: CphTheme) => setLocalTheme(next), []);
   const setDensity = useCallback((next: CphDensity) => setLocalDensity(next), []);

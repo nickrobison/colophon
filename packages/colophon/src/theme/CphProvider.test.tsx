@@ -106,6 +106,17 @@ describe("CphProvider with a config provider", () => {
     expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "compact");
   });
 
+  it("in-app setTheme overrides an explicit default prop", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphProvider defaultTheme="light">
+        <Probe />
+      </CphProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "theme:light" }));
+    expect(document.querySelector(".cph-root")).toHaveAttribute("data-theme", "dark");
+  });
+
   it("does not live-sync when an explicit prop is set", async () => {
     const user = userEvent.setup();
     render(
