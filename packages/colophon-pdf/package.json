@@ -41,7 +41,8 @@
     "@embedpdf/engine": "catalog:",
     "@embedpdf/react": "catalog:",
     "lucide-react": "catalog:",
-    "react-aria-components": "catalog:"
+    "react-aria-components": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
@@ -72,6 +73,7 @@
   },
   "peerDependencies": {
     "@nickrobison/colophon": "workspace:*",
+    "@nickrobison/colophon-config": "workspace:*",
     "@nickrobison/colophon-forms": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

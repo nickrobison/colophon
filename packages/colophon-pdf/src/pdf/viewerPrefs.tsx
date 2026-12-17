@@ -5,6 +5,7 @@ import {
   useStageState,
   type Tool,
 } from "@embedpdf/react";
+import { useOptionalCphConfig } from "@nickrobison/colophon-config";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
@@ -133,10 +134,11 @@ export function CphPdfViewerPrefsProvider({
   onThemeChange,
   zoom,
   onZoomChange,
-  minZoom = DEFAULT_MIN_ZOOM,
-  maxZoom = DEFAULT_MAX_ZOOM,
+  minZoom,
+  maxZoom,
   children,
 }: Readonly<CphPdfViewerPrefsProviderProps>) {
+  const config = useOptionalCphConfig();
   const stage = useStage();
   const interaction = useInteraction();
   const zoomLevel = useStageState((state) => state.zoomLevel);
@@ -144,10 +146,17 @@ export function CphPdfViewerPrefsProvider({
 
   // Density/theme are pure UI prefs — no document needed. The stage stays the
   // source of truth for zoom, and the interaction plugin for the active tool.
-  const [internalDensity, setInternalDensity] = useState<CphPdfDensityPreset>("comfortable");
-  const [internalTheme, setInternalTheme] = useState<CphPdfTheme>("light");
-  const effectiveDensity = density ?? internalDensity;
-  const effectiveTheme = theme ?? internalTheme;
+  const [internalDensity, setInternalDensity] = useState<CphPdfDensityPreset | null>(null);
+  const [internalTheme, setInternalTheme] = useState<CphPdfTheme | null>(null);
+  const configDensity = config?.pdf.density;
+  const configTheme = config?.pdf.theme;
+  // Precedence: explicit prop > in-app set > resolved config > builtin default.
+  const effectiveDensity = density ?? internalDensity ?? configDensity ?? "comfortable";
+  const effectiveTheme = theme ?? internalTheme ?? configTheme ?? "light";
+
+  // Zoom bounds: explicit prop > resolved config > builtin defaults.
+  const effectiveMinZoom = minZoom ?? config?.pdf.minZoom ?? DEFAULT_MIN_ZOOM;
+  const effectiveMaxZoom = maxZoom ?? config?.pdf.maxZoom ?? DEFAULT_MAX_ZOOM;
 
   const setDensity = useCallback(
     (next: CphPdfDensityPreset) => {
@@ -263,20 +272,20 @@ export function CphPdfViewerPrefsProvider({
   const stepZoom = useCallback(
     (direction: 1 | -1) => {
       if (zoom !== undefined) {
-        const next = clampZoom(nextRoundZoom(zoom, direction), minZoom, maxZoom);
+        const next = clampZoom(nextRoundZoom(zoom, direction), effectiveMinZoom, effectiveMaxZoom);
         if (Math.abs(next - zoom) > ZOOM_EPSILON) onZoomChange?.(next);
         return;
       }
       if (direction === 1) stage.zoomIn();
       else stage.zoomOut();
     },
-    [zoom, onZoomChange, minZoom, maxZoom, stage],
+    [zoom, onZoomChange, effectiveMinZoom, effectiveMaxZoom, stage],
   );
 
   const zoomIn = useCallback(() => stepZoom(1), [stepZoom]);
   const zoomOut = useCallback(() => stepZoom(-1), [stepZoom]);
-  const canZoomIn = effectiveZoom < maxZoom;
-  const canZoomOut = effectiveZoom > minZoom;
+  const canZoomIn = effectiveZoom < effectiveMaxZoom;
+  const canZoomOut = effectiveZoom > effectiveMinZoom;
 
   const value = useMemo<CphPdfViewerPrefs>(
     () => ({
@@ -288,8 +297,8 @@ export function CphPdfViewerPrefsProvider({
       zoomOut,
       canZoomIn,
       canZoomOut,
-      minZoom,
-      maxZoom,
+      minZoom: effectiveMinZoom,
+      maxZoom: effectiveMaxZoom,
       density: effectiveDensity,
       setDensity,
       theme: effectiveTheme,
@@ -304,8 +313,8 @@ export function CphPdfViewerPrefsProvider({
       zoomOut,
       canZoomIn,
       canZoomOut,
-      minZoom,
-      maxZoom,
+      effectiveMinZoom,
+      effectiveMaxZoom,
       effectiveDensity,
       setDensity,
       effectiveTheme,

@@ -56,6 +56,9 @@ export {
   type CphPdfViewerPrefs,
   type CphPdfZoomController,
 } from "./pdf/viewerPrefsContext";
+// Registers the pdf config domain via module augmentation.
+export * from "./config/domains";
+
 export { CphPdfViewerPrefsProvider, type CphPdfViewerPrefsProviderProps } from "./pdf/viewerPrefs";
 export { toCphPdfOpenSource, type CphPdfDocumentSource } from "./pdf/source";
 export { CphPdfAnnotationsProvider, type CphPdfAnnotationsProviderProps } from "./pdf/annotations";

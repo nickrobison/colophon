@@ -1,8 +1,15 @@
+import { accessibilityDomain, coreDomain, interactionDomain } from "@nickrobison/colophon";
+import {
+  CphConfigProvider,
+  type CphConfigDomain,
+  type CphConfigRegistry,
+} from "@nickrobison/colophon-config";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Component, useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { pdfDomain } from "../config/domains";
 import { createMockStageState, type MockStageState } from "../test/mockViewer";
 import { CphPdfViewerPrefsProvider } from "./viewerPrefs";
 import { useCphPdfViewerPrefs, useCphPdfZoom } from "./viewerPrefsContext";
@@ -364,5 +371,65 @@ describe("CphPdfViewerPrefsProvider", () => {
     expect(reports).toEqual([1.25]);
     expect(mocks.stage.zoomTo).toHaveBeenLastCalledWith(1.25);
     expect(screen.getByTestId("zoom-level")).toHaveTextContent("125%");
+  });
+});
+
+function ConfigProbe() {
+  const { density, theme, minZoom, maxZoom } = useCphPdfViewerPrefs();
+  return (
+    <div>
+      <span data-testid="density">{density}</span>
+      <span data-testid="theme">{theme}</span>
+      <span data-testid="min-zoom">{String(minZoom)}</span>
+      <span data-testid="max-zoom">{String(maxZoom)}</span>
+    </div>
+  );
+}
+
+describe("CphPdfViewerPrefsProvider with a config provider", () => {
+  it("uses the resolved pdf config values as defaults", () => {
+    const domains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      core: coreDomain,
+      accessibility: accessibilityDomain,
+      interaction: interactionDomain,
+      pdf: pdfDomain,
+    };
+    render(
+      <CphConfigProvider
+        domains={domains}
+        config={{ pdf: { density: "compact", theme: "dark", minZoom: 0.5, maxZoom: 1.2 } }}
+      >
+        <CphPdfViewerPrefsProvider>
+          <ConfigProbe />
+        </CphPdfViewerPrefsProvider>
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("density")).toHaveTextContent("compact");
+    expect(screen.getByTestId("theme")).toHaveTextContent("dark");
+    expect(screen.getByTestId("min-zoom")).toHaveTextContent("0.5");
+    expect(screen.getByTestId("max-zoom")).toHaveTextContent("1.2");
+  });
+
+  it("explicit props win over the resolved config", () => {
+    const domains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      core: coreDomain,
+      accessibility: accessibilityDomain,
+      interaction: interactionDomain,
+      pdf: pdfDomain,
+    };
+    render(
+      <CphConfigProvider
+        domains={domains}
+        config={{ pdf: { density: "compact", theme: "dark", minZoom: 0.5, maxZoom: 1.2 } }}
+      >
+        <CphPdfViewerPrefsProvider density="dense" theme="light" minZoom={0.9} maxZoom={1.4}>
+          <ConfigProbe />
+        </CphPdfViewerPrefsProvider>
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("density")).toHaveTextContent("dense");
+    expect(screen.getByTestId("theme")).toHaveTextContent("light");
+    expect(screen.getByTestId("min-zoom")).toHaveTextContent("0.9");
+    expect(screen.getByTestId("max-zoom")).toHaveTextContent("1.4");
   });
 });
