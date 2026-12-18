@@ -1670,3 +1670,48 @@
   font-size: 0.48rem;
   line-height: 1;
 }
+
+/* 19. CphCollapsibleSidebar: collapses to a rail while the trigger stays visible. */
+.cph-collapsible-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: var(--cph-sidebar-width);
+  transition: width var(--cph-motion-sm) var(--cph-ease-out);
+}
+.cph-collapsible-sidebar--collapsed {
+  width: 3rem;
+  overflow: hidden;
+}
+.cph-collapsible-sidebar__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--cph-space-2);
+  width: 100%;
+  padding: var(--cph-space-3) var(--cph-space-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.cph-collapsible-sidebar__header {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cph-collapsible-sidebar__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--cph-space-2);
+  align-items: center;
+}
+.cph-collapsible-sidebar__trigger svg {
+  transform: rotate(-90deg);
+  transition: transform var(--cph-motion-sm) var(--cph-ease-out);
+}
+.cph-collapsible-sidebar__trigger[aria-expanded="true"] svg {
+  transform: rotate(0deg);
+}
+.cph-collapsible-sidebar__panel[aria-hidden="true"] {
+  display: none;
+}

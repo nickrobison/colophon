@@ -647,3 +647,36 @@
     animation-delay: 0ms !important;
   }
 }
+
+/* ─── Number field ─── */
+.cph-number-field__controls {
+  display: flex;
+  align-items: stretch;
+  gap: var(--cph-space-1);
+}
+
+.cph-number-field__step-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: var(--cph-field-h);
+  padding: 0;
+  border: 1px solid var(--cph-line-dark);
+  border-left: none;
+  border-radius: 0;
+  background: var(--cph-paper-raised);
+  color: var(--cph-ink);
+}
+
+/* Native spin buttons are suppressed by default; pass steppers to render
+   custom increment/decrement buttons instead. */
+.cph-number-field input[type="number"]::-webkit-outer-spin-button,
+.cph-number-field input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cph-number-field input[type="number"] {
+  -moz-appearance: textfield;
+}

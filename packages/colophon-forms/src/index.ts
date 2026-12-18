@@ -11,6 +11,7 @@ export * from "./components/ErrorSummary/CphErrorSummary";
 export * from "./components/SaveIndicator/CphSaveIndicator";
 export * from "./components/FormActions/CphFormActions";
 export * from "./components/DateField/CphDateField";
+export * from "./components/NumberField/CphNumberField";
 export * from "./components/Form/CphForm";
 export * from "./components/Form/toValidator";
 export * from "./components/Form/useCphAutosave";

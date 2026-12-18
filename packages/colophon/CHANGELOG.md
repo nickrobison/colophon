@@ -19,5 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `CphButton` `row` variant: full-width list-row style (the old
   `secondary` behavior). Used by `CphInsightPanel` and cursor pagination.
+- `CphCollapsibleSidebar`: reusable collapsible sidebar/pane primitive.
+  Collapses to a rail via the `cph-collapsible-sidebar--collapsed` root
+  modifier; the trigger keeps the header, actions, and chevron, and panel
+  content is hidden while collapsed.
 
 [Unreleased]: https://github.com/nickrobison/colophon/compare/master...HEAD
