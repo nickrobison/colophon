@@ -556,7 +556,7 @@
   border-radius: var(--cph-radius-sm);
   min-height: 2.75rem;
   padding: 0.68rem var(--cph-space-3);
-  color: var(--cph-sidebar-text);
+  color: var(--cph-ink-soft);
   font-size: 0.92rem;
   transition:
     color var(--cph-motion-sm) var(--cph-ease-out),
@@ -910,6 +910,9 @@
 }
 
 /* 5. Sidebar renders on graphite in both themes — text must stay light */
+.cph-sidebar .cph-nav__item {
+  color: var(--cph-sidebar-text);
+}
 .cph-sidebar .cph-nav__item[data-hovered] {
   color: var(--cph-sidebar-fg);
 }

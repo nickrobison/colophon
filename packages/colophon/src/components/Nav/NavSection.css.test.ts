@@ -25,4 +25,13 @@ describe("nav section chevron rotation selectors", () => {
       /\.cph-nav-section__trigger svg \{\s*transform: rotate\(-90deg\);\s*transition: transform var\(--cph-motion-sm\) var\(--cph-ease-out\);/,
     );
   });
+
+  it("keeps nav item color contextual for graphite and paper surfaces", () => {
+    // Nav items default to ink-soft (readable on paper); inside the graphite
+    // sidebar they switch to the fixed light sidebar text token.
+    expect(componentsCss).toMatch(/\.cph-nav__item \{[^}]*color: var\(--cph-ink-soft\);/);
+    expect(componentsCss).toMatch(
+      /\.cph-sidebar \.cph-nav__item \{\s*color: var\(--cph-sidebar-text\);\s*\}/,
+    );
+  });
 });
