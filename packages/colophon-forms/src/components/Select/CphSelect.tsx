@@ -28,25 +28,35 @@ export interface CphSelectProps extends Omit<SelectProps, "children" | "items"> 
   marker?: CphFieldMarker;
   options: readonly CphSelectOption[];
   placeholder?: string;
+  variant?: "full" | "compact";
 }
 
 export function CphSelect(props: Readonly<CphSelectProps>): ReactElement {
-  const { label, help, marker, options, placeholder, className, ...rest } = props;
+  const { label, help, marker, options, placeholder, variant = "full", className, ...rest } = props;
+  const isCompact = variant === "compact";
+  const popoverClassName = isCompact ? "cph-menu__popover cph-menu--compact" : "cph-menu__popover";
   return (
     <Select
       {...rest}
       {...(placeholder ? { placeholder } : {})}
       validationBehavior="aria"
-      className={composeClassName<SelectRenderProps>("cph-field", className)}
+      className={composeClassName<SelectRenderProps>(
+        isCompact ? "cph-field cph-field--compact" : "cph-field",
+        className,
+      )}
     >
-      <div className="cph-field__label-line">
-        <Label className="cph-field__label">{label}</Label>
-        {marker && (
-          <span className="cph-field__marker">
-            {marker === "required" ? "Required" : "Optional"}
-          </span>
-        )}
-      </div>
+      {isCompact ? (
+        <Label className="cph-field__label cph-sr-only">{label}</Label>
+      ) : (
+        <div className="cph-field__label-line">
+          <Label className="cph-field__label">{label}</Label>
+          {marker && (
+            <span className="cph-field__marker">
+              {marker === "required" ? "Required" : "Optional"}
+            </span>
+          )}
+        </div>
+      )}
       {help && (
         <Text slot="description" className="cph-field__help">
           {help}
@@ -64,7 +74,7 @@ export function CphSelect(props: Readonly<CphSelectProps>): ReactElement {
           </span>
         )}
       </FieldError>
-      <Popover className="cph-menu__popover">
+      <Popover className={popoverClassName}>
         <ListBox className="cph-menu">
           {options.map((option) => (
             <ListBoxItem

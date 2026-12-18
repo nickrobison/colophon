@@ -43,7 +43,7 @@
 
 /* ── Generic simple table (CphSimpleTable) ──────────────────────────── */
 
-/* Consumer-defined columns flow freely, so the ledger's fixed chrome (1170px
+/* Consumer-defined columns flow freely, so the ledger's fixed chrome (60rem
    min-width / fixed layout) does not apply. Hover/selected tints and the sort
    affordance reuse the token-driven table styles above. */
 

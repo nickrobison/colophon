@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Button, type ButtonProps } from "react-aria-components";
 export interface CphButtonProps extends ButtonProps {
   children: ReactNode;
-  variant?: "primary" | "secondary" | "text" | "icon" | "nav" | "destructive";
+  variant?: "primary" | "secondary" | "row" | "text" | "icon" | "nav" | "destructive";
   className?: string;
   isLoading?: boolean;
   loadingText?: string;

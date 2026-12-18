@@ -63,6 +63,18 @@
     background var(--cph-motion-sm) var(--cph-ease-out);
 }
 
+/* Compact (toolbar) variant: no visible label line, ~2rem control, popover
+   matches the trigger width. */
+.cph-field--compact .cph-field__control {
+  min-height: 2rem;
+}
+.cph-menu--compact.cph-menu__popover {
+  max-width: none;
+}
+.cph-menu--compact .cph-menu {
+  min-width: 0;
+}
+
 .cph-field__control::placeholder {
   color: var(--cph-ink-faint);
   opacity: 1;

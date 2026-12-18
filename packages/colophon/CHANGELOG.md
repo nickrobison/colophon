@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to `@nickrobison/colophon` are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- `CphButton`'s `secondary` variant is now the conventional inline outline
+  button (auto width, padding like `primary`, hover/press/focus states).
+  The previous full-width zero-padding row style moved to the new `row`
+  variant. Consumers that relied on the old row look must switch to
+  `variant="row"`.
+
+### Added
+
+- `CphButton` `row` variant: full-width list-row style (the old
+  `secondary` behavior). Used by `CphInsightPanel` and cursor pagination.
+
+[Unreleased]: https://github.com/nickrobison/colophon/compare/master...HEAD

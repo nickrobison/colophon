@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Button } from "react-aria-components";
+
+import { CphButton } from "../Button/CphButton";
+
 export function CphInsightPanel({
   eyebrow = "FIELD NOTE · 017",
   title,
@@ -19,9 +21,9 @@ export function CphInsightPanel({
       <div className="cph-insight__folio">{eyebrow}</div>
       <h2>{title}</h2>
       <div>{children}</div>
-      <Button className="cph-btn cph-btn--secondary" onPress={() => setOpen((v) => !v)}>
+      <CphButton variant="row" onPress={() => setOpen((v) => !v)}>
         {open ? "Close evidence brief" : actionLabel}
-      </Button>
+      </CphButton>
       {open && brief && (
         <div className="cph-insight__disclosure">
           <strong>Evidence brief</strong>

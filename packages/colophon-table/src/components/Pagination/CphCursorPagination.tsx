@@ -1,7 +1,7 @@
 /** @packageDocumentation Cursor-based pagination controls for tables. */
 
+import { CphButton } from "@nickrobison/colophon";
 import type { HTMLAttributes } from "react";
-import { Button } from "react-aria-components";
 
 import { composeClassName } from "../../utils/composeClassName";
 
@@ -52,22 +52,24 @@ export function CphCursorPagination({
       data-testid="cursor-pagination"
     >
       <nav aria-label="Table pagination">
-        <Button
-          className="cph-btn cph-btn--secondary cph-table__pagination-btn"
+        <CphButton
+          variant="row"
+          className="cph-table__pagination-btn"
           isDisabled={!hasPreviousPage || Boolean(isLoading)}
           onPress={() => onPreviousPage?.(startCursor ?? null)}
           aria-label="Previous"
         >
           Previous
-        </Button>
-        <Button
-          className="cph-btn cph-btn--secondary cph-table__pagination-btn"
+        </CphButton>
+        <CphButton
+          variant="row"
+          className="cph-table__pagination-btn"
           isDisabled={!hasNextPage || Boolean(isLoading)}
           onPress={() => onNextPage?.(endCursor ?? null)}
           aria-label="Next"
         >
           Next
-        </Button>
+        </CphButton>
       </nav>
     </div>
   );
