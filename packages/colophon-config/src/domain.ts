@@ -22,7 +22,7 @@ export interface CphConfigDomain<
  * so a typo or unregistered domain fails at compile time.
  */
 export function defineConfigDomain<
-  TName extends keyof CphConfigRegistry & string,
+  TName extends keyof CphConfigRegistry,
   TSchema extends z.ZodType,
   TPrefs extends z.ZodType | undefined,
 >(desc: Omit<CphConfigDomain<TSchema, TPrefs>, "name"> & { readonly name: TName }) {

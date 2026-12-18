@@ -3,6 +3,7 @@ import { freeze } from "immer";
 import type { z } from "zod";
 
 import type { CphConfigDomain, CphDomainPreferenceOutput } from "./domain";
+import { isRecord } from "./isRecord";
 import type { CphConfigRegistry } from "./registry";
 import type { CphConfigInput, CphResolvedConfig } from "./types";
 
@@ -12,10 +13,6 @@ export type CphDomainInput<K extends keyof CphConfigRegistry> = z.input<
 export type CphDomainOutput<K extends keyof CphConfigRegistry> = z.output<
   CphConfigRegistry[K]["schema"]
 >;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /**
  * A scoped override (from `CphConfigOverride`).

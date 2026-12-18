@@ -1,3 +1,5 @@
+import { isRecord } from "./isRecord";
+
 /**
  * Storage contract for user preferences. Implementations hydrate the
  * provider on mount and receive writes on change.
@@ -8,10 +10,6 @@ export interface CphPreferenceStorage {
 }
 
 const STORAGE_KEY = "colophon.preferences";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /**
  * Built-in `localStorage` adapter for `CphPreferenceStorage`.

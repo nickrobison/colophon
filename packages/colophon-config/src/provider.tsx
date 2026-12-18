@@ -17,6 +17,7 @@ import type {
   CphDomainPreferenceInput,
   CphDomainPreferenceOutput,
 } from "./domain";
+import { isRecord } from "./isRecord";
 import type { CphPreferenceStorage } from "./preferences";
 import type { CphConfigRegistry } from "./registry";
 import { resolveConfig, formatZodError, type CphPreferenceValues } from "./resolve";
@@ -69,10 +70,6 @@ export interface CphConfigProviderProps {
   readonly config?: CphConfigInput;
   readonly storage?: CphPreferenceStorage;
   readonly children?: ReactNode;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /**
