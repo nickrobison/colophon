@@ -4,12 +4,14 @@
    so reversing this order silently breaks the Comfortable/Dense row heights. */
 
 :root {
-  /* Geometry — Compact is the Tables Spec default. */
+  /* Geometry — Compact is the Tables Spec default. The min-width defaults to
+     the .cph-content inner width (64rem minus its 2rem side padding) so the
+     default table does not force a horizontal scrollbar inside the shell. */
   --cph-table-row-h: 36px;
   --cph-table-cell-y: 8px;
   --cph-table-head-h: 44px;
   --cph-table-summary-h: 3.25rem;
-  --cph-table-min-w: 1170px;
+  --cph-table-min-w: 60rem;
   --cph-table-scroll-max-h: 36rem;
 
   /* Type — the spec floor is 12px; density never shrinks type to buy rows. */
