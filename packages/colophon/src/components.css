@@ -284,6 +284,10 @@
   border: 1px solid var(--cph-line);
   border-radius: var(--cph-radius-sm);
   color: var(--cph-ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 .cph-field-note {
   margin: auto var(--cph-space-6) var(--cph-space-6);
@@ -338,6 +342,9 @@
   min-height: 100vh;
   flex: 1;
   margin-left: var(--cph-sidebar-width);
+}
+.cph-app-shell--no-sidebar .cph-main {
+  margin-left: 0;
 }
 .cph-topbar {
   display: flex;
@@ -1463,6 +1470,7 @@
   border-radius: var(--cph-radius-md);
   background: var(--cph-paper-raised);
   box-shadow: var(--cph-shadow-l2);
+  z-index: 30;
   outline: none;
   max-width: min(20rem, calc(100vw - 2 * var(--cph-space-4)));
 }

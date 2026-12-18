@@ -42,6 +42,9 @@ describe("CphSelect", () => {
     const trigger = screen.getByRole("button");
     await user.click(trigger);
     expect(screen.getAllByRole("option")).toHaveLength(options.length);
+    expect(document.querySelector(".cph-menu__popover")).toBeInTheDocument();
+    expect(document.querySelector(".cph-menu")).toBeInTheDocument();
+    expect(document.querySelectorAll(".cph-menu__item")).toHaveLength(options.length);
   });
 
   it("selects an option and updates trigger text", async () => {

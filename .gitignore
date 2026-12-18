@@ -12,3 +12,6 @@ opencode.json
 skills-lock.json
 .agents/
 playwright-report/
+.playwright/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

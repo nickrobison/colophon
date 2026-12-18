@@ -49,6 +49,18 @@ export const Default: S = {
     </div>
   ),
 };
+
+export const WithoutSidebar: S = {
+  render: (a) => {
+    const { sidebar: _sidebar, ...rest } = a;
+    return (
+      <div style={{ height: "40rem", overflow: "hidden" }}>
+        <CphAppShell {...rest} />
+      </div>
+    );
+  },
+};
+
 export const WithDashboard: S = {
   render: (a) => (
     <div style={{ height: "46rem", overflow: "auto" }}>

@@ -22,7 +22,18 @@ describe("CphAppShell", () => {
     expect(screen.getByText("Kepler")).toBeVisible();
     expect(screen.getByText("Body")).toBeVisible();
     expect(screen.getByRole("listbox", { name: "Primary navigation" })).toBeVisible();
+    expect(document.querySelector(".cph-app-shell")).not.toHaveClass("cph-app-shell--no-sidebar");
   });
+
+  it("adds no-sidebar modifier when sidebar is absent", () => {
+    render(
+      <CphAppShell>
+        <p>Body</p>
+      </CphAppShell>,
+    );
+    expect(document.querySelector(".cph-app-shell")).toHaveClass("cph-app-shell--no-sidebar");
+  });
+
   it("renders top bar actions", () => {
     render(
       <CphAppShell sidebar={sidebar} topBarActions={<span>Actions</span>}>
