@@ -339,6 +339,9 @@
   flex: 1;
   margin-left: var(--cph-sidebar-width);
 }
+.cph-app-shell--no-sidebar .cph-main {
+  margin-left: 0;
+}
 .cph-topbar {
   display: flex;
   height: 5.25rem;
