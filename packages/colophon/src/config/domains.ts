@@ -41,9 +41,8 @@ declare module "@nickrobison/colophon-config" {
   }
 }
 
-// Type-level regression: the augmentation registers these keys in this
-// program, and no other package's keys leak in (forms registers its own).
-type RegistryKeys = keyof CphConfigRegistry;
-type HasCore = "core" extends RegistryKeys ? true : false;
-type NoForms = "forms" extends RegistryKeys ? false : true;
-export const registryKeysAreRegistered: HasCore & NoForms = true;
+// Type-level regression: the augmentation registers this package's keys in
+// every program that imports the package. Cross-package isolation is covered
+// by dedicated type-test programs rather than shipped source.
+type HasCore = "core" extends keyof CphConfigRegistry ? true : false;
+export const registryKeysAreRegistered: HasCore = true;
