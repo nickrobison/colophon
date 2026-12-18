@@ -14,6 +14,7 @@ export const Secondary: S = { args: { variant: "secondary" } };
 export const Text: S = { args: { variant: "text" } };
 export const Icon: S = { args: { variant: "icon", "aria-label": "Open graph explorer" } };
 export const Destructive: S = { args: { variant: "destructive" } };
+export const Row: S = { args: { variant: "row" } };
 export const DestructiveDark: S = {
   render: (args) => (
     <CphProvider defaultTheme="dark">
@@ -21,6 +22,14 @@ export const DestructiveDark: S = {
     </CphProvider>
   ),
   args: { variant: "destructive" },
+};
+export const RowDark: S = {
+  render: (args) => (
+    <CphProvider defaultTheme="dark">
+      <CphButton {...args} />
+    </CphProvider>
+  ),
+  args: { variant: "row" },
 };
 export const DestructiveDisabled: S = {
   args: { variant: "destructive", isDisabled: true, children: "Delete inquiry" },

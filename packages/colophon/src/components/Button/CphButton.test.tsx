@@ -36,6 +36,16 @@ describe("CphButton", () => {
       "cph-btn--destructive",
     );
   });
+  it("supports the inline secondary variant", () => {
+    render(<CphButton variant="secondary">Cancel</CphButton>);
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass("cph-btn--secondary");
+  });
+  it("supports the row variant (full-width list row)", () => {
+    render(<CphButton variant="row">Close evidence brief</CphButton>);
+    expect(screen.getByRole("button", { name: "Close evidence brief" })).toHaveClass(
+      "cph-btn--row",
+    );
+  });
   it("disables destructive buttons when isDisabled is true and blocks onPress", async () => {
     const onPress = vi.fn();
     const user = userEvent.setup();

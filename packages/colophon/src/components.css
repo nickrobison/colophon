@@ -114,6 +114,7 @@
   animation: spin 1s linear infinite;
 }
 .cph-btn--primary,
+.cph-btn--secondary,
 .cph-btn--destructive {
   padding: 0.65rem var(--cph-space-4);
   font-family: var(--cph-font-mono);
@@ -141,7 +142,20 @@
 .cph-btn--destructive[data-pressed]:not([data-disabled]) {
   background: var(--cph-destructive-hover);
 }
+/* Conventional inline outline button: auto width, padding like primary,
+   centered content. */
 .cph-btn--secondary {
+  border: 1px solid var(--cph-line-dark);
+  background: transparent;
+  color: var(--cph-ink);
+}
+.cph-btn--secondary[data-hovered]:not([data-disabled]) {
+  border-color: var(--cph-ink-soft);
+}
+.cph-btn--secondary[data-pressed]:not([data-disabled]) {
+  border-color: var(--cph-ink);
+}
+.cph-btn--row {
   width: 100%;
   justify-content: space-between;
   border: 1px solid var(--cph-line-dark);
@@ -254,7 +268,7 @@
   position: relative;
   overflow: hidden;
 }
-.cph-insight .cph-btn--secondary {
+.cph-insight .cph-btn--row {
   color: var(--cph-white);
   border-color: rgba(255, 255, 255, 0.55);
 }
