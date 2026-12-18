@@ -17,6 +17,13 @@ import {
   type CphPdfTool,
   type CphPdfViewerPrefs,
 } from "./viewerPrefsContext";
+import {
+  DEFAULT_MAX_ZOOM,
+  DEFAULT_MIN_ZOOM,
+  MAX_SUPPORTED_ZOOM,
+  MIN_SUPPORTED_ZOOM,
+  ZOOM_STEPS,
+} from "./zoom";
 
 export interface CphPdfViewerPrefsProviderProps {
   /**
@@ -51,44 +58,10 @@ export interface CphPdfViewerPrefsProviderProps {
   children?: ReactNode;
 }
 
-export const DEFAULT_MIN_ZOOM = 0.75;
-export const DEFAULT_MAX_ZOOM = 1.5;
+export { DEFAULT_MAX_ZOOM, DEFAULT_MIN_ZOOM };
 
 /** Floating-point tolerance for comparing zoom factors. */
 const ZOOM_EPSILON = 1e-4;
-
-// EmbedPDF's round zoom levels (its internal ZOOM_STEPS, not exported): about
-// 1.25×–1.5× apart, as in Acrobat and the browsers' PDF viewers. Controlled
-// zoomIn/zoomOut need the next level without moving the stage first, so the
-// ladder lives here rather than being duplicated at call sites.
-const ZOOM_STEPS = [
-  0.05,
-  0.1,
-  0.15,
-  0.2,
-  0.25,
-  1 / 3,
-  0.5,
-  2 / 3,
-  0.75,
-  1,
-  1.25,
-  1.5,
-  2,
-  3,
-  4,
-  6,
-  8,
-  12,
-  16,
-  24,
-  32,
-  48,
-  64,
-] as const;
-
-/** The top of the ladder. */
-const MAX_ROUND_ZOOM = 64;
 
 /** The smallest change a step makes: a level within 5% of a round level
  * steps past it, so 137% zooms in to 150%, not 100%. Mirrors EmbedPDF's
@@ -98,7 +71,7 @@ const MIN_STEP = 1.05;
 /** The next round level past `current`, or the ladder end when already there. */
 function nextRoundZoom(current: number, direction: 1 | -1): number {
   if (direction === 1) {
-    return ZOOM_STEPS.find((step) => step > current * MIN_STEP) ?? MAX_ROUND_ZOOM;
+    return ZOOM_STEPS.find((step) => step > current * MIN_STEP) ?? MAX_SUPPORTED_ZOOM;
   }
   // Walk the ladder downwards in place; `toReversed` is ES2023 and the lib is
   // pinned to ES2022.
@@ -106,7 +79,7 @@ function nextRoundZoom(current: number, direction: 1 | -1): number {
     const step = ZOOM_STEPS[index];
     if (step !== undefined && step < current / MIN_STEP) return step;
   }
-  return 0.05;
+  return MIN_SUPPORTED_ZOOM;
 }
 
 function clampZoom(zoom: number, minZoom: number, maxZoom: number): number {
