@@ -31,5 +31,4 @@ declare module "@nickrobison/colophon-config" {
 type RegistryKeys = keyof CphConfigRegistry;
 type HasPdf = "pdf" extends RegistryKeys ? true : false;
 type NoForms = "forms" extends RegistryKeys ? false : true;
-const registryKeysAreRegistered: HasPdf & NoForms = true;
-void registryKeysAreRegistered;
+export const registryKeysAreRegistered: HasPdf & NoForms = true;
