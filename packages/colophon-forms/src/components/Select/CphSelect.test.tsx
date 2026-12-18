@@ -102,4 +102,19 @@ describe("CphSelect", () => {
     expect(callback).toHaveBeenCalled();
     expect(container.querySelector(".cph-field")).toHaveClass("is-good");
   });
+
+  it("renders compact variant without a visible label line but keeps the accessible name", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<CphSelect label="Scope" options={options} variant="compact" />);
+
+    expect(container.querySelector(".cph-field__label-line")).toBeNull();
+    expect(document.querySelector(".cph-sr-only")).not.toBeNull();
+    expect(container.querySelector(".cph-field")).toHaveClass("cph-field--compact");
+    expect(screen.getByLabelText("Scope")).toBeInTheDocument();
+
+    const trigger = screen.getByLabelText("Scope");
+    await user.click(trigger);
+    const popover = document.querySelector(".cph-menu__popover");
+    expect(popover).toHaveClass("cph-menu--compact");
+  });
 });

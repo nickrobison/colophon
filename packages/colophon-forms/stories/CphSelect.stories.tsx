@@ -31,6 +31,8 @@ export const Default: S = {
   },
 };
 
+export const Compact: S = { args: { variant: "compact" } };
+
 export const Disabled: S = {
   args: { isDisabled: true },
   play: async ({ canvasElement }) => {
