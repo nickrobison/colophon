@@ -355,6 +355,7 @@
 .cph-main {
   min-height: 100vh;
   flex: 1;
+  min-width: 0;
   margin-left: var(--cph-sidebar-width);
 }
 .cph-app-shell--no-sidebar .cph-main {
@@ -555,7 +556,7 @@
   border-radius: var(--cph-radius-sm);
   min-height: 2.75rem;
   padding: 0.68rem var(--cph-space-3);
-  color: var(--cph-sidebar-text);
+  color: var(--cph-ink-soft);
   font-size: 0.92rem;
   transition:
     color var(--cph-motion-sm) var(--cph-ease-out),
@@ -594,7 +595,7 @@
   background: transparent;
   color: var(--cph-sidebar-text-faint);
 }
-.cph-nav-section__trigger[data-expanded] svg {
+.cph-nav-section__trigger[aria-expanded="true"] svg {
   transform: rotate(0deg);
 }
 .cph-nav-section__trigger svg {
@@ -798,7 +799,7 @@
 
 /* 3. Search: input must flex, clear must never overlap the placeholder */
 .cph-search__input {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-width: 0;
   border: 0;
   background: transparent;
@@ -909,6 +910,9 @@
 }
 
 /* 5. Sidebar renders on graphite in both themes — text must stay light */
+.cph-sidebar .cph-nav__item {
+  color: var(--cph-sidebar-text);
+}
 .cph-sidebar .cph-nav__item[data-hovered] {
   color: var(--cph-sidebar-fg);
 }

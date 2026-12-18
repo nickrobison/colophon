@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, userEvent, within } from "storybook/test";
 
 import { CphNavMenu } from "../src/components/Nav/NavMenu";
 import { CphNavSection } from "../src/components/Nav/NavSection";
@@ -28,5 +29,23 @@ export const Default: S = {
       </div>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const trigger = c.getByRole("button", { name: /Workspace/ });
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
 };
-export const Collapsed: S = { args: { defaultExpanded: false } };
+export const Collapsed: S = {
+  args: { defaultExpanded: false },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const trigger = c.getByRole("button", { name: /Workspace/ });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
+};
