@@ -1,5 +1,6 @@
 /** @packageDocumentation Per-slice controlled state for TanStack Table v9. */
 
+import { useOptionalCphConfig } from "@nickrobison/colophon-config";
 import type {
   SortingState,
   ColumnFiltersState,
@@ -13,7 +14,7 @@ import type {
 } from "@tanstack/react-table";
 import { useState } from "react";
 
-import { DEFAULT_PAGE_SIZE } from "./pageSize";
+import { DEFAULT_PAGE_SIZE, type PageSize } from "./pageSize";
 
 /**
  * Discriminated union for a single state slice.
@@ -217,9 +218,13 @@ export function useCphTableState(options: UseCphTableStateOptions = {}): UseCphT
   });
   const rowSelectionSlice = useResolvedSlice<RowSelectionState>(options.rowSelection, {});
   const expandedSlice = useExpandedSlice(options.expanded);
+  // Initial page size: the resolved table config value when a config
+  // provider is present, else the feature default.
+  const config = useOptionalCphConfig();
+  const defaultPageSize: PageSize = config?.table.pageSize ?? DEFAULT_PAGE_SIZE;
   const paginationSlice = useResolvedSlice<PaginationState>(options.pagination, {
     pageIndex: 0,
-    pageSize: DEFAULT_PAGE_SIZE,
+    pageSize: defaultPageSize,
   });
 
   // Controlled slices expose consumer values; uncontrolled slices expose the
