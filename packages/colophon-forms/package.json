@@ -1,6 +1,6 @@
 {
   "name": "@nickrobison/colophon-forms",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Colophon forms — labeled fields with focus + error states (red + icon + text).",
   "keywords": [
     "design-system",
