@@ -355,6 +355,7 @@
 .cph-main {
   min-height: 100vh;
   flex: 1;
+  min-width: 0;
   margin-left: var(--cph-sidebar-width);
 }
 .cph-app-shell--no-sidebar .cph-main {
@@ -798,7 +799,7 @@
 
 /* 3. Search: input must flex, clear must never overlap the placeholder */
 .cph-search__input {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-width: 0;
   border: 0;
   background: transparent;
