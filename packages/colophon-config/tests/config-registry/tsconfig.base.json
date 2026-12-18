@@ -1,0 +1,13 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": {
+      "@nickrobison/colophon": ["../../../../packages/colophon/src/index.ts"],
+      "@nickrobison/colophon-config": ["../../../../packages/colophon-config/src/index.ts"],
+      "@nickrobison/colophon-forms": ["../../../../packages/colophon-forms/src/index.ts"],
+      "@nickrobison/colophon-pdf": ["../../../../packages/colophon-pdf/src/index.ts"],
+      "@nickrobison/colophon-table": ["../../../../packages/colophon-table/src/index.ts"]
+    }
+  }
+}

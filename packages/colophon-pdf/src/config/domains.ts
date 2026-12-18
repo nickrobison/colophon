@@ -38,9 +38,8 @@ declare module "@nickrobison/colophon-config" {
   }
 }
 
-// Type-level regression: this package's augmentation registers `pdf`,
-// and no sibling package's keys leak into this program.
-type RegistryKeys = keyof CphConfigRegistry;
-type HasPdf = "pdf" extends RegistryKeys ? true : false;
-type NoForms = "forms" extends RegistryKeys ? false : true;
-export const registryKeysAreRegistered: HasPdf & NoForms = true;
+// Type-level regression: this package's augmentation registers `pdf` in
+// every program that imports the package. Cross-package isolation is covered
+// by dedicated type-test programs rather than shipped source.
+type HasPdf = "pdf" extends keyof CphConfigRegistry ? true : false;
+export const registryKeysAreRegistered: HasPdf = true;
