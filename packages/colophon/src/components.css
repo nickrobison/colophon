@@ -1466,6 +1466,7 @@
   border-radius: var(--cph-radius-md);
   background: var(--cph-paper-raised);
   box-shadow: var(--cph-shadow-l2);
+  z-index: 30;
   outline: none;
   max-width: min(20rem, calc(100vw - 2 * var(--cph-space-4)));
 }
