@@ -1,7 +1,5 @@
-import { pdfDomain } from "@nickrobison/colophon-pdf";
-
 import type { Expect, HasKey, LacksKey } from "../assertions";
 
-export type PdfIsolation = Expect<HasKey<"pdf"> & LacksKey<"forms"> & LacksKey<"table">>;
+export { pdfDomain as registeredDomain } from "@nickrobison/colophon-pdf";
 
-export const registeredDomain = pdfDomain;
+export type PdfIsolation = Expect<HasKey<"pdf"> & LacksKey<"forms"> & LacksKey<"table">>;

@@ -1,7 +1,5 @@
-import { tableDomain } from "@nickrobison/colophon-table";
-
 import type { Expect, HasKey, LacksKey } from "../assertions";
 
-export type TableIsolation = Expect<HasKey<"table"> & LacksKey<"forms"> & LacksKey<"pdf">>;
+export { tableDomain as registeredDomain } from "@nickrobison/colophon-table";
 
-export const registeredDomain = tableDomain;
+export type TableIsolation = Expect<HasKey<"table"> & LacksKey<"forms"> & LacksKey<"pdf">>;

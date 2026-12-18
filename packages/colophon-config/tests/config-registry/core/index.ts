@@ -1,6 +1,6 @@
-import { coreDomain } from "@nickrobison/colophon";
-
 import type { Expect, HasKey, LacksKey } from "../assertions";
+
+export { coreDomain as registeredDomain } from "@nickrobison/colophon";
 
 export type CoreIsolation = Expect<
   HasKey<"core"> &
@@ -10,5 +10,3 @@ export type CoreIsolation = Expect<
     LacksKey<"table"> &
     LacksKey<"pdf">
 >;
-
-export const registeredDomain = coreDomain;
