@@ -256,8 +256,8 @@ catalogs:
       specifier: ^31.3.0
       version: 31.3.0
     lucide-react:
-      specifier: ^1.89.0
-      version: 1.89.0
+      specifier: ^1.91.0
+      version: 1.91.0
     pdf-lib:
       specifier: 1.17.1
       version: 1.17.1
@@ -367,7 +367,7 @@ importers:
         version: 9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -434,7 +434,7 @@ importers:
         version: link:../colophon-config
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -571,7 +571,7 @@ importers:
         version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -662,7 +662,7 @@ importers:
         version: link:../colophon
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -768,7 +768,7 @@ importers:
         version: link:../colophon-forms
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -871,7 +871,7 @@ importers:
         version: 9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -3024,8 +3024,8 @@ packages:
     resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
     engines: {node: 20 || >=22}
 
-  lucide-react@1.89.0:
-    resolution: {integrity: sha512-yBHSg1Axuap6ebaiCNd88ZRE8hEIGyRYiX/4WdXf4bTT5kx/OkDyoILBpB1HaNuA5YvrZXH3A42aeK85mAxV9A==}
+  lucide-react@1.91.0:
+    resolution: {integrity: sha512-v8ouIvdloBZ/EMVvyCNvQ9wipkMRlo0XKEotm8cQdquuZOwfhUdh8WFSdCJpejPrFGC6Pjv2PbFajRVH8oZ7Ug==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -5236,7 +5236,7 @@ snapshots:
 
   lru-cache@11.6.0: {}
 
-  lucide-react@1.89.0(@types/react@19.3.3)(react@19.3.1):
+  lucide-react@1.91.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
