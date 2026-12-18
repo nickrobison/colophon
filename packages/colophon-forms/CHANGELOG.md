@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `CphNumberField`: numeric input built on the react-aria-components
+  `NumberField` primitive, with label/help/error wiring, `min`/`max`/`step`/
+  `defaultValue` support, and opt-in custom steppers (`steppers`). Native spin
+  buttons are suppressed via CSS unless `steppers` is set.
 - `useCphForm` hook: single `useForm` wiring for the package — TanStack's form
   plus Colophon defaults (Standard Schema composed with inline submit
   validators, serialized debounced autosave). `CphForm` now delegates to it;
