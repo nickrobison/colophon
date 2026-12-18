@@ -19,9 +19,9 @@ export const Expanded: S = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const trigger = c.getByRole("button", { name: /Workspace/ });
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
   },
 };
 
@@ -30,8 +30,8 @@ export const Collapsed: S = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const trigger = c.getByRole("button", { name: /Workspace/ });
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
   },
 };
