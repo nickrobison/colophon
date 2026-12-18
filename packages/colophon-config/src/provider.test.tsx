@@ -182,6 +182,19 @@ describe("validation", () => {
   });
 });
 
+async function renderWithStoredJson(raw: string) {
+  window.localStorage.setItem("colophon.preferences", raw);
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(
+    <CphConfigProvider domains={domains} storage={new CphLocalStorageAdapter()}>
+      <ConfigProbe />
+    </CphConfigProvider>,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  window.localStorage.clear();
+  return warn;
+}
+
 describe("storage behaviors", () => {
   it("persists preference writes via storage", async () => {
     const storage = new FakeStorage();
@@ -213,33 +226,17 @@ describe("storage behaviors", () => {
   });
 
   it("falls back to defaults for malformed JSON via CphLocalStorageAdapter", async () => {
-    window.localStorage.setItem("colophon.preferences", "not json");
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(
-      <CphConfigProvider domains={domains} storage={new CphLocalStorageAdapter()}>
-        <ConfigProbe />
-      </CphConfigProvider>,
-    );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    const warn = await renderWithStoredJson("not json");
     expect(screen.getByTestId("density")).toHaveTextContent("comfortable");
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
-    window.localStorage.clear();
   });
 
   it("falls back to defaults for non-object stored JSON via CphLocalStorageAdapter", async () => {
-    window.localStorage.setItem("colophon.preferences", "null");
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(
-      <CphConfigProvider domains={domains} storage={new CphLocalStorageAdapter()}>
-        <ConfigProbe />
-      </CphConfigProvider>,
-    );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    const warn = await renderWithStoredJson("null");
     expect(screen.getByTestId("density")).toHaveTextContent("comfortable");
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
-    window.localStorage.clear();
   });
 
   it("ignores non-object values returned by custom storage", async () => {
