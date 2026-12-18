@@ -594,7 +594,7 @@
   background: transparent;
   color: var(--cph-sidebar-text-faint);
 }
-.cph-nav-section__trigger[data-expanded] svg {
+.cph-nav-section__trigger[aria-expanded="true"] svg {
   transform: rotate(0deg);
 }
 .cph-nav-section__trigger svg {
