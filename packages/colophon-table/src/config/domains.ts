@@ -41,5 +41,4 @@ declare module "@nickrobison/colophon-config" {
 type RegistryKeys = keyof CphConfigRegistry;
 type HasTable = "table" extends RegistryKeys ? true : false;
 type NoForms = "forms" extends RegistryKeys ? false : true;
-const registryKeysAreRegistered: HasTable & NoForms = true;
-void registryKeysAreRegistered;
+export const registryKeysAreRegistered: HasTable & NoForms = true;
