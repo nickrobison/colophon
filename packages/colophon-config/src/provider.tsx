@@ -12,12 +12,8 @@ import {
 import type { z } from "zod";
 
 import { CphConfigContext, type CphConfigContextValue } from "./context";
+import type { CphConfigDomain, CphDomainPreferenceInput } from "./domain";
 import { isRecord } from "./isRecord";
-import type {
-  CphConfigDomain,
-  CphDomainPreferenceInput,
-  CphDomainPreferenceOutput,
-} from "./domain";
 import type { CphPreferenceStorage } from "./preferences";
 import type { CphConfigRegistry } from "./registry";
 import { resolveConfig, formatZodError, type CphPreferenceValues } from "./resolve";
