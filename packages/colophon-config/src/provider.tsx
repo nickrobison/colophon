@@ -12,11 +12,7 @@ import {
 import type { z } from "zod";
 
 import { CphConfigContext, type CphConfigContextValue } from "./context";
-import type {
-  CphConfigDomain,
-  CphDomainPreferenceInput,
-  CphDomainPreferenceOutput,
-} from "./domain";
+import type { CphConfigDomain, CphDomainPreferenceInput } from "./domain";
 import { isRecord } from "./isRecord";
 import type { CphPreferenceStorage } from "./preferences";
 import type { CphConfigRegistry } from "./registry";
@@ -67,7 +63,7 @@ export function CphConfigOverride<P extends keyof CphConfigRegistry>(
 
 export interface CphConfigProviderProps {
   readonly domains: Readonly<Record<keyof CphConfigRegistry, CphConfigDomain>>;
-  readonly config?: CphConfigInput;
+  readonly config?: Partial<CphConfigInput>;
   readonly storage?: CphPreferenceStorage;
   readonly children?: ReactNode;
 }
@@ -95,7 +91,10 @@ export function CphConfigProvider(props: CphConfigProviderProps) {
           hydratedRef.current = true;
           return;
         }
-        const next = {} as CphPreferenceValues;
+        // Collected as unknown per key: a union-indexed write into
+        // CphPreferenceValues is not expressible; the merged object is
+        // cast once at the boundary below.
+        const next: Record<string, unknown> = {};
         for (const key of Object.keys(domains) as Array<keyof CphConfigRegistry>) {
           const preferenceSchema = domains[key].preferences;
           if (preferenceSchema !== undefined && isRecord(raw[key])) {
@@ -109,13 +108,10 @@ export function CphConfigProvider(props: CphConfigProviderProps) {
               );
               continue;
             }
-            next[key] = freeze(
-              parsed.data as CphDomainPreferenceOutput<keyof CphConfigRegistry>,
-              true,
-            );
+            next[key] = freeze(parsed.data as object, true);
           }
         }
-        setPreferenceValues((current) => ({ ...current, ...next }));
+        setPreferenceValues((current) => ({ ...current, ...next }) as CphPreferenceValues);
         hydratedRef.current = true;
       })
       .catch((error: unknown) => {

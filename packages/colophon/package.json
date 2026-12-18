@@ -40,7 +40,8 @@
     "@fontsource/inter": "^5.3.2",
     "@fontsource/newsreader": "^5.3.1",
     "lucide-react": "catalog:",
-    "react-aria-components": "catalog:"
+    "react-aria-components": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "catalog:",
@@ -68,6 +69,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@nickrobison/colophon-config": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }

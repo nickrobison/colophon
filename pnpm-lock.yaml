@@ -429,6 +429,9 @@ importers:
       '@fontsource/newsreader':
         specifier: ^5.3.1
         version: 5.3.1
+      '@nickrobison/colophon-config':
+        specifier: workspace:*
+        version: link:../colophon-config
       lucide-react:
         specifier: 'catalog:'
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
@@ -441,6 +444,9 @@ importers:
       react-dom:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@storybook/addon-a11y':
         specifier: 'catalog:'
@@ -557,6 +563,9 @@ importers:
       '@nickrobison/colophon':
         specifier: workspace:*
         version: link:../colophon
+      '@nickrobison/colophon-config':
+        specifier: workspace:*
+        version: link:../colophon-config
       '@tanstack/react-form':
         specifier: ^1.33.6
         version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

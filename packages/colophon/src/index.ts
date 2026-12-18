@@ -1,3 +1,7 @@
+// Registers the core/accessibility/interaction config domains via module
+// augmentation; a plain side-effect import keeps the registry keys when
+// consumers import the package.
+export * from "./config/domains";
 export { CphProvider, type CphProviderProps } from "./theme/CphProvider";
 export { type CphDensity, type CphTheme, useCphDensity, useCphTheme } from "./theme/cphContext";
 export * from "./components/Nav/types";

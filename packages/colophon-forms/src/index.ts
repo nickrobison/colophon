@@ -16,4 +16,6 @@ export * from "./components/Form/toValidator";
 export * from "./components/Form/useCphAutosave";
 export * from "./components/Form/useCphForm";
 export * from "./components/Form/useCphField";
+// Registers the forms config domain via module augmentation.
+export * from "./config/domains";
 export * from "./validation/validators";

@@ -78,14 +78,18 @@ export function resolveDomainValue<K extends keyof CphConfigRegistry>(
  */
 export function resolveConfig(
   domains: Readonly<Record<keyof CphConfigRegistry, CphConfigDomain>>,
-  config: CphConfigInput | undefined,
+  config: Partial<CphConfigInput> | undefined,
   preferenceValues: CphPreferenceValues,
   overrides: readonly CphOverride[],
 ): CphResolvedConfig {
-  const resolved = {} as CphResolvedConfig;
+  // Collected as unknown per key: a union-indexed write into
+  // CphResolvedConfig is not expressible; the result is cast once below.
+  const resolved: Record<string, unknown> = {};
   for (const key of Object.keys(domains) as Array<keyof CphConfigRegistry>) {
-    const appValue = config?.[key];
-    const preferenceValue = preferenceValues[key];
+    const appValue = config?.[key] as CphDomainInput<keyof CphConfigRegistry> | undefined;
+    const preferenceValue = preferenceValues[key] as
+      | CphDomainPreferenceOutput<keyof CphConfigRegistry>
+      | undefined;
     const domainOverrides = overrides
       .filter((override) => override.domain === key)
       .map((override) => override.value);

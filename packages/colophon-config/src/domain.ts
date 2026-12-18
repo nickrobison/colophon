@@ -41,10 +41,18 @@ type DomainPreferenceSchema<K extends keyof CphConfigRegistry> = NonNullable<
  * domain declares no preferences schema).
  */
 export type CphDomainPreferenceInput<K extends keyof CphConfigRegistry> =
-  DomainPreferenceSchema<K> extends undefined ? undefined : z.input<DomainPreferenceSchema<K>>;
+  K extends keyof CphConfigRegistry
+    ? DomainPreferenceSchema<K> extends undefined
+      ? undefined
+      : z.input<DomainPreferenceSchema<K>>
+    : never;
 
 /**
  * Resolved output type for a domain's preference fields.
  */
 export type CphDomainPreferenceOutput<K extends keyof CphConfigRegistry> =
-  DomainPreferenceSchema<K> extends undefined ? undefined : z.output<DomainPreferenceSchema<K>>;
+  K extends keyof CphConfigRegistry
+    ? DomainPreferenceSchema<K> extends undefined
+      ? undefined
+      : z.output<DomainPreferenceSchema<K>>
+    : never;
