@@ -30,6 +30,11 @@ export const pdfDomain = defineConfigDomain({
       message: "defaultZoom must satisfy minZoom <= defaultZoom <= maxZoom",
       path: ["defaultZoom"],
     }),
+  build: {
+    minZoom: zoomSchema,
+    maxZoom: zoomSchema,
+    defaultZoom: zoomSchema,
+  },
 });
 
 declare module "@nickrobison/colophon-config" {

@@ -52,6 +52,16 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm run build
 
+  consumer-typecheck:
+    name: Consumer Typecheck
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      - run: pnpm run typecheck:consumer
+
   # Single job for all Storybook-driven checks: per-package Storybook test
   # runs plus the Playwright e2e specs. Packages run sequentially via
   # `pnpm -r`; packages without a given script (colophon has no e2e specs)
@@ -116,7 +126,7 @@ jobs:
             playwright-${{ runner.os }}-
       - name: Install Playwright browsers (Linux)
         if: matrix.os == 'ubuntu-latest'
-        run: pnpm exec playwright install --with-deps firefox webkit
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Install Playwright browsers (macOS)
         if: >-
           matrix.os == 'macos-latest' && (github.event_name == 'workflow_dispatch' ||

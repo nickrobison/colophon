@@ -1,10 +1,7 @@
 import {
-  type CphDensity,
-  type CphTheme,
   CphAppShell,
   CphButton,
   CphCard,
-  CphDensityToggle,
   CphIcon,
   CphInsightPanel,
   CphKnowledgeGraph,
@@ -13,12 +10,18 @@ import {
   CphSearch,
   CphSignalTile,
   CphTable,
-  CphThemeToggle,
+  type CphDensity,
+  type CphTheme,
 } from "@nickrobison/colophon";
+import { CphLocalStorageAdapter, CphConfigProvider } from "@nickrobison/colophon-config";
 import { CphNotificationCenter, CphToaster } from "@nickrobison/colophon-notifications";
 import { useState } from "react";
 
 import { graphEdges, graphNodes, navItems, rows, signals, topics } from "./data";
+import { DisplayDensityControl, DisplayThemeControl } from "./DisplayControls";
+import { domains } from "./domains";
+
+const storage = new CphLocalStorageAdapter();
 
 function readParams() {
   const q = new URLSearchParams(window.location.search);
@@ -61,7 +64,7 @@ function Signals() {
           value={s.value}
           delta={s.delta}
           label={s.label}
-          urgent={s.urgent}
+          {...(s.urgent === undefined ? {} : { urgent: s.urgent })}
         />
       ))}
     </div>
@@ -205,58 +208,63 @@ function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards
 
 export function App() {
   const initial = readParams();
+  const seedConfig = {
+    core: { theme: initial.theme, density: initial.density },
+  };
   return (
-    <CphProvider defaultTheme={initial.theme} defaultDensity={initial.density}>
-      <CphAppShell
-        sidebar={{
-          brand: { mark: "K", name: "Kepler", subtitle: "Knowledge Systems" },
-          sectionTitle: "Workspace",
-          navItems,
-          note: {
-            index: "Nº 04",
-            quote: "Knowledge is a network, not a filing cabinet.",
-            caption: "Current research principle",
-          },
-          profile: { initials: "AM", name: "Dr. Ada Mercer", role: "Research Fellow" },
-          defaultSelectedId: "overview",
-        }}
-        bottomNav={{ items: navItems }}
-        topBarLeading={<CphSearch onSubmit={() => {}} />}
-        topBarActions={
-          <>
-            <span className="cph-sync" aria-live="polite">
-              <i aria-hidden="true" />
-              {"Index synced 4m ago"}
-            </span>
-            <CphNotificationCenter />
-            <CphToaster />
-            <CphDensityToggle />
-            <CphThemeToggle />
-            <CphButton variant="primary">
-              <span className="cph-btn__full">New inquiry</span>
-              <CphIcon name="arrow" size={16} />
-            </CphButton>
-          </>
-        }
-      >
-        <PageHeading />
-        <Signals />
-        <div className="cph-dashboard-grid">
-          <GraphPanel />
-          <CphInsightPanel
-            title="An emerging connection"
-            brief="16 citations share vocabulary around order, utility, and observable cause."
-            actionLabel="Examine 24 connections"
-          >
-            <p>
-              References to <em>natural order</em> increasingly bridge your work on Enlightenment
-              epistemology and early political economy.
-            </p>
-          </CphInsightPanel>
-          <TopicsPanel />
-          <InquiryPanel initialView={initial.view} />
-        </div>
-      </CphAppShell>
-    </CphProvider>
+    <CphConfigProvider domains={domains} config={seedConfig} storage={storage}>
+      <CphProvider>
+        <CphAppShell
+          sidebar={{
+            brand: { mark: "K", name: "Kepler", subtitle: "Knowledge Systems" },
+            sectionTitle: "Workspace",
+            navItems,
+            note: {
+              index: "Nº 04",
+              quote: "Knowledge is a network, not a filing cabinet.",
+              caption: "Current research principle",
+            },
+            profile: { initials: "AM", name: "Dr. Ada Mercer", role: "Research Fellow" },
+            defaultSelectedId: "overview",
+          }}
+          bottomNav={{ items: navItems }}
+          topBarLeading={<CphSearch onSubmit={() => {}} />}
+          topBarActions={
+            <>
+              <span className="cph-sync" aria-live="polite">
+                <i aria-hidden="true" />
+                {"Index synced 4m ago"}
+              </span>
+              <CphNotificationCenter />
+              <CphToaster />
+              <DisplayDensityControl />
+              <DisplayThemeControl />
+              <CphButton variant="primary">
+                <span className="cph-btn__full">New inquiry</span>
+                <CphIcon name="arrow" size={16} />
+              </CphButton>
+            </>
+          }
+        >
+          <PageHeading />
+          <Signals />
+          <div className="cph-dashboard-grid">
+            <GraphPanel />
+            <CphInsightPanel
+              title="An emerging connection"
+              brief="16 citations share vocabulary around order, utility, and observable cause."
+              actionLabel="Examine 24 connections"
+            >
+              <p>
+                References to <em>natural order</em> increasingly bridge your work on Enlightenment
+                epistemology and early political economy.
+              </p>
+            </CphInsightPanel>
+            <TopicsPanel />
+            <InquiryPanel initialView={initial.view} />
+          </div>
+        </CphAppShell>
+      </CphProvider>
+    </CphConfigProvider>
   );
 }

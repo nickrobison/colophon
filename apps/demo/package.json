@@ -5,15 +5,20 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "test:e2e": "playwright test",
     "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build"
   },
   "dependencies": {
     "@nickrobison/colophon": "workspace:*",
+    "@nickrobison/colophon-config": "workspace:*",
     "@nickrobison/colophon-forms": "workspace:*",
     "@nickrobison/colophon-notifications": "workspace:*",
+    "@nickrobison/colophon-pdf": "workspace:*",
     "@nickrobison/colophon-table": "workspace:*",
     "@tanstack/react-table": "catalog:",
     "lucide-react": "catalog:",
@@ -22,18 +27,25 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@storybook/react": "catalog:",
     "@storybook/react-vite": "catalog:",
     "@tailwindcss/vite": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "jsdom": "catalog:",
+    "playwright": "catalog:",
     "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

@@ -103,7 +103,7 @@ export function TablesPage() {
                 <Cell
                   key={cell.id}
                   columnId={cell.column.id}
-                  numeric={cell.column.id === "sources" ? true : undefined}
+                  {...(cell.column.id === "sources" ? { numeric: true } : {})}
                 >
                   {toCellText(cell.getValue())}
                 </Cell>
