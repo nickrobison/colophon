@@ -65,6 +65,24 @@ interface ErrorCarrier {
   fields?: unknown;
 }
 
+/**
+ * Typed wrapper around `form.Subscribe` whose render prop receives the
+ * selector's inferred state. Annotating the inline `form.Subscribe` callback
+ * with a narrower tuple breaks consumer type inference; leaving it unannotated
+ * fails where only TanStack's own declaration loses React's `ReactNode` type.
+ */
+function CphFormSubscribe<TValues, TSelected>({
+  form,
+  selector,
+  children,
+}: Readonly<{
+  form: CphFormApi<TValues>;
+  selector: (state: CphFormApi<TValues>["state"]) => TSelected;
+  children: (state: TSelected) => ReactNode;
+}>): ReactElement {
+  return <form.Subscribe selector={selector}>{children}</form.Subscribe>;
+}
+
 function asMessage(value: unknown): string | undefined {
   if (typeof value === "string" && value !== "") return value;
   return undefined;
@@ -249,18 +267,18 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
       {children(form as unknown as CphFormApi<TValues>)}
 
       {!hideErrorSummary && (
-        <form.Subscribe selector={(state) => [state.errorMap, state.fieldMeta] as const}>
-          {([errorMap, fieldMeta]: readonly [
-            CphFormApi<TValues>["state"]["errorMap"],
-            CphFormApi<TValues>["state"]["fieldMeta"],
-          ]) => (
+        <CphFormSubscribe
+          form={form}
+          selector={(state) => [state.errorMap, state.fieldMeta] as const}
+        >
+          {([errorMap, fieldMeta]) => (
             <div id={errorSummaryId} tabIndex={-1}>
               <CphErrorSummary
                 errors={collectErrors({ errorMap, fieldMeta }, getFieldId, errorSummaryId)}
               />
             </div>
           )}
-        </form.Subscribe>
+        </CphFormSubscribe>
       )}
 
       <CphSaveIndicator
@@ -270,11 +288,11 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
           : { errorMessage: autosaveResult.errorMessage })}
       />
 
-      <form.Subscribe selector={(state) => [state.isSubmitting, state.isDirty] as const}>
-        {([isSubmitting, isDirty]: readonly [
-          CphFormApi<TValues>["state"]["isSubmitting"],
-          CphFormApi<TValues>["state"]["isDirty"],
-        ]) => (
+      <CphFormSubscribe
+        form={form}
+        selector={(state) => [state.isSubmitting, state.isDirty] as const}
+      >
+        {([isSubmitting, isDirty]) => (
           <CphFormActions
             isDirty={isDirty}
             isSubmitting={isSubmitting}
@@ -283,7 +301,7 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
             submitLabel={submitLabel}
           />
         )}
-      </form.Subscribe>
+      </CphFormSubscribe>
     </form>
   );
 }

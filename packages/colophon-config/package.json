@@ -24,6 +24,7 @@
     "typecheck:config-registry": "tsc --noEmit -p tests/config-registry/merged/tsconfig.json && tsc --noEmit -p tests/config-registry/core/tsconfig.json && tsc --noEmit -p tests/config-registry/forms/tsconfig.json && tsc --noEmit -p tests/config-registry/table/tsconfig.json && tsc --noEmit -p tests/config-registry/pdf/tsconfig.json"
   },
   "dependencies": {
+    "@types/node": "catalog:",
     "deepmerge-ts": "catalog:",
     "immer": "catalog:",
     "zod": "catalog:"
@@ -31,7 +32,6 @@
   "devDependencies": {
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
-    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "catalog:",
