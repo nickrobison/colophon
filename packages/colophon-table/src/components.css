@@ -621,7 +621,7 @@ fieldset.cph-table__filter-range {
   align-items: center;
   gap: var(--cph-space-3);
 }
-.cph-table__status-actions .cph-btn--text {
+.cph-table__status-actions .cph-table__status-action {
   min-height: 2rem;
   padding: 0 var(--cph-space-2);
   font-size: var(--cph-table-type);

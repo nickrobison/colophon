@@ -8,7 +8,8 @@ const meta: Meta<typeof CphTableStatus> = {
   args: {
     count: 128,
     total: 128,
-    itemLabel: "sources",
+    itemSingular: "source",
+    itemPlural: "sources",
     hint: "Click a heading to sort · a source to unfold",
   },
   decorators: [
@@ -35,4 +36,16 @@ export const FilteredAndSelected: Story = {
 };
 export const Loading: Story = {
   args: { isLoading: true },
+};
+export const CustomCopy: Story = {
+  args: {
+    count: 42,
+    total: 128,
+    hasFilters: true,
+    itemSingular: "record",
+    itemPlural: "records",
+    formatFilteredCount: (count, total, label) => `${count} of ${total} ${label}`,
+    clearFiltersLabel: "Reset filters",
+    onClearFilters: () => {},
+  },
 };
