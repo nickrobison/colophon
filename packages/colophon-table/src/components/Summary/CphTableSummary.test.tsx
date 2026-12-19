@@ -486,7 +486,7 @@ describe("CphTableSummary", () => {
 });
 
 describe("CphTableSummary customization", () => {
-  it("renders custom summary label (function and node) without default total note", () => {
+  it("keeps the default total note when a custom summary label is supplied", () => {
     const table = createMockTable({});
     const { rerender } = render(
       <CphTableSummary
@@ -498,7 +498,9 @@ describe("CphTableSummary customization", () => {
     );
     const tfoot = screen.getByRole("rowgroup", { name: /summary/i });
     expect(tfoot).toHaveTextContent("Total 3 sources");
-    expect(tfoot.querySelector("small[data-cph-table='total-note']")).toBeNull();
+    expect(tfoot.querySelector("small[data-cph-table='total-note']")).toHaveTextContent(
+      "of 10 total",
+    );
 
     rerender(
       <CphTableSummary

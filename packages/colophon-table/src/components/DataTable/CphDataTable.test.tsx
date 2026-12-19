@@ -324,6 +324,32 @@ describe("CphDataTable", () => {
     expect(container.querySelector("tfoot.cph-table__summary")).toBeInTheDocument();
   });
 
+  it("forwards a custom summary label and the core row count to the summary", () => {
+    const leafColumn = {
+      id: "source",
+      getIsVisible: () => true,
+      getIsPinned: () => false,
+      columnDef: { meta: {} },
+      getAggregationValue: vi.fn(() => null),
+    };
+    const table = {
+      ...createMockTable(),
+      getCoreRowModel: vi.fn(() => ({ rows: [{}, {}] })),
+      getFilteredRowModel: vi.fn(() => ({ rows: [{}] })),
+      getAllLeafColumns: vi.fn(() => [leafColumn]),
+    } as unknown as Table<CphTableFeatures, TestRow>;
+    render(
+      <CphDataTable table={table} showSummary summaryLabel="Selected rows">
+        <thead />
+        <tbody />
+      </CphDataTable>,
+    );
+
+    const tfoot = screen.getByRole("rowgroup", { name: /summary/i });
+    expect(tfoot).toHaveTextContent("Selected rows");
+    expect(tfoot).toHaveTextContent("of 2 total");
+  });
+
   it("renders no tfoot when showSummary is false or absent", () => {
     const table = createMockTable();
     const { container, rerender } = render(

@@ -1,80 +1,81 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import type { RowData, Table } from "@tanstack/react-table";
 
-import { CphTableSummary } from "../src/components/Summary/CphTableSummary";
-import type { CphTableFeatures } from "../src/table/features";
+import {
+  CphTableSummary,
+  type CphTableSummaryLabel,
+} from "../src/components/Summary/CphTableSummary";
+import { cphColumnHelper, type CphTableSummaryContext } from "../src/table/column";
+import { useCphTable } from "../src/table/useCphTable";
 
-const mockTable = {
-  getAllLeafColumns: () => [
-    {
-      id: "source",
-      getIsVisible: () => true,
-      getIsPinned: () => "start",
-      columnDef: { meta: {} },
-      getAggregationValue: () => undefined,
-    },
-    {
-      id: "collection",
-      getIsVisible: () => true,
-      getIsPinned: () => false,
-      columnDef: {
-        meta: {
-          summaryContent: ({
-            filteredCount,
-            totalCount,
-          }: {
-            filteredCount: number;
-            totalCount?: number;
-          }) =>
-            totalCount !== undefined && filteredCount !== totalCount
-              ? `of ${totalCount} total · filtered`
-              : "All sources · all pages",
-        },
-      },
-      getAggregationValue: () => undefined,
-    },
-    {
-      id: "links",
-      getIsVisible: () => true,
-      getIsPinned: () => false,
-      columnDef: {
-        meta: { aggregate: "sum", aggregateCaption: "sum", numeric: true },
-      },
-      getAggregationValue: () => 1204,
-    },
-    {
-      id: "confidence",
-      getIsVisible: () => true,
-      getIsPinned: () => false,
-      columnDef: {
-        meta: { aggregate: "mean", aggregateCaption: "average", numeric: true },
-      },
-      getAggregationValue: () => 87,
-    },
-  ],
-  getFilteredRowModel: () => ({ rows: [{}, {}, {}] }),
-} as unknown as Table<CphTableFeatures, RowData>;
+type SummaryRow = {
+  id: string;
+  source: string;
+  links: number;
+  confidence: number;
+};
 
-const meta: Meta<typeof CphTableSummary> = {
+const data: SummaryRow[] = [
+  { id: "alpha", source: "Alpha Register", links: 420, confidence: 82 },
+  { id: "beta", source: "Beta Index", links: 630, confidence: 87 },
+  { id: "gamma", source: "Gamma File", links: 154, confidence: 92 },
+];
+
+const helper = cphColumnHelper<SummaryRow>();
+const columns = helper.columns([
+  helper.accessor("source", {
+    header: "Source",
+    meta: {
+      summaryContent: ({ filteredCount, totalCount }: CphTableSummaryContext) =>
+        totalCount !== undefined && filteredCount !== totalCount
+          ? `of ${totalCount} total · filtered`
+          : "All sources · all pages",
+    },
+  }),
+  helper.accessor("links", {
+    header: "Links",
+    meta: { aggregate: "sum", aggregateCaption: "sum", numeric: true },
+  }),
+  helper.accessor("confidence", {
+    header: "Confidence",
+    meta: { aggregate: "mean", aggregateCaption: "average", numeric: true },
+  }),
+]);
+
+interface SummarySurfaceProps {
+  showSummary?: boolean;
+  totalCount?: number;
+  summaryLabel?: CphTableSummaryLabel;
+}
+
+function SummarySurface({
+  showSummary = true,
+  totalCount,
+  summaryLabel,
+}: Readonly<SummarySurfaceProps>) {
+  const table = useCphTable({ data, columns });
+  return (
+    <table className="cph-table">
+      <CphTableSummary
+        table={table}
+        showSummary={showSummary}
+        {...(totalCount === undefined ? {} : { totalCount })}
+        {...(summaryLabel === undefined ? {} : { summaryLabel })}
+      />
+    </table>
+  );
+}
+
+const meta: Meta<typeof SummarySurface> = {
   title: "Components/Table/CphTableSummary",
-  component: CphTableSummary,
+  component: SummarySurface,
   args: {
-    table: mockTable,
     showSummary: true,
     totalCount: 128,
-    summaryLabel: ({ filteredCount }: { filteredCount: number }) =>
-      `Total ${filteredCount} sources`,
+    summaryLabel: (context: CphTableSummaryContext) => `Total ${context.filteredCount} sources`,
   },
-  decorators: [
-    (Story) => (
-      <table className="cph-table">
-        <Story />
-      </table>
-    ),
-  ],
 };
 export default meta;
-type Story = StoryObj<typeof CphTableSummary>;
+type Story = StoryObj<typeof SummarySurface>;
 
 export const Default: Story = {};
 export const StandardLabel: Story = { args: { summaryLabel: undefined } };
