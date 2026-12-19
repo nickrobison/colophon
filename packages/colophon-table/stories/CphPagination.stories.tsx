@@ -17,3 +17,25 @@ export const Default: Story = {
     onPageSizeChange: () => {},
   },
 };
+
+export const WithItemRange: Story = {
+  args: {
+    currentPage: 2,
+    totalPages: 11,
+    pageSize: 12,
+    totalItems: 128,
+    onPageChange: () => {},
+    onPageSizeChange: () => {},
+  },
+};
+
+export const WithoutPageSizeControl: Story = {
+  args: {
+    currentPage: 1,
+    totalPages: 1,
+    pageSize: 8,
+    totalItems: 4,
+    showPageSizeControl: false,
+    onPageChange: () => {},
+  },
+};
