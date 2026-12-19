@@ -17,7 +17,7 @@ export function CphInsightPanel({
 }>) {
   const [open, setOpen] = useState(false);
   return (
-    <aside className="cph-insight">
+    <aside aria-label="Insight panel" className="cph-insight">
       <div className="cph-insight__folio">{eyebrow}</div>
       <h2>{title}</h2>
       <div>{children}</div>

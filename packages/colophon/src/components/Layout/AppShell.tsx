@@ -40,7 +40,7 @@ export function CphAppShell({
   return (
     <div className={sidebar ? "cph-app-shell" : "cph-app-shell cph-app-shell--no-sidebar"}>
       {sidebar ? (
-        <aside className="cph-sidebar">
+        <aside aria-label="Sidebar" className="cph-sidebar">
           <CphSidebar {...sidebar} />
         </aside>
       ) : null}
