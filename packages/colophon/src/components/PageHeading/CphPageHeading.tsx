@@ -3,7 +3,9 @@ import type { ReactElement, ReactNode } from "react";
 export interface CphPageHeadingProps {
   /** Small-mono eyebrow above the page title, e.g. "Research intelligence / 04 June 2025". */
   eyebrow?: ReactNode;
-  /** Page title rendered as the h1. */
+  /** Heading level for the page title. Defaults to 1. */
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Page title. */
   title: ReactNode;
   /** Supporting description below the title. */
   description?: ReactNode;
@@ -15,16 +17,18 @@ export interface CphPageHeadingProps {
 /** Page-opening heading with eyebrow, h1, description, and an optional actions rail. */
 export function CphPageHeading({
   eyebrow,
+  level = 1,
   title,
   description,
   actions,
   className = "",
 }: Readonly<CphPageHeadingProps>): ReactElement {
+  const Title = `h${level}` as const;
   return (
     <header className={["cph-page-heading", className].filter(Boolean).join(" ")}>
       <div className="cph-page-heading__body">
         {eyebrow !== undefined && <span className="cph-eyebrow">{eyebrow}</span>}
-        <h1 className="cph-page-heading__title">{title}</h1>
+        <Title className="cph-page-heading__title">{title}</Title>
         {description !== undefined && (
           <p className="cph-page-heading__description">{description}</p>
         )}

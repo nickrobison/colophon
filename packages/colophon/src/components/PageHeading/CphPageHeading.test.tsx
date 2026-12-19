@@ -30,6 +30,12 @@ describe("CphPageHeading", () => {
     expect(document.querySelector(".cph-page-heading__description")).toBeNull();
   });
 
+  it("renders the title at the requested heading level", () => {
+    render(<CphPageHeading level={2} title="Anatomy of a field" />);
+
+    expect(screen.getByRole("heading", { level: 2, name: "Anatomy of a field" })).toBeVisible();
+  });
+
   it("merges a custom className", () => {
     const { container } = render(<CphPageHeading title="Title" className="mt-4" />);
     expect(container.firstElementChild?.classList.contains("cph-page-heading")).toBe(true);
