@@ -9,7 +9,7 @@ const meta: Meta<typeof CphPanel> = {
     heading: (
       <div>
         <span className="cph-eyebrow">Corpus composition</span>
-        <h2 style={{ margin: "4px 0 0", fontSize: "1.5rem" }}>Dominant fields</h2>
+        <h2>Dominant fields</h2>
       </div>
     ),
     children: <p>Panel body content.</p>,
@@ -21,11 +21,14 @@ type S = StoryObj<typeof CphPanel>;
 export const Default: S = {};
 export const WithBadge: S = {
   args: {
-    heading: (
-      <div style={{ display: "flex", width: "100%", justifyContent: "space-between" }}>
-        <h2 style={{ margin: 0 }}>Dominant fields</h2>
-        <CphBadge>4 of 18</CphBadge>
-      </div>
-    ),
+    heading: <h2>Dominant fields</h2>,
+    actions: <CphBadge>4 of 18</CphBadge>,
+  },
+};
+export const WithDescriptionAndActions: S = {
+  args: {
+    heading: <h2>Inquiry register</h2>,
+    description: "A working ledger of research moving from collection to publication.",
+    actions: <CphBadge>4 of 17</CphBadge>,
   },
 };
