@@ -1,19 +1,52 @@
-import { Fragment, useState } from "react";
+import { Fragment, useState, type ReactElement } from "react";
 import { Button } from "react-aria-components";
+
+import { CphBadge } from "../Badge/Badge";
+import { CphButton } from "../Button/CphButton";
+import { CphIcon } from "../Icon/CphIcon";
+import { CphMetroProgress, type CphMetroProgressStage } from "../MetroProgress/CphMetroProgress";
+
 export interface CphRow {
   id: string;
   inquiry: string;
   owner: string;
   sources: number;
   stageLabel: string;
+  /** Optional research stage stops rendered with CphMetroProgress in the Stage column. */
+  stages?: readonly CphMetroProgressStage[];
   updated: string;
   note: string;
   concepts: string[];
 }
-export function CphTable({ rows }: Readonly<{ rows: CphRow[] }>) {
-  const [expanded, setExpanded] = useState<string[]>([]);
-  const toggle = (id: string) =>
-    setExpanded((c) => (c.includes(id) ? c.filter((r) => r !== id) : [...c, id]));
+
+export interface CphTableProps {
+  rows: CphRow[];
+  /** Controlled expanded row ids; pair with onExpandedIdsChange. */
+  expandedIds?: readonly string[];
+  /** Called with the next expanded row ids whenever a row toggle changes. */
+  onExpandedIdsChange?: (ids: string[]) => void;
+  /** Renders an "Open inquiry" action in the expanded detail row. */
+  onOpenInquiry?: (row: CphRow) => void;
+}
+
+export function CphTable({
+  rows,
+  expandedIds,
+  onExpandedIdsChange,
+  onOpenInquiry,
+}: Readonly<CphTableProps>): ReactElement {
+  const [uncontrolledExpanded, setUncontrolledExpanded] = useState<string[]>([]);
+  const expanded = expandedIds ?? uncontrolledExpanded;
+  const toggle = (id: string) => {
+    const next = expanded.includes(id)
+      ? expanded.filter((expandedId) => expandedId !== id)
+      : [...expanded, id];
+    if (expandedIds === undefined) {
+      setUncontrolledExpanded(next);
+    }
+    onExpandedIdsChange?.(next);
+  };
+
   return (
     <div className="cph-table-wrap">
       <table className="cph-table">
@@ -50,23 +83,54 @@ export function CphTable({ rows }: Readonly<{ rows: CphRow[] }>) {
                       className="cph-row-toggle"
                       onPress={() => toggle(row.id)}
                     >
-                      ›
+                      <CphIcon name="chevron" size={16} />
                     </Button>
                   </td>
                   <td>
-                    <strong>{row.inquiry}</strong>
-                    <span className="cph-mono">{row.id}</span>
+                    <div className="cph-table__inquiry-title">
+                      <strong>{row.inquiry}</strong>
+                      <span>{row.id}</span>
+                    </div>
                   </td>
                   <td>{row.owner}</td>
-                  <td>{row.sources}</td>
-                  <td>{row.stageLabel}</td>
-                  <td>{row.updated}</td>
+                  <td>
+                    <span className="cph-table__source-count">{row.sources}</span>
+                  </td>
+                  <td>
+                    {row.stages !== undefined ? (
+                      <CphMetroProgress stages={row.stages} label={row.stageLabel} />
+                    ) : (
+                      row.stageLabel
+                    )}
+                  </td>
+                  <td className="cph-table__updated">{row.updated}</td>
                 </tr>
                 {open && (
                   <tr className="cph-detail-row">
                     <td />
                     <td colSpan={5}>
-                      <p>{row.note}</p>
+                      <div className="cph-table__detail">
+                        <div>
+                          <span className="cph-eyebrow">Research note</span>
+                          <p>{row.note}</p>
+                        </div>
+                        {row.concepts.length > 0 && (
+                          <div className="cph-table__detail-concepts">
+                            <span className="cph-eyebrow">Linked concepts</span>
+                            <div>
+                              {row.concepts.map((concept) => (
+                                <CphBadge key={concept}>{concept}</CphBadge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {onOpenInquiry !== undefined && (
+                          <CphButton variant="text" onPress={() => onOpenInquiry(row)}>
+                            <span>Open inquiry</span>
+                            <CphIcon name="arrow" size={15} />
+                          </CphButton>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )}

@@ -10,9 +10,10 @@ const rows = [
     owner: "Ada Mercer",
     sources: 128,
     stageLabel: "Synthesis",
+    stages: ["done", "done", "done", "progress", "todo"] as const,
     updated: "12 min ago",
     note: "Comparison ready.",
-    concepts: [],
+    concepts: ["Empiricism", "Civic order"],
   },
 ];
 const multipleRows = [
@@ -49,5 +50,34 @@ describe("CphTable", () => {
       ),
     ).toBe(false);
     consoleError.mockRestore();
+  });
+  it("renders stages, linked concepts and the open-inquiry action", async () => {
+    const user = userEvent.setup();
+    const onOpenInquiry = vi.fn();
+    const { container } = render(<CphTable rows={rows} onOpenInquiry={onOpenInquiry} />);
+    expect(container.querySelector(".cph-metro-progress")).not.toBeNull();
+    await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
+    expect(screen.getByText("Empiricism")).toBeVisible();
+    expect(screen.getByText("Linked concepts")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Open inquiry" }));
+    expect(onOpenInquiry).toHaveBeenCalledWith(rows[0]);
+  });
+  it("supports controlled expansion ids", async () => {
+    const user = userEvent.setup();
+    const onExpandedIdsChange = vi.fn();
+    const { rerender } = render(
+      <CphTable rows={multipleRows} expandedIds={[]} onExpandedIdsChange={onExpandedIdsChange} />,
+    );
+    await user.click(screen.getByRole("button", { name: "Expand Natural citizen" }));
+    expect(onExpandedIdsChange).toHaveBeenCalledWith(["KPL-038"]);
+    expect(screen.queryByText("Annotations contested.")).toBeNull();
+    rerender(
+      <CphTable
+        rows={multipleRows}
+        expandedIds={["KPL-038"]}
+        onExpandedIdsChange={onExpandedIdsChange}
+      />,
+    );
+    expect(screen.getByText("Annotations contested.")).toBeVisible();
   });
 });
