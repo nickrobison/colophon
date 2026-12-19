@@ -1,6 +1,4 @@
 import {
-  type CphDensity,
-  type CphTheme,
   CphAppShell,
   CphBadge,
   CphButton,
@@ -30,6 +28,7 @@ import {
 } from "@nickrobison/colophon-notifications";
 import { useEffect, useState } from "react";
 
+import { readAppearance } from "../appearance";
 import { evidence, graphEdges, graphNodes, navItems, rows, signals, topics } from "../data";
 
 const PERIODS = ["30 days", "Quarter", "All time"] as const;
@@ -81,16 +80,8 @@ const INITIAL_NOTIFICATIONS = [
   },
 ];
 
-function readParams() {
-  const q = new URLSearchParams(window.location.search);
-  const theme = q.get("theme");
-  const density = q.get("density");
-  const view = q.get("view");
-  return {
-    theme: (theme === "dark" ? "dark" : "light") as CphTheme,
-    density: (density === "compact" || density === "dense" ? density : "comfortable") as CphDensity,
-    view: (view === "table" ? "table" : "cards") as "cards" | "table",
-  };
+function readInquiryView(): "cards" | "table" {
+  return new URLSearchParams(window.location.search).get("view") === "table" ? "table" : "cards";
 }
 
 function PageHeading({
@@ -411,10 +402,10 @@ function NotificationLab({
 }
 
 export function DashboardPage() {
-  const initial = readParams();
+  const appearance = readAppearance();
   const [period, setPeriod] = useState<Period>("All time");
   const [expandedIds, setExpandedIds] = useState<string[]>(["KPL-041"]);
-  const [inquiryView, setInquiryView] = useState<"cards" | "table">(initial.view);
+  const [inquiryView, setInquiryView] = useState<"cards" | "table">(readInquiryView);
   const [notificationMode, setNotificationMode] = useState<"auto" | "manual">("auto");
 
   useEffect(() => {
@@ -436,7 +427,7 @@ export function DashboardPage() {
   };
 
   return (
-    <CphProvider defaultTheme={initial.theme} defaultDensity={initial.density}>
+    <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
       <CphAppShell
         sidebar={{
           brand: { mark: "K", name: "Kepler", subtitle: "Knowledge Systems" },

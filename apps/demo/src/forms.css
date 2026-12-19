@@ -14,21 +14,6 @@
   border-bottom: 1px solid var(--cph-line-dark);
   align-items: flex-end;
 }
-.cph-forms-hero .cph-eyebrow {
-  color: var(--cph-orange-dark);
-}
-.cph-forms-hero .cph-page-heading__title {
-  max-width: 48rem;
-  margin: var(--cph-space-3) 0 var(--cph-space-4);
-  font-size: clamp(3.2rem, 6vw, 5.8rem);
-  letter-spacing: -0.045em;
-  line-height: 0.94;
-}
-.cph-forms-hero .cph-page-heading__description {
-  max-width: 42rem;
-  font-size: 1.2rem;
-  line-height: 1.5;
-}
 .cph-forms-index {
   display: grid;
   grid-template-columns: repeat(3, auto);
@@ -109,7 +94,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.cph-field--focus-demo .cph-field__control {
+.cph-forms-state--focus .cph-field__control {
   border-color: var(--cph-orange);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
 }
@@ -144,9 +129,6 @@
   font-size: 2rem;
   font-weight: 500;
   letter-spacing: -0.02em;
-}
-.cph-forms-step-header .cph-steps__count {
-  display: none;
 }
 .cph-forms-long-form {
   max-width: 58rem;
@@ -188,13 +170,10 @@
   .cph-forms-main {
     padding: 0 var(--cph-space-5) var(--cph-space-8);
   }
-  .cph-forms-hero .cph-page-heading__title {
-    font-size: 3.2rem;
-  }
   .cph-forms-layout {
     grid-template-columns: 1fr;
   }
-  .cph-forms-layout > .cph-toc {
+  .cph-forms-toc {
     display: none;
   }
   .cph-forms-index {

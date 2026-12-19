@@ -1,8 +1,6 @@
 /** @packageDocumentation Demo forms page matching the Figma forms specimen. */
 
 import {
-  type CphDensity,
-  type CphTheme,
   CphDensityToggle,
   CphMasthead,
   CphPageHeading,
@@ -27,17 +25,29 @@ import {
   email,
   required,
   useCphField,
-  type CphDateValue,
   type CphFormApi,
 } from "@nickrobison/colophon-forms";
 import { Check } from "lucide-react";
 import { useState, type ReactElement } from "react";
 
+import { readAppearance } from "../appearance";
+import {
+  inquiryDefaults,
+  inquirySteps,
+  isEndBeforeStart,
+  ownerOptions,
+  preferences,
+  scopeOptions,
+  visibilityOptions,
+  type InquiryValues,
+  type Preferences,
+} from "../formFixtures";
+
 const navItems = [
-  { id: "dashboard", label: "Back to dashboard" },
-  { id: "foundations", label: "Foundations" },
+  { id: "dashboard", label: "Dashboard" },
   { id: "forms", label: "Forms" },
-  { id: "patterns", label: "Patterns" },
+  { id: "tables", label: "Tables" },
+  { id: "document", label: "Document studio" },
 ];
 
 const tocItems = [
@@ -46,16 +56,6 @@ const tocItems = [
   { id: "autosave", label: "03 · Autosave" },
   { id: "explicit-save", label: "04 · Explicit save" },
 ];
-
-function readAppearance() {
-  const q = new URLSearchParams(window.location.search);
-  const theme = q.get("theme");
-  const density = q.get("density");
-  return {
-    theme: (theme === "dark" ? "dark" : "light") as CphTheme,
-    density: (density === "compact" || density === "dense" ? density : "comfortable") as CphDensity,
-  };
-}
 
 function SourceTitleSpecimen() {
   return (
@@ -78,15 +78,15 @@ function SourceTitleSpecimen() {
 function FieldStatesSpecimens() {
   return (
     <div className="cph-forms-state-grid">
-      <div>
+      <div className="cph-forms-state">
         <span className="cph-forms-state-label">Rest / L0</span>
         <CphField label="Collection" placeholder="e.g. Philosophy of science" />
       </div>
-      <div>
+      <div className="cph-forms-state cph-forms-state--focus">
         <span className="cph-forms-state-label">Focus</span>
-        <CphField label="Researcher" defaultValue="Ada Mercer" className="cph-field--focus-demo" />
+        <CphField label="Researcher" defaultValue="Ada Mercer" />
       </div>
-      <div>
+      <div className="cph-forms-state">
         <span className="cph-forms-state-label">Error</span>
         <CphField
           label="Publication year"
@@ -98,7 +98,7 @@ function FieldStatesSpecimens() {
           }
         />
       </div>
-      <div>
+      <div className="cph-forms-state">
         <span className="cph-forms-state-label">Disabled</span>
         <CphField
           label="Accession number"
@@ -110,18 +110,6 @@ function FieldStatesSpecimens() {
     </div>
   );
 }
-
-interface Preferences {
-  keyword: string;
-  owner: string;
-}
-
-const preferences: Preferences = { keyword: "Knowledge transfer", owner: "ada" };
-const ownerOptions = [
-  { value: "ada", label: "Ada Mercer" },
-  { value: "jon", label: "Jon Bell" },
-  { value: "mira", label: "Mira Chen" },
-];
 
 function InlinePreferencesFields({
   form,
@@ -135,8 +123,8 @@ function InlinePreferencesFields({
           <CphSelect
             label="Default owner"
             options={ownerOptions}
-            selectedKey={field.state.value}
-            onSelectionChange={(key) => {
+            value={field.state.value}
+            onChange={(key) => {
               if (typeof key === "string") field.handleChange(key);
             }}
             onBlur={() => field.handleBlur()}
@@ -182,49 +170,6 @@ function InlinePreferencesForm(): ReactElement {
     </CphForm>
   );
 }
-
-interface InquiryValues {
-  title: string;
-  email: string;
-  start: CphDateValue;
-  end: CphDateValue;
-  scope: string;
-  abstract: string;
-  visibility: string;
-  citations: boolean;
-  archive: boolean;
-}
-
-const inquiryDefaults: InquiryValues = {
-  title: "",
-  email: "ada@kepler.systems",
-  start: null,
-  end: null,
-  scope: "working",
-  abstract: "",
-  visibility: "team",
-  citations: true,
-  archive: false,
-};
-
-const scopeOptions = [
-  { value: "working", label: "Working inquiry" },
-  { value: "formal", label: "Formal research programme" },
-  { value: "review", label: "Literature review" },
-];
-
-const visibilityOptions = [
-  {
-    value: "team",
-    label: "Research team",
-    description: "Anyone in Kepler may find and contribute.",
-  },
-  {
-    value: "private",
-    label: "Private draft",
-    description: "Visible only to you until it is shared.",
-  },
-];
 
 function InquiryTitleField({ form }: Readonly<{ form: CphFormApi<InquiryValues> }>): ReactElement {
   const title = useCphField(form, "title", {
@@ -313,8 +258,8 @@ function InquiryScopeField({ form }: Readonly<{ form: CphFormApi<InquiryValues> 
           id="scope-field"
           label="Research scope"
           options={scopeOptions}
-          selectedKey={field.state.value}
-          onSelectionChange={(key) => {
+          value={field.state.value}
+          onChange={(key) => {
             if (typeof key === "string") field.handleChange(key);
           }}
           onBlur={() => field.handleBlur()}
@@ -377,13 +322,10 @@ function ExplicitSaveForm(): ReactElement {
     <>
       <div className="cph-forms-step-header">
         <div>
-          <span className="cph-eyebrow">Step 2 of 3</span>
+          <span className="cph-eyebrow">Inquiry draft</span>
           <h2>Describe the inquiry</h2>
         </div>
-        <CphStepIndicator
-          steps={[{ label: "Origin" }, { label: "Details" }, { label: "Review" }]}
-          current={1}
-        />
+        <CphStepIndicator steps={inquirySteps} current={1} />
       </div>
       <CphForm<InquiryValues>
         defaultValues={inquiryDefaults}
@@ -398,11 +340,7 @@ function ExplicitSaveForm(): ReactElement {
         className="cph-forms-long-form"
         validators={{
           onSubmit: ({ value }) => {
-            if (
-              value.start !== null &&
-              value.end !== null &&
-              value.end.toString() < value.start.toString()
-            ) {
+            if (isEndBeforeStart(value.start, value.end)) {
               return {
                 fields: { end: "Choose an end date that falls after the start date." },
               };
@@ -424,15 +362,12 @@ function ExplicitSaveForm(): ReactElement {
             </CphFormSection>
             <InquiryAccessFields form={form} />
             {submitted && (
-              <div
-                className="cph-forms-submit-message cph-forms-submit-message--success"
-                role="status"
-              >
+              <output className="cph-forms-submit-message cph-forms-submit-message--success">
                 <Check size={16} aria-hidden="true" />
                 <span>
                   <strong>Inquiry saved.</strong> Your draft is ready for review.
                 </span>
-              </div>
+              </output>
             )}
           </>
         )}
@@ -441,9 +376,8 @@ function ExplicitSaveForm(): ReactElement {
   );
 }
 
-export function FormsPage() {
+export function FormsPage(): ReactElement {
   const appearance = readAppearance();
-  const [activeTab, setActiveTab] = useState("forms");
 
   return (
     <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
@@ -456,14 +390,10 @@ export function FormsPage() {
             href: "#",
           }}
           navItems={navItems}
-          navLabel="Design system sections"
-          selectedId={activeTab}
+          navLabel="Demo sections"
+          selectedId="forms"
           onSelect={(id) => {
-            if (id === "dashboard") {
-              window.location.hash = "";
-              return;
-            }
-            setActiveTab(id);
+            window.location.hash = id === "dashboard" ? "" : id;
           }}
           actions={
             <>
@@ -498,7 +428,7 @@ export function FormsPage() {
           />
 
           <div className="cph-forms-layout">
-            <CphTableOfContents items={tocItems} />
+            <CphTableOfContents className="cph-forms-toc" items={tocItems} />
             <div className="cph-forms-specimens">
               <section className="cph-forms-specimen" id="field-anatomy">
                 <CphSectionHeading
