@@ -1956,3 +1956,30 @@
     position: static;
   }
 }
+
+/* ─── Sync status ─── */
+.cph-sync-status {
+  display: flex;
+  align-items: center;
+  gap: var(--cph-space-2);
+  color: var(--cph-ink-soft);
+  font-family: var(--cph-font-mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+}
+.cph-sync-status__dot {
+  width: 0.35rem;
+  height: 0.35rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--cph-ink-soft);
+}
+.cph-sync-status--positive .cph-sync-status__dot {
+  background: var(--cph-sage);
+}
+.cph-sync-status--warning .cph-sync-status__dot {
+  background: var(--cph-warning);
+}
+.cph-sync-status--error .cph-sync-status__dot {
+  background: var(--cph-error);
+}
