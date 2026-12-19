@@ -1,23 +1,93 @@
-/** @packageDocumentation Demo document studio page scaffold. */
+/** @packageDocumentation Demo document studio page matching the Figma document specimen. */
 
-import { CphAppShell, CphButton } from "@nickrobison/colophon";
+import { CphButton, CphMasthead, CphProvider } from "@nickrobison/colophon";
+import {
+  CphPdfComments,
+  CphPdfDensity,
+  CphPdfOutline,
+  CphPdfPageNav,
+  CphPdfSaveState,
+  CphPdfSearch,
+  CphPdfStage,
+  CphPdfThemeToggle,
+  CphPdfThumbnails,
+  CphPdfToolGroup,
+  CphPdfViewer,
+  CphPdfWorkspace,
+  CphPdfZoom,
+  useCphPdfAnnotations,
+} from "@nickrobison/colophon-pdf";
+import type { ReactElement } from "react";
 
-export function DocumentPage() {
+import { readAppearance } from "../appearance";
+
+const SAMPLE_PDF = "/the-shape-of-knowledge.pdf";
+
+function DocumentStudio(): ReactElement {
+  const { dirty, save } = useCphPdfAnnotations();
+
   return (
-    <CphAppShell
-      topBarLeading={
-        <CphButton
-          variant="text"
-          onPress={() => {
+    <>
+      <CphMasthead
+        className="cph-document-masthead"
+        brand={{
+          mark: "K",
+          name: "Kepler",
+          subtitle: "Document studio",
+          onPress: () => {
             window.location.hash = "";
-          }}
-        >
-          Back to dashboard
-        </CphButton>
-      }
-    >
-      <h1>Document studio</h1>
-      <p>Document studio scaffold — parity content lands in a later stacked PR.</p>
-    </CphAppShell>
+          },
+        }}
+        navItems={[]}
+        actions={
+          <>
+            <div className="cph-document-title">
+              <strong>The Shape of Knowledge.pdf</strong>
+              <span>Research corpus / Essays / Draft 07</span>
+            </div>
+            <CphPdfSaveState />
+            <CphButton variant="primary" isDisabled={!dirty} onPress={() => void save()}>
+              Save document
+            </CphButton>
+            <CphPdfThemeToggle />
+          </>
+        }
+      />
+      <CphPdfWorkspace
+        className="cph-document-workspace"
+        thumbnails={<CphPdfThumbnails />}
+        outline={<CphPdfOutline />}
+        comments={<CphPdfComments />}
+        toolbar={
+          <>
+            <CphPdfToolGroup />
+            <CphPdfSearch label="Search document" placeholder="Search this document" />
+            <CphPdfZoom />
+            <CphPdfDensity />
+          </>
+        }
+      >
+        <div className="cph-document-stage-stack">
+          <CphPdfStage className="cph-document-stage" layoutMode="single" />
+          <div className="cph-document-pagination">
+            <CphPdfPageNav />
+          </div>
+        </div>
+      </CphPdfWorkspace>
+    </>
+  );
+}
+
+export function DocumentPage(): ReactElement {
+  const appearance = readAppearance();
+
+  return (
+    <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
+      <div className="cph-document-page">
+        <CphPdfViewer source={SAMPLE_PDF} className="cph-document-viewer">
+          <DocumentStudio />
+        </CphPdfViewer>
+      </div>
+    </CphProvider>
   );
 }
