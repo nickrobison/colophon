@@ -57,6 +57,8 @@ export interface UseCphFormOptions<TValues> {
   autosave?: CphFormAutosave<TValues>;
   /** Set true to suppress autosave even when `autosave` is supplied. */
   explicitSave?: boolean;
+  /** Called when submission fails validation; CphForm uses this to focus the error summary. */
+  onSubmitInvalid?: () => void;
 }
 
 export interface UseCphFormResult<TValues> {
@@ -165,7 +167,15 @@ function composeSubmitValidators<TValues>(
 export function useCphForm<TValues>(
   options: UseCphFormOptions<TValues>,
 ): UseCphFormResult<TValues> {
-  const { defaultValues, onSubmit, validators, schema, autosave, explicitSave = false } = options;
+  const {
+    defaultValues,
+    onSubmit,
+    validators,
+    schema,
+    autosave,
+    explicitSave = false,
+    onSubmitInvalid,
+  } = options;
 
   const form = useForm({
     defaultValues,
@@ -181,6 +191,9 @@ export function useCphForm<TValues>(
     },
     onSubmit: async ({ value }: { value: TValues }) => {
       await onSubmit(value);
+    },
+    onSubmitInvalid: () => {
+      onSubmitInvalid?.();
     },
   });
 

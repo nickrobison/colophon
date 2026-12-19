@@ -1,5 +1,5 @@
 import { TriangleAlert } from "lucide-react";
-import { useId, type ReactElement } from "react";
+import { useId, type ReactElement, type Ref } from "react";
 
 export interface CphErrorSummaryEntry {
   /** DOM id of the field wrapper to jump to, e.g. "title-field". */
@@ -9,11 +9,13 @@ export interface CphErrorSummaryEntry {
 
 export interface CphErrorSummaryProps {
   errors: readonly CphErrorSummaryEntry[];
+  /** Optional ref to the focusable summary heading (used by CphForm on failed submit). */
+  headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
 }
 
 export function CphErrorSummary(props: Readonly<CphErrorSummaryProps>): ReactElement | null {
-  const { errors, className = "" } = props;
+  const { errors, headingRef, className = "" } = props;
   // A hard-coded ID collides when two summaries share a page: both
   // `aria-labelledby` references then resolve to the first heading and the
   // second announces the wrong count. `useId` must run before the early return
@@ -25,7 +27,7 @@ export function CphErrorSummary(props: Readonly<CphErrorSummaryProps>): ReactEle
     <section aria-labelledby={headingId} className={`cph-error-summary ${className}`} role="alert">
       <TriangleAlert size={20} aria-hidden="true" />
       <div>
-        <h3 id={headingId} tabIndex={-1}>
+        <h3 ref={headingRef} id={headingId} tabIndex={-1}>
           {errors.length === 1
             ? "1 field needs attention"
             : `${errors.length} fields need attention`}

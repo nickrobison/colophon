@@ -160,6 +160,7 @@ export const ExplicitSaveWithError: S = {
       "href",
       "#contact-field",
     );
+    await expect(c.getByRole("heading", { name: "1 field needs attention" })).toHaveFocus();
     // explicitSave suppresses autosave even though it is configured.
     await expect(c.queryByText("Saving…")).not.toBeInTheDocument();
   },

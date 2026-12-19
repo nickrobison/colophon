@@ -118,6 +118,31 @@ describe("CphForm", () => {
     );
   });
 
+  it("renders the error summary before fields and focuses its heading on failed submit", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    await submitForm(user);
+
+    const alert = await screen.findByRole("alert");
+    const heading = screen.getByRole("heading", { level: 3, name: "1 field needs attention" });
+    const input = screen.getByRole("textbox", { name: "Inquiry title" });
+    expect(alert.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await waitFor(() => expect(heading).toHaveFocus());
+  });
+
+  it("does not focus the summary for blur-only validation", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    const input = screen.getByRole("textbox", { name: "Inquiry title" });
+    await user.click(input);
+    await user.tab();
+    await screen.findByRole("alert");
+    const heading = screen.getByRole("heading", { level: 3, name: "1 field needs attention" });
+    expect(heading).not.toHaveFocus();
+  });
+
   it("maps summary links with the default <name>-field convention", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
