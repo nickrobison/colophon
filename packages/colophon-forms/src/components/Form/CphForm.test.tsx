@@ -118,6 +118,58 @@ describe("CphForm", () => {
     );
   });
 
+  it("renders the error summary before fields and focuses its heading on failed submit", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    await submitForm(user);
+
+    const alert = await screen.findByRole("alert");
+    const heading = screen.getByRole("heading", { level: 3, name: "1 field needs attention" });
+    const input = screen.getByRole("textbox", { name: "Inquiry title" });
+    expect(alert.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await waitFor(() => expect(heading).toHaveFocus());
+  });
+
+  it("focuses the summary again after it clears and a later submit fails", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<Harness onSubmit={onSubmit} />);
+
+    await submitForm(user);
+    const heading = await screen.findByRole("heading", {
+      level: 3,
+      name: "1 field needs attention",
+    });
+    await waitFor(() => expect(heading).toHaveFocus());
+
+    const input = screen.getByRole("textbox", { name: "Inquiry title" });
+    await user.type(input, "Valid inquiry");
+    await submitForm(user);
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    await user.clear(input);
+    await submitForm(user);
+    const nextHeading = await screen.findByRole("heading", {
+      level: 3,
+      name: "1 field needs attention",
+    });
+    await waitFor(() => expect(nextHeading).toHaveFocus());
+  });
+
+  it("does not focus the summary for blur-only validation", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    const input = screen.getByRole("textbox", { name: "Inquiry title" });
+    await user.click(input);
+    await user.tab();
+    await screen.findByRole("alert");
+    const heading = screen.getByRole("heading", { level: 3, name: "1 field needs attention" });
+    expect(heading).not.toHaveFocus();
+  });
+
   it("maps summary links with the default <name>-field convention", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
