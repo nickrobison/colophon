@@ -1,0 +1,38 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { CphPageHeading } from "./CphPageHeading";
+
+describe("CphPageHeading", () => {
+  it("renders eyebrow, title, description and actions", () => {
+    render(
+      <CphPageHeading
+        eyebrow="Research intelligence / 04 June 2025"
+        title="The shape of your knowledge."
+        description="Trace ideas, people, and evidence."
+        actions={<button type="button">30 days</button>}
+      />,
+    );
+
+    expect(screen.getByText("Research intelligence / 04 June 2025")).toBeVisible();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "The shape of your knowledge." }),
+    ).toBeVisible();
+    expect(screen.getByText("Trace ideas, people, and evidence.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "30 days" })).toBeVisible();
+  });
+
+  it("renders without the optional eyebrow, description and actions", () => {
+    render(<CphPageHeading title="A closer reading." />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "A closer reading." })).toBeVisible();
+    expect(document.querySelector(".cph-page-heading__actions")).toBeNull();
+    expect(document.querySelector(".cph-page-heading__description")).toBeNull();
+  });
+
+  it("merges a custom className", () => {
+    const { container } = render(<CphPageHeading title="Title" className="mt-4" />);
+    expect(container.firstElementChild?.classList.contains("cph-page-heading")).toBe(true);
+    expect(container.firstElementChild?.classList.contains("mt-4")).toBe(true);
+  });
+});
