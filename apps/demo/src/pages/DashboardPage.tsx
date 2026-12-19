@@ -460,7 +460,9 @@ export function DashboardPage() {
         }
         topBarActions={
           <>
-            <CphSyncStatus tone="positive">Index synced 4m ago</CphSyncStatus>
+            <CphSyncStatus className="cph-dashboard-sync" tone="positive">
+              Index synced 4m ago
+            </CphSyncStatus>
             <CphDensityToggle />
             <CphThemeToggle />
             <CphNotificationCenter>
