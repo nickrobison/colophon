@@ -188,6 +188,33 @@ describe("CphSearch", () => {
     expect(screen.getByRole("button", { name: "Search everything" })).toHaveFocus();
   });
 
+  it("clears results before collapsing the trigger on Escape", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphSearch
+        variant="trigger"
+        triggerLabel="Search everything"
+        status="complete"
+        results={[result]}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Search everything" }));
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    await user.type(input, "invoice");
+    expect(screen.getByRole("list", { name: "Search results" })).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("list", { name: "Search results" })).toBeNull();
+    expect(screen.getByPlaceholderText("Search concepts, sources, people…")).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByPlaceholderText("Search concepts, sources, people…")).toBeNull();
+    expect(screen.getByRole("button", { name: "Search everything" })).toHaveFocus();
+  });
+
+  it("names an unlabelled trigger from its visible placeholder", async () => {
+    render(<CphSearch variant="trigger" />);
+    expect(screen.getByRole("button", { name: "Search concepts, sources, people…" })).toBeVisible();
+  });
+
   it("fires onSubmit when the search field is submitted", async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();

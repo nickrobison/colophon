@@ -11,9 +11,15 @@ export interface CphSearchProps {
   placeholder?: string;
   /** Display mode: inline field (default) or collapsed trigger that expands on press. */
   variant?: "inline" | "trigger";
-  /** Accessible name for the collapsed trigger; defaults to `label`. */
+  /**
+   * Accessible name for the collapsed trigger. Omit to use the visible
+   * placeholder text so the name matches what is on screen.
+   */
   triggerLabel?: string;
-  /** Decorative shortcut hint shown on the collapsed trigger, e.g. `"⌘ K"`. */
+  /**
+   * Decorative shortcut hint shown on the collapsed trigger, e.g. `"⌘ K"`.
+   * Display only — the consumer registers the actual keyboard shortcut.
+   */
   shortcut?: ReactNode;
   /** Controlled current query; omit for uncontrolled (internal state). */
   query?: string;
@@ -132,6 +138,9 @@ export function CphSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const hadTriggerOpen = useRef(false);
 
+  // Inline trigger -> field swap is not a dialog or popover, so there is no
+  // React Aria overlay to manage focus. Move focus to the field on expand and
+  // back to the trigger on collapse so keyboard users are not left on <body>.
   useEffect(() => {
     if (!isTrigger) {
       return;
@@ -158,6 +167,11 @@ export function CphSearch({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (isTrigger && event.key === "Escape") {
+      // While results are showing, the first Escape clears the query and keeps
+      // the field open; only a second Escape collapses the trigger.
+      if (showResults) {
+        return;
+      }
       event.preventDefault();
       setTriggerExpanded(false);
       return;
@@ -184,7 +198,7 @@ export function CphSearch({
       <div className={["cph-search cph-search--trigger", className].filter(Boolean).join(" ")}>
         <Button
           ref={triggerRef}
-          aria-label={triggerLabel ?? label}
+          {...(triggerLabel !== undefined ? { "aria-label": triggerLabel } : {})}
           className="cph-search__trigger"
           isDisabled={disabled}
           onPress={() => setTriggerExpanded(true)}
