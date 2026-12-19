@@ -27,8 +27,11 @@ describe("CphCheckbox", () => {
       />,
     );
     const checkbox = screen.getByRole("checkbox", {
-      name: /^Resolve citations automatically/,
+      name: "Resolve citations automatically",
     });
+    expect(checkbox).toHaveAccessibleDescription(
+      "Suggest matching records while sources are added.",
+    );
     expect(screen.getByText("Suggest matching records while sources are added.")).toBeVisible();
     expect(screen.getByText("Suggest matching records while sources are added.")).toHaveClass(
       "cph-choice__description",

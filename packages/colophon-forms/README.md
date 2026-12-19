@@ -138,6 +138,13 @@ from the second render-prop argument:
 `CphFieldRow`, `CphStepIndicator`, `CphErrorSummary`, `CphSaveIndicator`, and
 `CphFormActions`.
 
+`CphCheckbox` accepts a `description` for quiet explanatory copy under the
+label (clickable with the control and included in its accessible description)
+and `help` for a short hint rendered below the control. Both are announced via
+`aria-describedby`; neither becomes part of the checkbox name. Use
+`CphCheckboxGroup` to give related checkboxes a fieldset legend plus shared
+help or error text.
+
 ## Storybook
 
 Interactive examples for every component and interaction state live in the

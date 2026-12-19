@@ -31,11 +31,11 @@ export const Default: S = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("group", { name: "Indexing options" })).toBeVisible();
-    const citations = c.getByRole("checkbox", { name: /^Resolve citations automatically/ });
+    const citations = c.getByRole("checkbox", { name: "Resolve citations automatically" });
     await expect(citations).not.toBeChecked();
     await userEvent.click(citations);
     await expect(citations).toBeChecked();
-    await expect(c.getByRole("checkbox", { name: /^Search external archives/ })).toBeVisible();
+    await expect(c.getByRole("checkbox", { name: "Search external archives" })).toBeVisible();
   },
 };
 export const WithHelpAndError: S = {
