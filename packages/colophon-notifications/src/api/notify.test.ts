@@ -32,7 +32,10 @@ describe("notify", () => {
   it("defaults the toast duration to 5000ms", () => {
     const spy = vi.spyOn(toast, "info");
     notify.info("Hello");
-    expect(spy).toHaveBeenCalledWith("Hello", expect.objectContaining({ duration: 5000 }));
+    expect(spy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ duration: 5000 }),
+    );
   });
 
   it("dismisses toasts by id or all", () => {
@@ -52,7 +55,7 @@ describe("notify", () => {
       action: { label: "Undo", onClick: () => {} },
     });
     expect(spy).toHaveBeenCalledWith(
-      "Job submitted",
+      expect.anything(),
       expect.objectContaining({
         id: "t9",
         duration: Infinity,
@@ -64,12 +67,16 @@ describe("notify", () => {
   it("passes a numeric duration to the sonner toast", () => {
     const spy = vi.spyOn(toast, "success");
     notify.success("Hello", { duration: 3000 });
-    expect(spy).toHaveBeenCalledWith("Hello", expect.objectContaining({ duration: 3000 }));
+    expect(spy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ duration: 3000 }),
+    );
   });
 
-  it("passes a description to the sonner toast", () => {
+  it("passes a description to the custom toast body", () => {
     const spy = vi.spyOn(toast, "info");
     notify.info("Hello", { description: "World" });
-    expect(spy).toHaveBeenCalledWith("Hello", expect.objectContaining({ description: "World" }));
+    const element = spy.mock.calls[0]?.[0] as { props?: { message?: string } };
+    expect(element.props?.message).toBe("World");
   });
 });

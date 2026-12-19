@@ -1,5 +1,6 @@
 import { toast, type ExternalToast } from "sonner";
 
+import { CphToastBody } from "../components/CphToaster/CphToastBody";
 import { recordNotification, type CphNotificationTone } from "../store/notificationStore";
 
 export interface CphNotifyAction {
@@ -27,15 +28,13 @@ function emitNotify(tone: CphNotificationTone, title: string, options: CphNotify
     });
   }
 
-  const data: ExternalToast = {};
-  if (options.duration !== undefined) {
-    data.duration = options.duration === "manual" ? Infinity : options.duration;
-  } else {
-    data.duration = 5000;
-  }
-  if (options.description !== undefined) {
-    data.description = options.description;
-  }
+  const duration =
+    options.duration === undefined
+      ? 5000
+      : options.duration === "manual"
+        ? Number.POSITIVE_INFINITY
+        : options.duration;
+  const data: ExternalToast = { duration };
   if (options.action !== undefined) {
     data.action = {
       label: options.action.label,
@@ -45,19 +44,27 @@ function emitNotify(tone: CphNotificationTone, title: string, options: CphNotify
   if (options.id !== undefined) {
     data.id = options.id;
   }
+  const body = (
+    <CphToastBody
+      tone={tone}
+      title={title}
+      {...(options.description === undefined ? {} : { message: options.description })}
+      duration={duration}
+    />
+  );
 
   switch (tone) {
     case "success":
-      toast.success(title, data);
+      toast.success(body, data);
       break;
     case "info":
-      toast.info(title, data);
+      toast.info(body, data);
       break;
     case "warning":
-      toast.warning(title, data);
+      toast.warning(body, data);
       break;
     case "error":
-      toast.error(title, data);
+      toast.error(body, data);
       break;
   }
 }
