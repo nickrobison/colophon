@@ -1,3 +1,4 @@
+import { composeClassName } from "@nickrobison/colophon";
 import { TriangleAlert } from "lucide-react";
 import type { ReactElement } from "react";
 import {
@@ -9,8 +10,6 @@ import {
   type TextFieldProps,
   type TextFieldRenderProps,
 } from "react-aria-components";
-
-import { composeClassName } from "../../utils/composeClassName";
 
 export type CphFieldMarker = "required" | "optional";
 

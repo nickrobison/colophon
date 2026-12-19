@@ -1,5 +1,5 @@
 import { RenderLayer, Stage, useStage, type PageContextValue } from "@embedpdf/react";
-import { CphButton } from "@nickrobison/colophon";
+import { CphButton, composeClassName } from "@nickrobison/colophon";
 import { useEffect, useState, type CSSProperties } from "react";
 
 import { usePdfPageState } from "../../pdf/pageStateContext";
@@ -43,7 +43,7 @@ export function CphPdfThumbnails({
   const noDocument = pageCount === 0;
 
   return (
-    <div className={["cph-pdf-thumbnails", className].filter(Boolean).join(" ")}>
+    <div className={composeClassName("cph-pdf-thumbnails", className)}>
       <div className="cph-pdf-thumbnails__heading">
         <span className="cph-pdf-thumbnails__title">Page previews</span>
         <CphButton

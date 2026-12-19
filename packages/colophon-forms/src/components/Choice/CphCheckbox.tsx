@@ -1,3 +1,4 @@
+import { composeClassName } from "@nickrobison/colophon";
 import { TriangleAlert } from "lucide-react";
 import { useId, type ReactElement, type ReactNode } from "react";
 import {
@@ -7,8 +8,6 @@ import {
   type CheckboxButtonRenderProps,
   type CheckboxFieldProps,
 } from "react-aria-components";
-
-import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphCheckboxProps extends Omit<CheckboxFieldProps, "children"> {
   label: string;

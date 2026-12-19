@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { composeClassName } from "../../utils/composeClassName";
+
 export interface CphTableOfContentsItem {
   /** Target element id; rendered as `href="#id"`. */
   id: string;
@@ -23,7 +25,7 @@ export function CphTableOfContents({
   className = "",
 }: Readonly<CphTableOfContentsProps>): ReactElement {
   return (
-    <nav aria-label={ariaLabel} className={["cph-toc", className].filter(Boolean).join(" ")}>
+    <nav aria-label={ariaLabel} className={composeClassName("cph-toc", className)}>
       {heading !== null && <span className="cph-toc__heading cph-eyebrow">{heading}</span>}
       <ul className="cph-toc__list">
         {items.map((item) => (

@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { composeClassName } from "../../utils/composeClassName";
+
 export interface CphTopicListItem {
   /** Stable id, used as the React key. */
   id: string;
@@ -38,7 +40,7 @@ export function CphTopicList({
 }: Readonly<CphTopicListProps>): ReactElement {
   return (
     <ol
-      className={["cph-topic-list", className].filter(Boolean).join(" ")}
+      className={composeClassName("cph-topic-list", className)}
       {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
     >
       {items.map((item, index) => {

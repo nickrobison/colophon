@@ -1,4 +1,4 @@
-import { CphButton } from "@nickrobison/colophon";
+import { CphButton, composeClassName } from "@nickrobison/colophon";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { usePdfPageState } from "../../pdf/pageStateContext";
@@ -19,10 +19,7 @@ export function CphPdfPageNav({ className }: Readonly<CphPdfPageNavProps>) {
   const atEnd = noDocument || page >= pageCount;
 
   return (
-    <nav
-      className={["cph-pdf-page-nav", className].filter(Boolean).join(" ")}
-      aria-label="Page navigation"
-    >
+    <nav className={composeClassName("cph-pdf-page-nav", className)} aria-label="Page navigation">
       <CphButton
         variant="nav"
         isDisabled={atStart}

@@ -1,4 +1,4 @@
-import { CphButton } from "@nickrobison/colophon";
+import { CphButton, composeClassName } from "@nickrobison/colophon";
 import { Minus, Plus } from "lucide-react";
 
 import { useCphPdfViewerPrefs } from "../../pdf/viewerPrefsContext";
@@ -54,7 +54,7 @@ export function CphPdfZoom({ minZoom, maxZoom, step, className }: Readonly<CphPd
   };
 
   return (
-    <fieldset className={["cph-pdf-zoom", className].filter(Boolean).join(" ")} aria-label="Zoom">
+    <fieldset className={composeClassName("cph-pdf-zoom", className)} aria-label="Zoom">
       <CphButton
         variant="nav"
         aria-label="Zoom out"

@@ -4,6 +4,7 @@ import {
   CphSearchResults,
   type CphSearchResult,
   type CphSearchStatus,
+  composeClassName,
 } from "@nickrobison/colophon";
 import { useEffect, useState } from "react";
 
@@ -175,7 +176,7 @@ export function CphPdfSearch({
   const totalHitCount = searchState.hitCount ?? results.length;
 
   return (
-    <div className={["cph-pdf-search", className].filter(Boolean).join(" ")}>
+    <div className={composeClassName("cph-pdf-search", className)}>
       <CphSearch
         {...(label !== undefined ? { label } : {})}
         {...(placeholder !== undefined ? { placeholder } : {})}

@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { composeClassName } from "../../utils/composeClassName";
+
 export interface CphSectionHeadingProps {
   /** Index/eyebrow shown in the leading rail, e.g. "01 / Field anatomy". */
   index?: ReactNode;
@@ -25,7 +27,7 @@ export function CphSectionHeading({
 }: Readonly<CphSectionHeadingProps>): ReactElement {
   const HeadingTag = level === 3 ? "h3" : "h2";
   return (
-    <header className={["cph-section-heading", className].filter(Boolean).join(" ")}>
+    <header className={composeClassName("cph-section-heading", className)}>
       {index !== undefined && (
         <span className="cph-section-heading__index cph-eyebrow">{index}</span>
       )}

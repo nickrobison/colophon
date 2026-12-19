@@ -1,4 +1,4 @@
-import { CphButton, CphIcon } from "@nickrobison/colophon";
+import { CphButton, CphIcon, composeClassName } from "@nickrobison/colophon";
 
 import { useCphPdfViewerPrefs } from "../../pdf/viewerPrefsContext";
 
@@ -18,7 +18,7 @@ export function CphPdfThemeToggle({ className }: Readonly<CphPdfThemeToggleProps
   return (
     <CphButton
       variant="nav"
-      className={["cph-pdf-theme-toggle", className].filter(Boolean).join(" ")}
+      className={composeClassName("cph-pdf-theme-toggle", className)}
       onPress={toggleTheme}
       aria-label={`Use ${next} theme`}
     >

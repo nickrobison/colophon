@@ -1,3 +1,4 @@
+import { composeClassName } from "@nickrobison/colophon";
 import { Minus, Plus, TriangleAlert } from "lucide-react";
 import type { ReactElement } from "react";
 import {
@@ -11,8 +12,6 @@ import {
   type NumberFieldProps,
   type NumberFieldRenderProps,
 } from "react-aria-components";
-
-import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphNumberFieldProps extends Omit<
   NumberFieldProps,

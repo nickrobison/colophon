@@ -1,4 +1,8 @@
-import { CphToggleButtonGroup, type CphToggleButtonOption } from "@nickrobison/colophon";
+import {
+  CphToggleButtonGroup,
+  type CphToggleButtonOption,
+  composeClassName,
+} from "@nickrobison/colophon";
 
 import { useCphPdfViewerPrefs, type CphPdfTool } from "../../pdf/viewerPrefsContext";
 
@@ -62,7 +66,7 @@ export function CphPdfToolGroup({
       value={effectiveTool}
       onChange={handleChange}
       orientation="horizontal"
-      className={["cph-pdf-tool-group", className].filter(Boolean).join(" ")}
+      className={composeClassName("cph-pdf-tool-group", className)}
       options={options}
     />
   );

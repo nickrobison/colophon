@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 
+import { composeClassName } from "../../utils/composeClassName";
 import { CphBadge } from "../Badge/Badge";
 import { CphButton } from "../Button/CphButton";
 import { CphIcon } from "../Icon/CphIcon";
@@ -76,7 +77,7 @@ export function CphCard({
     folio ?? (index !== undefined ? `CASE ${String(index + 1).padStart(2, "0")}` : undefined);
 
   return (
-    <article className={["cph-card", featuredClass].filter(Boolean).join(" ")}>
+    <article className={composeClassName("cph-card", featuredClass)}>
       <div className="cph-card__folio">
         {folioLabel !== undefined && <span>{folioLabel}</span>}
         <CphBadge tone={resolveStageTone(stageLabel)}>{stageLabel}</CphBadge>

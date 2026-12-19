@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { composeClassName } from "../../utils/composeClassName";
+
 export interface CphPageHeadingProps {
   /** Small-mono eyebrow above the page title, e.g. "Research intelligence / 04 June 2025". */
   eyebrow?: ReactNode;
@@ -25,7 +27,7 @@ export function CphPageHeading({
 }: Readonly<CphPageHeadingProps>): ReactElement {
   const Title = `h${level}` as const;
   return (
-    <header className={["cph-page-heading", className].filter(Boolean).join(" ")}>
+    <header className={composeClassName("cph-page-heading", className)}>
       <div className="cph-page-heading__body">
         {eyebrow !== undefined && <span className="cph-eyebrow">{eyebrow}</span>}
         <Title className="cph-page-heading__title">{title}</Title>

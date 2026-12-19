@@ -1,3 +1,4 @@
+import { composeClassName } from "@nickrobison/colophon";
 import type { ReactElement, ReactNode } from "react";
 
 export interface CphPdfWorkspaceProps {
@@ -40,7 +41,7 @@ export function CphPdfWorkspace({
 }: Readonly<CphPdfWorkspaceProps>): ReactElement {
   const hasRail = thumbnails !== undefined || outline !== undefined;
   return (
-    <div className={["cph-pdf-workspace", className].filter(Boolean).join(" ")}>
+    <div className={composeClassName("cph-pdf-workspace", className)}>
       {masthead !== undefined && (
         <header className="cph-pdf-workspace__masthead">{masthead}</header>
       )}

@@ -1,5 +1,5 @@
 import { useOutline, useOutlineState } from "@embedpdf/react";
-import { CphButton } from "@nickrobison/colophon";
+import { CphButton, composeClassName } from "@nickrobison/colophon";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -107,10 +107,7 @@ export function CphPdfOutline({
   }
 
   return (
-    <aside
-      className={["cph-pdf-outline", className].filter(Boolean).join(" ")}
-      aria-label="Document outline"
-    >
+    <aside className={composeClassName("cph-pdf-outline", className)} aria-label="Document outline">
       <div className="cph-pdf-outline__heading">
         <span className="cph-pdf-outline__title">Contents</span>
         <CphButton

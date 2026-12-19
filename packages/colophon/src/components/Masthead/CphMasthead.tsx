@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { Link } from "react-aria-components";
 
+import { composeClassName } from "../../utils/composeClassName";
 import { CphButton } from "../Button/CphButton";
 
 export interface CphMastheadBrand {
@@ -76,7 +77,7 @@ export function CphMasthead({
   }
 
   return (
-    <header className={["cph-masthead", className].filter(Boolean).join(" ")}>
+    <header className={composeClassName("cph-masthead", className)}>
       {brandNode}
       {navItems.length > 0 && (
         <nav aria-label={navLabel} className="cph-masthead__nav">

@@ -6,6 +6,7 @@ import {
   useStage,
   type PageContextValue,
 } from "@embedpdf/react";
+import { composeClassName } from "@nickrobison/colophon";
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 
 export interface CphPdfStageProps {
@@ -75,7 +76,7 @@ export function CphPdfStage({
 
   return (
     <Stage
-      className={["cph-pdf-stage", className].filter(Boolean).join(" ")}
+      className={composeClassName("cph-pdf-stage", className)}
       {...(style === undefined ? {} : { style })}
     >
       {(page) => (

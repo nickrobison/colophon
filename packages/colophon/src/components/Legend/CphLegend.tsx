@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { composeClassName } from "../../utils/composeClassName";
+
 export type CphLegendMarker = "dot" | "stop" | "line";
 export type CphLegendTone =
   | "primary"
@@ -38,7 +40,7 @@ export function CphLegend({
 }: Readonly<CphLegendProps>): ReactElement {
   return (
     <ul
-      className={["cph-legend", className].filter(Boolean).join(" ")}
+      className={composeClassName("cph-legend", className)}
       {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
     >
       {items.map((item) => {

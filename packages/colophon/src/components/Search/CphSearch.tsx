@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Input, SearchField } from "react-aria-components";
 
+import { composeClassName } from "../../utils/composeClassName";
 import { CphSearchResults, type CphSearchResult, type CphSearchStatus } from "./CphSearchResults";
 
 export interface CphSearchProps {
@@ -195,7 +196,7 @@ export function CphSearch({
 
   if (isTrigger && !triggerExpanded) {
     return (
-      <div className={["cph-search cph-search--trigger", className].filter(Boolean).join(" ")}>
+      <div className={composeClassName("cph-search cph-search--trigger", className)}>
         <Button
           ref={triggerRef}
           {...(triggerLabel !== undefined ? { "aria-label": triggerLabel } : {})}
@@ -216,7 +217,7 @@ export function CphSearch({
   }
 
   return (
-    <div className={["cph-search", className].filter(Boolean).join(" ")}>
+    <div className={composeClassName("cph-search", className)}>
       <SearchField
         aria-label={label}
         className="cph-search"

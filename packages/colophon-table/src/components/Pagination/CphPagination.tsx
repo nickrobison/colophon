@@ -1,11 +1,11 @@
 /** @packageDocumentation Table pagination controls. */
 
+import { composeClassName } from "@nickrobison/colophon";
 import type { HTMLAttributes, Key } from "react";
 import { Button, ListBox, ListBoxItem, Select, SelectValue } from "react-aria-components";
 
 import { formatItemRange } from "../../table/format";
 import { PAGE_SIZES, parsePageSizeKey, type PageSize } from "../../table/pageSize";
-import { composeClassName } from "../../utils/composeClassName";
 
 interface CphPaginationBaseProps extends HTMLAttributes<HTMLDivElement> {
   /** Current page number (1-based). */
@@ -53,12 +53,7 @@ export function CphPagination({
     }
   };
 
-  // For native elements, composeClassName may return a function (render-props callback).
-  // We need to resolve it to a string for native DOM elements.
-  const rootClassName = (() => {
-    const composed = composeClassName("cph-table__pagination", className);
-    return typeof composed === "function" ? composed({ defaultClassName: undefined }) : composed;
-  })();
+  const rootClassName = composeClassName("cph-table__pagination", className);
 
   const rangeText =
     totalItems === undefined

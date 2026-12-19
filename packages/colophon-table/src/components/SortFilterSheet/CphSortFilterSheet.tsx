@@ -1,5 +1,6 @@
 /** @packageDocumentation Mobile sort/filter sheet dialog. */
 
+import { composeClassName } from "@nickrobison/colophon";
 import { X } from "lucide-react";
 import {
   Children,
@@ -22,8 +23,6 @@ import {
   Pressable,
   type FocusableElement,
 } from "react-aria-components";
-
-import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphSortFilterSheetProps {
   /** Content to render inside the sheet. */

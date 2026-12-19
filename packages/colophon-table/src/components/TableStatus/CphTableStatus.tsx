@@ -1,4 +1,4 @@
-import { CphButton } from "@nickrobison/colophon";
+import { CphButton, composeClassName } from "@nickrobison/colophon";
 import type { ReactElement, ReactNode } from "react";
 
 import { formatNumber } from "../../table/format";
@@ -83,7 +83,7 @@ export function CphTableStatus({
   }
 
   return (
-    <div className={["cph-table__status", className].filter(Boolean).join(" ")}>
+    <div className={composeClassName("cph-table__status", className)}>
       <span
         className="cph-table__status-count"
         role="status"

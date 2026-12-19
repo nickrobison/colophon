@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { composeClassName } from "../../utils/composeClassName";
 import { CphBadge, type CphBadgeTone } from "../Badge/Badge";
 
 export interface CphEvidenceLedgerItem {
@@ -29,7 +30,7 @@ export function CphEvidenceLedger({
   className = "",
 }: Readonly<CphEvidenceLedgerProps>): ReactElement {
   return (
-    <div className={["cph-evidence-ledger", className].filter(Boolean).join(" ")}>
+    <div className={composeClassName("cph-evidence-ledger", className)}>
       {items.length === 0 ? (
         <p className="cph-evidence-ledger__empty">{emptyMessage}</p>
       ) : (

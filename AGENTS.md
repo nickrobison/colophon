@@ -175,7 +175,7 @@ you touch E2E specs or the stories they drive.
   pattern like `pkill -f http-server`.
 - React Aria's `className` accepts a string **or** a render-props callback.
   Interpolating it into a template literal stringifies the function source.
-  `composeClassName` in `colophon-forms` handles this.
+  `composeClassName` in `@nickrobison/colophon` handles this.
 - `FieldError` renders only while React Aria considers the field invalid, and
   only the **first** `slot="description"` in a component is registered.
 - **Storybook 8.6 always runs a story's `play` in the iframe** — `autoplay` is

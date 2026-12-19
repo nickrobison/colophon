@@ -1,3 +1,4 @@
+import { composeClassName } from "@nickrobison/colophon";
 import { TriangleAlert } from "lucide-react";
 import { useId, type ReactElement, type ReactNode } from "react";
 import { Text } from "react-aria-components";
@@ -29,7 +30,7 @@ export function CphCheckboxGroup({
 
   return (
     <fieldset
-      className={["cph-choice-group", className].filter(Boolean).join(" ")}
+      className={composeClassName("cph-choice-group", className)}
       {...(describedBy === "" ? {} : { "aria-describedby": describedBy })}
     >
       <legend className="cph-choice-group__legend">{legend}</legend>
