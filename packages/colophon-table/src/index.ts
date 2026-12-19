@@ -13,7 +13,7 @@ export {
   type UseCphRowSelectionOptions,
   type UseCphRowSelectionReturn,
 } from "./table/useCphTableState";
-export { type CphColumnMeta, cphColumnHelper } from "./table/column";
+export { type CphColumnMeta, type CphTableSummaryContext, cphColumnHelper } from "./table/column";
 export { getAggregationValue } from "./table/summary";
 export {
   PAGE_SIZES,

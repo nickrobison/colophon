@@ -4,9 +4,17 @@ import {
   type ColumnDef,
   type RowData,
 } from "@tanstack/react-table";
+import type { ReactNode } from "react";
 
 import type { CphStatusTone } from "../components/StatusChip/CphStatusChip";
 import type { CphTableFeatures } from "./features";
+
+export interface CphTableSummaryContext {
+  /** Number of rows after filtering. */
+  filteredCount: number;
+  /** Unfiltered total row count when supplied by the table/summary. */
+  totalCount?: number;
+}
 
 /**
  * Per-column presentation config, carried on TanStack's `meta` bag so the table
@@ -17,6 +25,12 @@ export interface CphColumnMeta {
   align?: "left" | "right";
   aggregate?: "sum" | "mean" | "count";
   format?: (value: unknown) => string;
+  /** Small caption rendered under an aggregate value, e.g. "sum" or "average". */
+  aggregateCaption?: ReactNode;
+  /** Custom content for a non-aggregate summary cell; takes precedence over aggregate. */
+  summaryContent?: (context: CphTableSummaryContext) => ReactNode;
+  /** Fallback placeholder for a non-aggregate summary cell. */
+  summaryPlaceholder?: ReactNode;
   widthClass?: string;
   statusTone?: (value: unknown) => CphStatusTone;
 }

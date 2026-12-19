@@ -484,3 +484,121 @@ describe("CphTableSummary", () => {
     expect(cells[0]).toHaveTextContent("");
   });
 });
+
+describe("CphTableSummary customization", () => {
+  it("keeps the default total note when a custom summary label is supplied", () => {
+    const table = createMockTable({});
+    const { rerender } = render(
+      <CphTableSummary
+        table={table}
+        showSummary={true}
+        totalCount={10}
+        summaryLabel={(context) => `Total ${context.filteredCount} sources`}
+      />,
+    );
+    const tfoot = screen.getByRole("rowgroup", { name: /summary/i });
+    expect(tfoot).toHaveTextContent("Total 3 sources");
+    expect(tfoot.querySelector("small[data-cph-table='total-note']")).toHaveTextContent(
+      "of 10 total",
+    );
+
+    rerender(
+      <CphTableSummary
+        table={table}
+        showSummary={true}
+        summaryLabel={<span>Register total</span>}
+      />,
+    );
+    expect(screen.getByRole("rowgroup", { name: /summary/i })).toHaveTextContent("Register total");
+  });
+
+  it("renders aggregate captions, placeholders and custom summary content", () => {
+    const table = createMockTable({
+      leafColumns: [
+        {
+          id: "name",
+          getIsVisible: () => true,
+          getIsPinned: () => false as const,
+          columnDef: { meta: { numeric: false } },
+          getAggregationValue: vi.fn(() => null),
+        },
+        {
+          id: "collection",
+          getIsVisible: () => true,
+          getIsPinned: () => false as const,
+          columnDef: {
+            meta: {
+              summaryContent: ({ filteredCount, totalCount }) =>
+                totalCount !== undefined && filteredCount !== totalCount
+                  ? `of ${totalCount} total · filtered`
+                  : "All sources · all pages",
+            },
+          },
+          getAggregationValue: vi.fn(() => null),
+        },
+        {
+          id: "status",
+          getIsVisible: () => true,
+          getIsPinned: () => false as const,
+          columnDef: { meta: { summaryPlaceholder: "—" } },
+          getAggregationValue: vi.fn(() => null),
+        },
+        {
+          id: "value",
+          getIsVisible: () => true,
+          getIsPinned: () => false as const,
+          columnDef: {
+            meta: {
+              aggregate: "sum" as const,
+              aggregateCaption: "sum",
+              numeric: true,
+            },
+          },
+          getAggregationValue: vi.fn(({ rows }) =>
+            rows.reduce((sum: number, r: { value: number }) => sum + r.value, 0),
+          ),
+        },
+      ],
+    });
+
+    render(<CphTableSummary table={table} showSummary={true} totalCount={10} />);
+    const tfoot = screen.getByRole("rowgroup", { name: /summary/i });
+    expect(tfoot).toHaveTextContent("of 10 total · filtered");
+    expect(tfoot).toHaveTextContent("—");
+    expect(tfoot).toHaveTextContent("60");
+    expect(tfoot.querySelector(".cph-table__summary-caption")).toHaveTextContent("sum");
+  });
+
+  it("renders unfiltered custom summary content when counts match", () => {
+    const table = createMockTable({
+      filteredRows: [{ name: "A", value: 10 }],
+      leafColumns: [
+        {
+          id: "name",
+          getIsVisible: () => true,
+          getIsPinned: () => false as const,
+          columnDef: { meta: { numeric: false } },
+          getAggregationValue: vi.fn(() => null),
+        },
+        {
+          id: "collection",
+          getIsVisible: () => true,
+          getIsPinned: () => false as const,
+          columnDef: {
+            meta: {
+              summaryContent: ({ filteredCount, totalCount }) =>
+                totalCount !== undefined && filteredCount !== totalCount
+                  ? "filtered"
+                  : "All sources · all pages",
+            },
+          },
+          getAggregationValue: vi.fn(() => null),
+        },
+      ],
+    });
+    render(<CphTableSummary table={table} showSummary={true} totalCount={1} />);
+    expect(screen.getByRole("rowgroup", { name: /summary/i })).toHaveTextContent(
+      "All sources · all pages",
+    );
+  });
+});

@@ -1,10 +1,14 @@
 /** @packageDocumentation Table summary/aggregate footer row. */
 
 import type { Column, Row, RowData, Table } from "@tanstack/react-table";
+import type { ReactNode } from "react";
 
+import type { CphColumnMeta, CphTableSummaryContext } from "../../table/column";
 import type { CphTableFeatures } from "../../table/features";
 import { toCellText } from "../../table/text";
 import { pinnedCellStyle, usePinnedOffset } from "../DataTable/pinnedOffsets";
+
+export type CphTableSummaryLabel = ReactNode | ((context: CphTableSummaryContext) => ReactNode);
 
 export interface CphTableSummaryProps<TData extends RowData> {
   /** The TanStack Table instance. */
@@ -13,6 +17,46 @@ export interface CphTableSummaryProps<TData extends RowData> {
   showSummary?: boolean;
   /** Total row count (unfiltered) for "of N total" note. */
   totalCount?: number;
+  /** Custom first-column label (defaults to "Summary"); function form receives filtered/total counts. */
+  summaryLabel?: CphTableSummaryLabel;
+}
+
+function formatAggregateValue<TData extends RowData>(
+  column: Column<CphTableFeatures, TData, unknown>,
+  meta: CphColumnMeta,
+  filteredRows: Row<CphTableFeatures, TData>[],
+): ReactNode {
+  const aggregatedValue = column.getAggregationValue({ rows: filteredRows });
+  const formattedValue = meta.format ? meta.format(aggregatedValue) : toCellText(aggregatedValue);
+  if (meta.aggregateCaption === undefined) return formattedValue;
+  return (
+    <>
+      {formattedValue}
+      <small className="cph-table__summary-caption">{meta.aggregateCaption}</small>
+    </>
+  );
+}
+
+function getCellContent<TData extends RowData>(
+  column: Column<CphTableFeatures, TData, unknown>,
+  meta: CphColumnMeta | undefined,
+  filteredRows: Row<CphTableFeatures, TData>[],
+  summaryContext: CphTableSummaryContext,
+): ReactNode {
+  if (meta === undefined) return null;
+  if (meta.summaryContent) return meta.summaryContent(summaryContext);
+  if (meta.aggregate) return formatAggregateValue(column, meta, filteredRows);
+  if (meta.summaryPlaceholder !== undefined) return meta.summaryPlaceholder;
+  return null;
+}
+
+function renderSummaryLabel(
+  summaryLabel: CphTableSummaryLabel | undefined,
+  summaryContext: CphTableSummaryContext,
+): ReactNode {
+  if (summaryLabel === undefined) return "Summary";
+  if (typeof summaryLabel === "function") return summaryLabel(summaryContext);
+  return summaryLabel;
 }
 
 /**
@@ -29,6 +73,7 @@ export function CphTableSummary<TData extends RowData>({
   table,
   showSummary = false,
   totalCount,
+  summaryLabel,
 }: Readonly<CphTableSummaryProps<TData>>) {
   if (!showSummary) {
     return null;
@@ -49,6 +94,7 @@ export function CphTableSummary<TData extends RowData>({
             filteredRows={filteredRows}
             filteredCount={filteredCount}
             {...(totalCount === undefined ? {} : { totalCount })}
+            {...(summaryLabel === undefined ? {} : { summaryLabel })}
           />
         ))}
       </tr>
@@ -62,39 +108,31 @@ function SummaryCell<TData extends RowData>({
   filteredRows,
   filteredCount,
   totalCount,
+  summaryLabel,
 }: Readonly<{
   column: Column<CphTableFeatures, TData, unknown>;
   isFirstColumn: boolean;
   filteredRows: Row<CphTableFeatures, TData>[];
   filteredCount: number;
   totalCount?: number;
+  summaryLabel?: CphTableSummaryLabel;
 }>) {
   const offset = usePinnedOffset(column.id);
   const meta = column.columnDef.meta;
-  const aggregate = meta?.aggregate;
   const pinned = column.getIsPinned();
   const isPinned = pinned === "start" || pinned === "end";
   const isNumeric = meta?.numeric === true;
   const pinnedStyle = pinnedCellStyle(pinned, offset);
 
-  let cellContent: React.ReactNode = null;
-
-  if (aggregate) {
-    // Use the column's getAggregationValue with filtered rows for filter-aware aggregation
-    const aggregatedValue = column.getAggregationValue({
-      rows: filteredRows,
-    });
-
-    // Format the value if a formatter is provided
-    const formattedValue = meta?.format
-      ? meta.format(aggregatedValue)
-      : toCellText(aggregatedValue);
-
-    cellContent = formattedValue;
-  }
+  const summaryContext: CphTableSummaryContext = {
+    filteredCount,
+    ...(totalCount === undefined ? {} : { totalCount }),
+  };
+  const cellContent = getCellContent(column, meta, filteredRows, summaryContext);
 
   // First column renders as <th scope="row"> for the label/note
   if (isFirstColumn) {
+    const labelContent = renderSummaryLabel(summaryLabel, summaryContext);
     return (
       <th
         scope="row"
@@ -103,7 +141,7 @@ function SummaryCell<TData extends RowData>({
         data-cph-table="summary-cell"
         data-pinned={isPinned ? "true" : undefined}
       >
-        <span data-cph-table="summary-label">Summary</span>
+        <span data-cph-table="summary-label">{labelContent}</span>
         {totalCount !== undefined && filteredCount !== totalCount && (
           <small data-cph-table="total-note">of {totalCount} total</small>
         )}

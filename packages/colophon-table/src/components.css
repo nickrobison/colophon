@@ -253,6 +253,9 @@
   color: var(--cph-ink-soft);
   font-weight: 400;
 }
+.cph-table__summary .cph-table__summary-caption {
+  margin-left: 0;
+}
 
 /* ── Skeleton / empty ────────────────────────────────────────────────── */
 
