@@ -46,6 +46,8 @@ describe("CphInsightPanel", () => {
       </CphInsightPanel>,
     );
     expect(screen.getByRole("complementary", { name: "Insight panel" })).toBeVisible();
+    // Without a brief there is nothing to disclose, so the action is not rendered.
+    expect(screen.queryByRole("button")).toBeNull();
     rerender(
       <CphInsightPanel label="Related evidence" title="A">
         <p>Body</p>

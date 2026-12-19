@@ -101,6 +101,10 @@
   --cph-orange-deep: #8a3413;
   --cph-graphite: #30332e;
   --cph-white: #fffdfa;
+  /* Foreground and hairlines for dark accent surfaces (e.g. insight panel).
+     Fixed values: these must stay light in both themes. */
+  --cph-on-accent: #fffdfa;
+  --cph-on-accent-line: rgba(255, 255, 255, 0.55);
   --cph-sidebar-text: #bdbdb4;
   --cph-sidebar-text-soft: #aaa99f;
   --cph-sidebar-text-faint: #85857d;
