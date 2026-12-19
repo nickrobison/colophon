@@ -13,4 +13,19 @@ describe("CphPanel", () => {
     expect(screen.getByText("Rows")).toBeVisible();
     expect(screen.getByText("4 of 17")).toBeVisible();
   });
+  it("renders description and actions slots", () => {
+    const { container } = render(
+      <CphPanel
+        heading={<h2>Inquiry register</h2>}
+        description="A working ledger of research."
+        actions={<button type="button">View all</button>}
+      >
+        <p>Rows</p>
+      </CphPanel>,
+    );
+    expect(screen.getByText("A working ledger of research.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "View all" })).toBeVisible();
+    expect(container.querySelector(".cph-panel__description")).not.toBeNull();
+    expect(container.querySelector(".cph-panel__actions")).not.toBeNull();
+  });
 });
