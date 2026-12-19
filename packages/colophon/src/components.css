@@ -733,29 +733,92 @@
 .cph-content--wide {
   max-width: 100rem;
 }
+/* ─── Legend ─── */
 .cph-legend {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--cph-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
   color: var(--cph-ink-soft);
   font-family: var(--cph-font-mono);
   font-size: 0.52rem;
   text-transform: uppercase;
 }
-.cph-legend span {
+.cph-legend__item {
   display: flex;
   align-items: center;
   gap: var(--cph-space-2);
+  white-space: nowrap;
 }
-.cph-legend i {
+.cph-legend__marker {
   display: inline-block;
+  flex: 0 0 auto;
+}
+.cph-legend__marker--dot {
   width: 0.45rem;
   height: 0.45rem;
   border: 1px solid var(--cph-ink-soft);
   border-radius: 50%;
+  background: transparent;
 }
-.cph-legend i.cph-graph__dot--primary {
+.cph-legend__marker--dot.cph-legend__marker--primary {
   border-color: var(--cph-orange);
   background: var(--cph-orange);
+}
+.cph-legend__marker--dot.cph-legend__marker--done {
+  border-color: var(--cph-sage);
+  background: var(--cph-sage);
+}
+.cph-legend__marker--dot.cph-legend__marker--progress {
+  border-color: var(--cph-orange);
+  background: var(--cph-orange);
+}
+.cph-legend__marker--dot.cph-legend__marker--warning {
+  border-color: var(--cph-warning);
+  background: var(--cph-warning);
+}
+.cph-legend__marker--dot.cph-legend__marker--error {
+  border-color: var(--cph-error);
+  background: var(--cph-error);
+}
+.cph-legend__marker--stop {
+  width: 0.52rem;
+  height: 0.52rem;
+  border: 1px solid var(--cph-line-dark);
+  border-radius: 50%;
+  background: var(--cph-paper-raised);
+}
+.cph-legend__marker--stop.cph-legend__marker--primary {
+  border-color: var(--cph-orange);
+  background: var(--cph-orange);
+}
+.cph-legend__marker--stop.cph-legend__marker--warning {
+  border-color: var(--cph-warning);
+  background: var(--cph-warning);
+}
+.cph-legend__marker--stop.cph-legend__marker--error {
+  border-color: var(--cph-error);
+  background: var(--cph-error);
+}
+.cph-legend__marker--line {
+  width: 1rem;
+  height: 1px;
+  background: var(--cph-line-dark);
+}
+.cph-legend__marker--line.cph-legend__marker--primary,
+.cph-legend__marker--line.cph-legend__marker--progress {
+  background: var(--cph-orange);
+}
+.cph-legend__marker--line.cph-legend__marker--done {
+  background: var(--cph-sage);
+}
+.cph-legend__marker--line.cph-legend__marker--warning {
+  background: var(--cph-warning);
+}
+.cph-legend__marker--line.cph-legend__marker--error {
+  background: var(--cph-error);
 }
 .cph-dashboard-grid {
   display: grid;
@@ -2013,19 +2076,27 @@
   flex: 1 1 auto;
   background: var(--cph-line);
 }
-.cph-metro-progress__stop--done {
+/* Stage-state palette shared by progress stops and legend stop markers. */
+.cph-metro-progress__stop--done,
+.cph-legend__marker--stop.cph-legend__marker--done {
   border-color: var(--cph-sage);
   background: var(--cph-sage);
+}
+.cph-metro-progress__stop--done {
   box-shadow:
     inset 0 0 0 2px var(--cph-sage),
     inset 0 0 0 3px var(--cph-paper-raised);
 }
-.cph-metro-progress__stop--progress {
+.cph-metro-progress__stop--progress,
+.cph-legend__marker--stop.cph-legend__marker--progress {
   border: 2px solid var(--cph-orange);
   background: var(--cph-paper-raised);
+}
+.cph-metro-progress__stop--progress {
   box-shadow: 0 0 0 2px var(--cph-orange-soft);
 }
-.cph-metro-progress__stop--todo {
+.cph-metro-progress__stop--todo,
+.cph-legend__marker--stop.cph-legend__marker--todo {
   border-color: var(--cph-line-dark);
   background: var(--cph-paper-deep);
 }
