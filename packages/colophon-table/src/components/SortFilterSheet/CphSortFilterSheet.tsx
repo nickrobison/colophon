@@ -2,6 +2,10 @@
 
 import { X } from "lucide-react";
 import {
+  Children,
+  Fragment,
+  cloneElement,
+  isValidElement,
   useId,
   type CSSProperties,
   type ReactNode,
@@ -44,8 +48,23 @@ export interface CphSortFilterSheetProps {
   className?: string;
   /** Inline styles forwarded to the dialog. */
   style?: CSSProperties;
+  /** Custom footer actions replacing the default Done button. Top-level elements receive `cph-table__sheet-action-btn`; buttons can use React Aria's `slot="close"` or controlled `onOpenChange` to dismiss. */
+  actions?: ReactNode;
   /** Extra data attributes forwarded to the dialog. */
   [key: `data-${string}`]: string | undefined;
+}
+
+const SHEET_ACTION_CLASS = "cph-table__sheet-action-btn";
+
+function withActionClass(actions: ReactNode): ReactNode {
+  return Children.map(actions, (child) => {
+    if (!isValidElement<{ className?: string; children?: ReactNode }>(child)) return child;
+    if (child.type === Fragment) {
+      return cloneElement(child, {}, withActionClass(child.props.children));
+    }
+    const className = [child.props.className, SHEET_ACTION_CLASS].filter(Boolean).join(" ");
+    return cloneElement(child, { className });
+  });
 }
 
 export function CphSortFilterSheet({
@@ -60,6 +79,7 @@ export function CphSortFilterSheet({
   id,
   className,
   style,
+  actions,
   ...dataAttrs
 }: Readonly<CphSortFilterSheetProps>) {
   const uid = useId().replace(/[^a-zA-Z0-9-_]/g, "");
@@ -118,9 +138,13 @@ export function CphSortFilterSheet({
               )}
               <div className="cph-table__sheet-content">{children}</div>
               <div className="cph-table__sheet-actions">
-                <Button className="cph-table__sheet-action-btn" onPress={handleClose} slot="close">
-                  Done
-                </Button>
+                {actions !== undefined ? (
+                  withActionClass(actions)
+                ) : (
+                  <Button className={SHEET_ACTION_CLASS} onPress={handleClose} slot="close">
+                    Done
+                  </Button>
+                )}
               </div>
             </Dialog>
           </div>
