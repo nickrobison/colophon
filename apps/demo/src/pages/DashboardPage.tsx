@@ -22,6 +22,7 @@ import {
 import {
   CphNotificationCenter,
   CphToaster,
+  CphToastBody,
   notify,
   recordNotification,
   type CphNotificationTone,
@@ -159,6 +160,7 @@ function GraphPanel() {
             onPress={() =>
               notify.info("Graph explorer", {
                 description: "Opened the concept topology explorer for the highlighted cluster.",
+                body: CphToastBody,
               })
             }
           >
@@ -217,6 +219,7 @@ function EvidencePanel() {
           onPress={() =>
             notify.info("Evidence ledger", {
               description: "Showing all 18 ledger entries.",
+              body: CphToastBody,
             })
           }
           variant="text"
@@ -298,6 +301,7 @@ function InquiryPanel({
             onPress={() =>
               notify.info("Inquiry register", {
                 description: "Showing all 17 active inquiries.",
+                body: CphToastBody,
               })
             }
           >
@@ -325,7 +329,9 @@ function InquiryPanel({
               featured={index === 0}
               expanded={expandedIds.includes(row.id)}
               onExpandedChange={(expanded) => onToggleRow(row.id, expanded)}
-              onOpenInquiry={() => notify.info("Inquiry opened", { description: row.inquiry })}
+              onOpenInquiry={() =>
+                notify.info("Inquiry opened", { description: row.inquiry, body: CphToastBody })
+              }
             />
           ))}
         </div>
@@ -342,7 +348,9 @@ function InquiryPanel({
               }
             }
           }}
-          onOpenInquiry={(row) => notify.info("Inquiry opened", { description: row.inquiry })}
+          onOpenInquiry={(row) =>
+            notify.info("Inquiry opened", { description: row.inquiry, body: CphToastBody })
+          }
         />
       )}
     </CphPanel>
@@ -388,6 +396,7 @@ function NotificationLab({
               notify[tone](copy.title, {
                 description: copy.message,
                 duration: mode === "manual" ? "manual" : 5000,
+                body: CphToastBody,
               });
             }}
             variant="text"
@@ -454,6 +463,7 @@ export function DashboardPage() {
                   query === ""
                     ? "Search concepts, sources, or people in the research corpus."
                     : "Searching the research corpus.",
+                body: CphToastBody,
               });
             }}
           />
