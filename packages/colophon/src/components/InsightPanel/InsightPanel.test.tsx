@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { CphInsightPanel } from "./InsightPanel";
 describe("CphInsightPanel", () => {
-  it("reveals evidence brief on action", async () => {
+  it("reveals evidence brief on action and exposes disclosure state", async () => {
     const user = userEvent.setup();
     render(
       <CphInsightPanel title="An emerging connection" brief="16 citations share vocabulary.">
@@ -12,8 +12,31 @@ describe("CphInsightPanel", () => {
       </CphInsightPanel>,
     );
     expect(screen.queryByText("16 citations share vocabulary.")).toBeNull();
-    await user.click(screen.getByRole("button", { name: /Examine/ }));
+    const button = screen.getByRole("button", { name: /Examine/ });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await user.click(button);
     expect(screen.getByText("16 citations share vocabulary.")).toBeVisible();
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    const disclosure = screen.getByText("Evidence brief").parentElement;
+    expect(button).toHaveAttribute("aria-controls", disclosure?.id);
+  });
+
+  it("renders a connection row and spark icon", () => {
+    const { container } = render(
+      <CphInsightPanel
+        title="Connection"
+        connection={{ from: "Epistemology", to: "Political economy" }}
+      >
+        <p>Body</p>
+      </CphInsightPanel>,
+    );
+    expect(screen.getByText("Epistemology")).toBeVisible();
+    expect(screen.getByText("Political economy")).toBeVisible();
+    expect(container.querySelector(".cph-insight__connection i")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(container.querySelector(".cph-insight__icon")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("uses the default aside name and accepts a label override", () => {
@@ -23,6 +46,8 @@ describe("CphInsightPanel", () => {
       </CphInsightPanel>,
     );
     expect(screen.getByRole("complementary", { name: "Insight panel" })).toBeVisible();
+    // Without a brief there is nothing to disclose, so the action is not rendered.
+    expect(screen.queryByRole("button")).toBeNull();
     rerender(
       <CphInsightPanel label="Related evidence" title="A">
         <p>Body</p>
