@@ -108,6 +108,28 @@ Pair autosave with `explicitSave` for a manual-save form, or use
 `useCphAutosave({ form, onSave, enabled })` directly with `CphSaveIndicator` in
 a custom composition.
 
+For an inline autosave card (no form footer actions), set `hideErrorSummary`,
+`hideActions`, and `hideSaveIndicator` and render your own `CphSaveIndicator`
+from the second render-prop argument:
+
+````tsx
+<CphForm<Preferences>
+  defaultValues={preferences}
+  onSubmit={() => undefined}
+  autosave={{ onSave: savePreferences }}
+  hideErrorSummary
+  hideActions
+  hideSaveIndicator
+>
+  {(form, { autosave }) => (
+    <header>
+      <h3>Index preferences</h3>
+      <CphSaveIndicator state={autosave.state} />
+    </header>
+    <InlineFields form={form} />
+  )}
+</CphForm>
+
 ## Components
 
 `CphField`, `CphTextarea`, `CphCheckbox`, `CphRadio`, `CphSelect`,
@@ -121,7 +143,7 @@ package Storybook (port 6006):
 
 ```sh
 pnpm --filter @nickrobison/colophon-forms storybook
-```
+````
 
 ## Scripts
 
