@@ -16,6 +16,7 @@ export * from "./components/Layout/Content";
 export * from "./components/Layout/CphSplitPane";
 export * from "./components/Panel/Panel";
 export * from "./components/PageHeading/CphPageHeading";
+export * from "./components/SectionHeading/CphSectionHeading";
 export * from "./components/Masthead/CphMasthead";
 export * from "./components/Rule/CphRule";
 export * from "./components/Badge/Badge";
