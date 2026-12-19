@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Input, SearchField } from "react-aria-components";
 
 import { CphSearchResults, type CphSearchResult, type CphSearchStatus } from "./CphSearchResults";
@@ -9,6 +9,12 @@ export interface CphSearchProps {
   label?: string;
   /** Input placeholder; default `"Search concepts, sources, people…"`. */
   placeholder?: string;
+  /** Display mode: inline field (default) or collapsed trigger that expands on press. */
+  variant?: "inline" | "trigger";
+  /** Accessible name for the collapsed trigger; defaults to `label`. */
+  triggerLabel?: string;
+  /** Decorative shortcut hint shown on the collapsed trigger, e.g. `"⌘ K"`. */
+  shortcut?: ReactNode;
   /** Controlled current query; omit for uncontrolled (internal state). */
   query?: string;
   /** Uncontrolled initial query. */
@@ -91,6 +97,9 @@ function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>, handlers: S
 export function CphSearch({
   label = "Search",
   placeholder = DEFAULT_PLACEHOLDER,
+  variant = "inline",
+  triggerLabel,
+  shortcut,
   query,
   defaultQuery = "",
   onQueryChange,
@@ -117,6 +126,24 @@ export function CphSearch({
   const inputId = useId();
   const [internalQuery, setInternalQuery] = useState(() => defaultQuery);
   const currentQuery = query ?? internalQuery;
+  const isTrigger = variant === "trigger";
+  const [triggerExpanded, setTriggerExpanded] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const hadTriggerOpen = useRef(false);
+
+  useEffect(() => {
+    if (!isTrigger) {
+      return;
+    }
+    if (triggerExpanded) {
+      hadTriggerOpen.current = true;
+      inputRef.current?.focus();
+    } else if (hadTriggerOpen.current) {
+      hadTriggerOpen.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [isTrigger, triggerExpanded]);
 
   const setQuery = (value: string) => {
     if (query === undefined) setInternalQuery(value);
@@ -130,6 +157,11 @@ export function CphSearch({
     results !== undefined;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (isTrigger && event.key === "Escape") {
+      event.preventDefault();
+      setTriggerExpanded(false);
+      return;
+    }
     handleSearchKeyDown(event, {
       results,
       activeResultIndex,
@@ -147,6 +179,28 @@ export function CphSearch({
     onSubmit?.(value);
   };
 
+  if (isTrigger && !triggerExpanded) {
+    return (
+      <div className={["cph-search cph-search--trigger", className].filter(Boolean).join(" ")}>
+        <Button
+          ref={triggerRef}
+          aria-label={triggerLabel ?? label}
+          className="cph-search__trigger"
+          isDisabled={disabled}
+          onPress={() => setTriggerExpanded(true)}
+        >
+          <Search size={16} aria-hidden="true" />
+          <span className="cph-search__trigger-text">{placeholder}</span>
+          {shortcut !== undefined && (
+            <kbd aria-hidden="true" className="cph-search__shortcut">
+              {shortcut}
+            </kbd>
+          )}
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className={["cph-search", className].filter(Boolean).join(" ")}>
       <SearchField
@@ -160,6 +214,7 @@ export function CphSearch({
       >
         <Search size={16} aria-hidden="true" />
         <Input
+          ref={inputRef}
           id={inputId}
           className="cph-search__input"
           placeholder={placeholder}

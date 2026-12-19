@@ -14,6 +14,13 @@ export default meta;
 type S = StoryObj<typeof CphSearch>;
 export const Default: S = {};
 export const CustomPlaceholder: S = { args: { placeholder: "Search sources, concepts…" } };
+export const Trigger: S = {
+  args: {
+    variant: "trigger",
+    triggerLabel: "Search concepts, sources, and people",
+    shortcut: "⌘ K",
+  },
+};
 export const WithResults: S = {
   args: {
     query: "invoice",
