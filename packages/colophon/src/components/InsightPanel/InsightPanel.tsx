@@ -4,12 +4,15 @@ import { CphButton } from "../Button/CphButton";
 
 export function CphInsightPanel({
   eyebrow = "FIELD NOTE · 017",
+  label = "Insight panel",
   title,
   children,
   actionLabel = "Examine connections",
   brief,
 }: Readonly<{
   eyebrow?: string;
+  /** Accessible name for the complementary aside. Defaults to "Insight panel". */
+  label?: string;
   title: string;
   children: ReactNode;
   actionLabel?: string;
@@ -17,7 +20,7 @@ export function CphInsightPanel({
 }>) {
   const [open, setOpen] = useState(false);
   return (
-    <aside aria-label="Insight panel" className="cph-insight">
+    <aside aria-label={label} className="cph-insight">
       <div className="cph-insight__folio">{eyebrow}</div>
       <h2>{title}</h2>
       <div>{children}</div>

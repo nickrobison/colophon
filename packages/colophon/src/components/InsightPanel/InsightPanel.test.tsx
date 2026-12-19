@@ -15,4 +15,19 @@ describe("CphInsightPanel", () => {
     await user.click(screen.getByRole("button", { name: /Examine/ }));
     expect(screen.getByText("16 citations share vocabulary.")).toBeVisible();
   });
+
+  it("uses the default aside name and accepts a label override", () => {
+    const { rerender } = render(
+      <CphInsightPanel title="A">
+        <p>Body</p>
+      </CphInsightPanel>,
+    );
+    expect(screen.getByRole("complementary", { name: "Insight panel" })).toBeVisible();
+    rerender(
+      <CphInsightPanel label="Related evidence" title="A">
+        <p>Body</p>
+      </CphInsightPanel>,
+    );
+    expect(screen.getByRole("complementary", { name: "Related evidence" })).toBeVisible();
+  });
 });
