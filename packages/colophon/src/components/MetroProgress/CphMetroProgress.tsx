@@ -10,7 +10,7 @@ export interface CphMetroProgressProps {
   className?: string;
 }
 
-/** Five-stop research-stage progress line with an accessible completion summary. */
+/** Research-stage progress line with an accessible completion summary. Renders one stop per stage. */
 export function CphMetroProgress({
   stages,
   label,
@@ -27,9 +27,9 @@ export function CphMetroProgress({
     >
       <div aria-hidden="true" className="cph-metro-progress__line">
         {stages.map((stage, index) => (
-          <Fragment
-            key={`${stage}-${stages.slice(0, index + 1).filter((item) => item === stage).length}`}
-          >
+          // Fragments are positional: the track before each stop belongs to the
+          // stop's index, and stage values can repeat.
+          <Fragment key={index}>
             {index > 0 && (
               <i className={`cph-metro-progress__track cph-metro-progress__track--${stage}`} />
             )}
