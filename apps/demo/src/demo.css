@@ -73,7 +73,7 @@
   border: 0;
 }
 .cph-signal__mark {
-  color: var(--cph-orange);
+  color: var(--cph-orange-dark);
   font-size: 0.72rem;
   font-style: italic;
 }
@@ -116,7 +116,7 @@
   font-style: italic;
 }
 .cph-graph-annotation svg {
-  color: var(--cph-orange);
+  color: var(--cph-orange-dark);
 }
 .cph-graph-annotation strong {
   color: var(--cph-ink);
@@ -137,7 +137,7 @@
   border-bottom: 0;
 }
 .cph-topic-row__rank {
-  color: var(--cph-orange);
+  color: var(--cph-orange-dark);
   font-family: var(--cph-font-mono);
   font-size: 0.58rem;
 }
@@ -191,7 +191,7 @@
   gap: var(--cph-space-4);
 }
 .cph-card__folio > span {
-  color: var(--cph-orange);
+  color: var(--cph-orange-dark);
   font-family: var(--cph-font-mono);
   font-size: 0.55rem;
   letter-spacing: 0.12em;

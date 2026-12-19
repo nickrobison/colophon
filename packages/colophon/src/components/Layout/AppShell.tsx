@@ -5,6 +5,10 @@ import { CphSidebar, type CphSidebarProps } from "../Nav/Sidebar";
 import { CphTopBar } from "../Nav/TopBar";
 
 export interface CphAppShellProps {
+  /** Accessible name for the sidebar rail. Defaults to "Sidebar". */
+  sidebarLabel?: string;
+  /** Accessible name for the mobile bottom navigation. Defaults to "Primary navigation". */
+  navLabel?: string;
   /** Pass the sidebar config and it renders inside the graphite rail. */
   sidebar?: CphSidebarProps;
   /** Pass the nav items and it renders the mobile bottom bar. */
@@ -20,6 +24,8 @@ export interface CphAppShellProps {
  * mobile bottom navigation. Desktop first; collapses at 820px (spec §4).
  */
 export function CphAppShell({
+  sidebarLabel = "Sidebar",
+  navLabel = "Primary navigation",
   sidebar,
   bottomNav,
   header,
@@ -40,7 +46,7 @@ export function CphAppShell({
   return (
     <div className={sidebar ? "cph-app-shell" : "cph-app-shell cph-app-shell--no-sidebar"}>
       {sidebar ? (
-        <aside className="cph-sidebar">
+        <aside aria-label={sidebarLabel} className="cph-sidebar">
           <CphSidebar {...sidebar} />
         </aside>
       ) : null}
@@ -56,7 +62,7 @@ export function CphAppShell({
       </main>
 
       {navItems ? (
-        <CphBottomNav aria-label="Primary navigation" items={navItems} {...bottomNavExtras} />
+        <CphBottomNav aria-label={navLabel} items={navItems} {...bottomNavExtras} />
       ) : null}
     </div>
   );

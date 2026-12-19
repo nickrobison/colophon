@@ -25,6 +25,21 @@ describe("CphAppShell", () => {
     expect(document.querySelector(".cph-app-shell")).not.toHaveClass("cph-app-shell--no-sidebar");
   });
 
+  it("overrides the accessible names of the sidebar and mobile nav", () => {
+    render(
+      <CphAppShell
+        sidebar={sidebar}
+        sidebarLabel="Workspace navigation"
+        bottomNav={{ items: sidebar.navItems }}
+        navLabel="Sections"
+      >
+        <p>Body</p>
+      </CphAppShell>,
+    );
+    expect(screen.getByRole("complementary", { name: "Workspace navigation" })).toBeVisible();
+    expect(screen.getByRole("listbox", { name: "Sections" })).toBeVisible();
+  });
+
   it("adds no-sidebar modifier when sidebar is absent", () => {
     render(
       <CphAppShell>

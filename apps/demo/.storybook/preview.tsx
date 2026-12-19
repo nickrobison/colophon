@@ -1,12 +1,7 @@
 import { CphProvider } from "@nickrobison/colophon";
 
-import "@nickrobison/colophon/foundation.css";
-import "@nickrobison/colophon/components.css";
-import "../src/demo.css";
-import "@nickrobison/colophon-notifications/notifications-tokens.css";
-import "@nickrobison/colophon-notifications/components.css";
-import "@nickrobison/colophon-pdf/pdf-tokens.css";
-import "@nickrobison/colophon-pdf/components.css";
+// oxlint-disable-next-line import/no-unassigned-import
+import "../src/styles";
 import type { Preview } from "@storybook/react";
 const preview: Preview = {
   decorators: [
@@ -18,6 +13,7 @@ const preview: Preview = {
   ],
   parameters: {
     layout: "fullscreen",
+    a11y: { test: "error" },
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
   },
 };
