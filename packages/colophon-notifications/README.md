@@ -39,7 +39,10 @@ function Notifications() {
 toast (upper right by default) and record the notification in the shared
 store. `CphToaster` renders the headless sonner `Toaster` with Colophon
 unstyled class wiring; sonner owns stacking (capped at four), timers,
-swipe, and ARIA.
+swipe, and ARIA. Toasts are plain sonner messages by default; pass
+`body: CphToastBody` in a `notify()` call to opt that toast into the tone and
+dismissal metadata line and the pause-aware auto-dismiss timer bar.
+`duration: "manual"` and `duration: 0` are persistent with no countdown.
 
 ## Notification center
 
@@ -58,10 +61,11 @@ notifications with mark-read, mark-all-read, and clear actions.
 
 ## Components
 
-| Component               | Purpose                                             |
-| ----------------------- | --------------------------------------------------- |
-| `CphToaster`            | Headless sonner `Toaster` with Colophon classNames. |
-| `CphNotificationCenter` | Bell trigger + slide-over notification pane.        |
+| Component               | Purpose                                                   |
+| ----------------------- | --------------------------------------------------------- |
+| `CphToaster`            | Headless sonner `Toaster` with Colophon classNames.       |
+| `CphToastBody`          | Opt-in toast metadata line, copy, and timer bar renderer. |
+| `CphNotificationCenter` | Bell trigger + slide-over notification pane.              |
 
 ## Scripts
 

@@ -244,14 +244,12 @@
   line-height: 1.45;
 }
 
-/* 9. Toast meta line, custom content, and auto-dismiss timer bar. */
-.cph-toast {
+/* 9. Opt-in toast meta line and auto-dismiss timer bar. The extra bottom
+   padding and timer only apply to toasts rendered with a custom meta body. */
+.cph-toast--meta {
   position: relative;
   overflow: hidden;
   padding-bottom: calc(var(--cph-space-4) + var(--cph-space-1));
-}
-.cph-toast__title {
-  display: block;
 }
 .cph-toast__body {
   display: flex;
@@ -288,6 +286,14 @@
   animation-name: cph-toast-timer;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+  animation-play-state: running;
+}
+.cph-toast--meta[data-paused="true"] .cph-toast__timer,
+.cph-toast--meta[data-expanded="true"] .cph-toast__timer,
+.cph-toast--meta[data-swiping="true"] .cph-toast__timer,
+.cph-toast--meta:focus-within .cph-toast__timer,
+.cph-toast--meta:active .cph-toast__timer {
+  animation-play-state: paused;
 }
 @keyframes cph-toast-timer {
   from {
