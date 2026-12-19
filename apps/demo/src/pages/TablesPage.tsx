@@ -169,7 +169,9 @@ const columns = helper
     }),
   ])
   // The source column is pinned by view state; user-facing pin toggles are not part of this page.
-  .map((column) => Object.assign({}, column, { enablePinning: false }));
+  // Sort columns ascending first so the header's "Sort ascending" action matches the result,
+  // including numeric columns that would otherwise default to descending first.
+  .map((column) => Object.assign({}, column, { enablePinning: false, sortDescFirst: false }));
 
 const columnLabels: { id: string; label: string }[] = [
   { id: "title", label: "Source" },
