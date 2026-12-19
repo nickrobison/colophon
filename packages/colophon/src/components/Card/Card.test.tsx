@@ -51,6 +51,21 @@ describe("CphCard", () => {
     await user.click(screen.getByRole("button", { name: "Open full inquiry" }));
     expect(onOpenInquiry).toHaveBeenCalledTimes(1);
   });
+  it("lets a custom folio override the CASE index label", () => {
+    const { rerender } = render(<CphCard {...props} index={2} folio="Draft 04" />);
+    expect(screen.getByText("Draft 04")).toBeVisible();
+    expect(screen.queryByText("CASE 03")).toBeNull();
+    rerender(<CphCard {...props} index={2} />);
+    expect(screen.getByText("CASE 03")).toBeVisible();
+    rerender(<CphCard {...props} />);
+    expect(screen.queryByText(/CASE/)).toBeNull();
+  });
+
+  it("animates the stage progress track inside cards", () => {
+    const { container } = render(<CphCard {...props} stages={["done", "progress", "todo"]} />);
+    expect(container.querySelector(".cph-metro-progress--animated")).not.toBeNull();
+  });
+
   it("supports controlled expansion", async () => {
     const user = userEvent.setup();
     const onExpandedChange = vi.fn();

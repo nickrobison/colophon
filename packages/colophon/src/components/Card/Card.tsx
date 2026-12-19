@@ -24,9 +24,9 @@ export interface CphCardProps {
   stageLabel: string;
   note: string;
   concepts: string[];
-  /** Zero-based card position; renders "CASE 01" etc. in the folio. */
+  /** Zero-based card position; renders "CASE 01" etc. in the folio unless folio is set. */
   index?: number;
-  /** Custom folio content; overrides the CASE index label. */
+  /** Custom folio content; takes precedence over the CASE index label. */
   folio?: ReactNode;
   /** Research stage stops; renders CphMetroProgress when supplied. */
   stages?: readonly CphMetroProgressStage[];
@@ -72,10 +72,8 @@ export function CphCard({
 
   const featuredClass = featured ? " cph-card--featured" : "";
   const actionLabel = isExpanded ? "Close note" : "Read note";
-  let folioLabel: ReactNode = folio;
-  if (index !== undefined) {
-    folioLabel = `CASE ${String(index + 1).padStart(2, "0")}`;
-  }
+  const folioLabel =
+    folio ?? (index !== undefined ? `CASE ${String(index + 1).padStart(2, "0")}` : undefined);
 
   return (
     <article className={["cph-card", featuredClass].filter(Boolean).join(" ")}>
@@ -92,7 +90,7 @@ export function CphCard({
       </div>
       {stages !== undefined && (
         <div className="cph-card__progress">
-          <CphMetroProgress stages={stages} label={stageLabel} />
+          <CphMetroProgress animated stages={stages} label={stageLabel} />
         </div>
       )}
       <div className="cph-card__concepts">

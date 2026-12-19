@@ -7,6 +7,8 @@ export interface CphMetroProgressProps {
   stages: readonly CphMetroProgressStage[];
   /** Current stage label shown beside the stops. */
   label: string;
+  /** Grows the tracks from the left on mount. */
+  animated?: boolean;
   className?: string;
 }
 
@@ -14,6 +16,7 @@ export interface CphMetroProgressProps {
 export function CphMetroProgress({
   stages,
   label,
+  animated = false,
   className = "",
 }: Readonly<CphMetroProgressProps>): ReactElement {
   const done = stages.filter((stage) => stage === "done").length;
@@ -36,7 +39,9 @@ export function CphMetroProgress({
   return (
     <div
       aria-label={ariaLabel}
-      className={["cph-metro-progress", className].filter(Boolean).join(" ")}
+      className={["cph-metro-progress", animated ? "cph-metro-progress--animated" : "", className]
+        .filter(Boolean)
+        .join(" ")}
       role="img"
     >
       <div aria-hidden="true" className="cph-metro-progress__line">

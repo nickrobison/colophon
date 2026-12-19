@@ -16,6 +16,13 @@ describe("CphMetroProgress", () => {
     expect(container.querySelector(".cph-metro-progress__track--done")).not.toBeNull();
   });
 
+  it("adds the animated modifier when requested", () => {
+    const { container } = render(
+      <CphMetroProgress animated label="Synthesis" stages={["done", "todo"]} />,
+    );
+    expect(container.querySelector(".cph-metro-progress--animated")).not.toBeNull();
+  });
+
   it("handles zero stages and merges a custom className", () => {
     const { container } = render(<CphMetroProgress label="New" stages={[]} className="mt-4" />);
     expect(screen.getByRole("img", { name: "New: 0 of 0 stages completed" })).toBeVisible();

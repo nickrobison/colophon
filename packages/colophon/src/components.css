@@ -179,7 +179,6 @@
 }
 .cph-card {
   position: relative;
-  overflow: hidden;
   background: var(--cph-paper-raised);
   border: 1px solid var(--cph-line);
   box-shadow: var(--cph-shadow-l1);
@@ -255,16 +254,6 @@
   border-bottom: 1px solid var(--cph-line);
   padding: var(--cph-space-4) 0;
 }
-.cph-card .cph-metro-progress__track {
-  animation: cph-line-grow 0.48s 0.25s var(--cph-ease-out) forwards;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-@keyframes cph-line-grow {
-  to {
-    transform: scaleX(1);
-  }
-}
 .cph-card__concepts {
   display: flex;
   min-height: 4rem;
@@ -310,19 +299,6 @@
   color: var(--cph-ink-soft);
   font-size: 0.82rem;
   line-height: 1.5;
-}
-.cph-card__note .cph-btn--text {
-  padding: 0;
-}
-@keyframes cph-note-unfold {
-  from {
-    opacity: 0;
-    transform: translateY(-0.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 .cph-table-wrap {
   overflow-x: auto;
@@ -2233,6 +2209,16 @@
 }
 .cph-metro-progress__track--todo {
   background: var(--cph-line);
+}
+.cph-metro-progress--animated .cph-metro-progress__track {
+  animation: cph-metro-track-grow 0.48s 0.25s var(--cph-ease-out) forwards;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@keyframes cph-metro-track-grow {
+  to {
+    transform: scaleX(1);
+  }
 }
 .cph-metro-progress__label {
   min-width: 4.25rem;
