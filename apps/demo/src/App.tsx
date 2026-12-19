@@ -61,7 +61,7 @@ function Signals() {
           value={s.value}
           delta={s.delta}
           label={s.label}
-          urgent={s.urgent}
+          {...(s.urgent === undefined ? {} : { urgent: s.urgent })}
         />
       ))}
     </div>
