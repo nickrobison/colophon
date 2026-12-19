@@ -61,9 +61,11 @@ resolve by default.
 
 Pass `autosave={{ onSave }}` to `CphForm`: writes are debounced (650 ms),
 serialized, and coalesced to the latest values; rejection shows the error save
-state. Add `explicitSave` to suppress autosave for a manual-save form. Use
-`useCphForm` / `useCphAutosave` directly for custom compositions with
-`CphSaveIndicator`.
+state. Add `explicitSave` to suppress autosave for a manual-save form. For an
+inline autosave card, add `hideErrorSummary`, `hideActions`, and
+`hideSaveIndicator`, then render `CphSaveIndicator` from the second render-prop
+argument: `{(form, { autosave }) => ...}`. Use `useCphForm` / `useCphAutosave`
+directly for other custom compositions.
 
 ## Import order
 

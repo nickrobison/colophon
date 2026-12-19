@@ -5,8 +5,11 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import {
   CphField,
+  CphFieldRow,
   CphForm,
   CphFormSection,
+  CphSaveIndicator,
+  CphSelect,
   CphStepIndicator,
   email,
   required,
@@ -31,6 +34,89 @@ const autosave = {
       setTimeout(resolve, 800);
     }),
 };
+
+interface Preferences {
+  keyword: string;
+  owner: string;
+}
+
+const preferences: Preferences = { keyword: "Knowledge transfer", owner: "ada" };
+
+const ownerOptions = [
+  { value: "ada", label: "Ada Mercer" },
+  { value: "jon", label: "Jon Bell" },
+  { value: "mira", label: "Mira Chen" },
+];
+
+function InlineAutosaveFields({ form }: Readonly<{ form: CphFormApi<Preferences> }>): ReactElement {
+  const keyword = useCphField(form, "keyword");
+  return (
+    <CphFieldRow>
+      <CphField {...keyword.props} label="Default keyword" />
+      <form.Field name="owner">
+        {(field) => (
+          <CphSelect
+            label="Default owner"
+            options={ownerOptions}
+            value={field.state.value}
+            onChange={(key) => {
+              if (typeof key === "string") field.handleChange(key);
+            }}
+            onBlur={() => field.handleBlur()}
+          />
+        )}
+      </form.Field>
+    </CphFieldRow>
+  );
+}
+
+function InlineAutosaveCardForm(): ReactElement {
+  return (
+    <CphForm<Preferences>
+      defaultValues={preferences}
+      onSubmit={() => undefined}
+      autosave={autosave}
+      hideErrorSummary
+      hideActions
+      hideSaveIndicator
+    >
+      {(form, { autosave: saveState }) => (
+        <div
+          style={{
+            display: "grid",
+            gap: "var(--cph-space-4)",
+            padding: "var(--cph-space-6)",
+            border: "1px solid var(--cph-line)",
+            background: "var(--cph-paper-raised)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              gap: "var(--cph-space-4)",
+            }}
+          >
+            <div>
+              <span className="cph-eyebrow">Quick edit</span>
+              <h3 style={{ margin: "var(--cph-space-1) 0 0", fontWeight: 500 }}>
+                Index preferences
+              </h3>
+            </div>
+            <CphSaveIndicator
+              state={saveState.state}
+              {...(saveState.errorMessage === undefined
+                ? {}
+                : { errorMessage: saveState.errorMessage })}
+            />
+          </div>
+          <InlineAutosaveFields form={form} />
+        </div>
+      )}
+    </CphForm>
+  );
+}
 
 const CphFormInquiry = CphForm<Inquiry>;
 
@@ -167,6 +253,18 @@ export const ExplicitSaveWithError: S = {
 };
 
 export const ExplicitSaveWithErrorE2E: S = { render: () => <ExplicitSaveForm /> };
+
+export const InlineAutosaveCard: StoryObj<typeof InlineAutosaveCardForm> = {
+  render: () => <InlineAutosaveCardForm />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.type(c.getByRole("textbox", { name: "Default keyword" }), " guide");
+    await waitFor(() => expect(c.getByText("Saving…")).toBeVisible(), { timeout: 5000 });
+    await waitFor(() => expect(c.getByText("Saved")).toBeVisible(), { timeout: 5000 });
+    await expect(c.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    await expect(c.queryByRole("alert")).not.toBeInTheDocument();
+  },
+};
 
 export const MultiStepWizard: S = {
   render: () => <WizardForm />,

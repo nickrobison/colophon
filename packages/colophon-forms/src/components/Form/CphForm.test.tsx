@@ -580,6 +580,68 @@ describe("CphForm", () => {
     expect(container.querySelector(".cph-form > div[id]")).toHaveAttribute("id", anchorId);
   });
 
+  it("hides footer actions and save indicator and exposes autosave state to children", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <CphForm<Inquiry>
+        defaultValues={defaults}
+        onSubmit={() => undefined}
+        autosave={{ onSave }}
+        hideActions
+        hideSaveIndicator
+        hideErrorSummary
+      >
+        {(form, { autosave }) => (
+          <>
+            <span data-testid="inline-save">{autosave.state}</span>
+            <TitleField form={form} />
+          </>
+        )}
+      </CphForm>,
+    );
+
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    expect(document.querySelector(".cph-form__actions")).toBeNull();
+    expect(document.querySelector(".cph-save-indicator")).toBeNull();
+    expect(screen.getByTestId("inline-save")).toHaveTextContent("idle");
+
+    await user.type(screen.getByRole("textbox", { name: "Inquiry title" }), "Draft");
+    await waitFor(() => expect(screen.getByTestId("inline-save")).toHaveTextContent("saved"), {
+      timeout: CPH_AUTOSAVE_DEBOUNCE_MS * 6,
+    });
+    expect(document.querySelector(".cph-save-indicator")).toBeNull();
+  });
+
+  it("exposes autosave error state and message to inline indicator children", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn().mockRejectedValue(new Error("Offline"));
+    render(
+      <CphForm<Inquiry>
+        defaultValues={defaults}
+        onSubmit={() => undefined}
+        autosave={{ onSave }}
+        hideActions
+        hideSaveIndicator
+        hideErrorSummary
+      >
+        {(form, { autosave }) => (
+          <>
+            <span data-testid="inline-save">{autosave.state}</span>
+            <span data-testid="inline-error">{autosave.errorMessage ?? ""}</span>
+            <TitleField form={form} />
+          </>
+        )}
+      </CphForm>,
+    );
+
+    await user.type(screen.getByRole("textbox", { name: "Inquiry title" }), "Draft");
+    await waitFor(() => expect(screen.getByTestId("inline-save")).toHaveTextContent("error"), {
+      timeout: CPH_AUTOSAVE_DEBOUNCE_MS * 6,
+    });
+    expect(screen.getByTestId("inline-error")).toHaveTextContent("Offline");
+  });
+
   it("autosaves after the debounce and cycles back to idle after the receipt", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn().mockResolvedValue(undefined);
