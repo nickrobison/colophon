@@ -38,6 +38,55 @@ describe("CphPdfWorkspace", () => {
     expect(screen.getByText("Stage only")).toBeVisible();
   });
 
+  it("exposes named landmarks for the rail, toolbar, stage and comments", () => {
+    render(
+      <CphPdfWorkspace
+        toolbar={<span>Toolbar</span>}
+        thumbnails={<span>Thumbnails</span>}
+        comments={<span>Comments</span>}
+      >
+        <span>Stage</span>
+      </CphPdfWorkspace>,
+    );
+
+    expect(screen.getByRole("complementary", { name: "Document navigation" })).toBeVisible();
+    expect(screen.getByRole("toolbar", { name: "Document toolbar" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Document stage" })).toBeVisible();
+    expect(screen.getByRole("complementary", { name: "Comments" })).toBeVisible();
+  });
+
+  it("allows landmark labels to be overridden", () => {
+    render(
+      <CphPdfWorkspace
+        toolbar={<span>Toolbar</span>}
+        outline={<span>Outline</span>}
+        comments={<span>Comments</span>}
+        railLabel="Outline rail"
+        toolbarLabel="Viewer controls"
+        stageLabel="Reading surface"
+        commentsLabel="Review notes"
+      >
+        <span>Stage</span>
+      </CphPdfWorkspace>,
+    );
+
+    expect(screen.getByRole("complementary", { name: "Outline rail" })).toBeVisible();
+    expect(screen.getByRole("toolbar", { name: "Viewer controls" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Reading surface" })).toBeVisible();
+    expect(screen.getByRole("complementary", { name: "Review notes" })).toBeVisible();
+  });
+
+  it("keeps the stage landmark when optional slots are omitted", () => {
+    render(
+      <CphPdfWorkspace>
+        <span>Stage only</span>
+      </CphPdfWorkspace>,
+    );
+    expect(screen.getByRole("region", { name: "Document stage" })).toBeVisible();
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
+  });
+
   it("merges a custom className", () => {
     const { container } = render(
       <CphPdfWorkspace className="mt-4">
