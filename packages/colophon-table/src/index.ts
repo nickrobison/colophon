@@ -50,6 +50,7 @@ export { Cell } from "./components/TableRow/Cell";
 export { CphRowDetail } from "./components/RowDetail/CphRowDetail";
 export { CphSkeleton } from "./components/CphSkeleton";
 export { CphTableEmpty } from "./components/CphTableEmpty";
+export { CphTableStatus } from "./components/TableStatus/CphTableStatus";
 export { CphTableSummary } from "./components/Summary/CphTableSummary";
 export { CphPagination } from "./components/Pagination/CphPagination";
 export { CphToolbar } from "./components/Toolbar/CphToolbar";
