@@ -20,7 +20,7 @@ export interface CphRow {
 }
 
 export interface CphTableProps {
-  rows: CphRow[];
+  rows: readonly CphRow[];
   /** Controlled expanded row ids; pair with onExpandedIdsChange. */
   expandedIds?: readonly string[];
   /** Called with the next expanded row ids whenever a row toggle changes. */
@@ -75,12 +75,12 @@ export function CphTable({
             const open = expanded.includes(row.id);
             return (
               <Fragment key={row.id}>
-                <tr className={open ? "cph-row--expanded" : ""}>
+                <tr className={open ? "cph-table__row--expanded" : ""}>
                   <td>
                     <Button
                       aria-expanded={open}
                       aria-label={`${open ? "Collapse" : "Expand"} ${row.inquiry}`}
-                      className="cph-row-toggle"
+                      className="cph-table__row-toggle"
                       onPress={() => toggle(row.id)}
                     >
                       <CphIcon name="chevron" size={16} />
@@ -106,7 +106,7 @@ export function CphTable({
                   <td className="cph-table__updated">{row.updated}</td>
                 </tr>
                 {open && (
-                  <tr className="cph-detail-row">
+                  <tr className="cph-table__detail-row">
                     <td />
                     <td colSpan={5}>
                       <div className="cph-table__detail">
@@ -125,7 +125,11 @@ export function CphTable({
                           </div>
                         )}
                         {onOpenInquiry !== undefined && (
-                          <CphButton variant="text" onPress={() => onOpenInquiry(row)}>
+                          <CphButton
+                            variant="text"
+                            className="cph-table__detail-action"
+                            onPress={() => onOpenInquiry(row)}
+                          >
                             <span>Open inquiry</span>
                             <CphIcon name="arrow" size={15} />
                           </CphButton>
