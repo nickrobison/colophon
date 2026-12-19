@@ -1772,11 +1772,13 @@
   border: 0;
   background: transparent;
   color: var(--cph-ink);
-  cursor: pointer;
   font: inherit;
   padding: 0;
   text-align: left;
   text-decoration: none;
+}
+.cph-masthead__brand:is(a, button) {
+  cursor: pointer;
 }
 .cph-masthead__brand-mark {
   display: grid;

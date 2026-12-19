@@ -6,7 +6,7 @@ import { CphMasthead } from "./CphMasthead";
 const navItems = [
   { id: "dashboard", label: "Dashboard" },
   { id: "forms", label: "Forms" },
-  { id: "tables", label: "Data tables" },
+  { id: "tables", label: <span>Data tables</span> },
 ];
 
 describe("CphMasthead", () => {
@@ -49,6 +49,19 @@ describe("CphMasthead", () => {
     expect(onBrandPress).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith("forms");
     expect(screen.getByRole("navigation", { name: "Design system sections" })).toBeVisible();
+  });
+
+  it("wires onPress for a link brand that also passes href", () => {
+    const onPress = vi.fn();
+    render(
+      <CphMasthead
+        brand={{ mark: "K", name: "Kepler", href: "#dashboard", onPress }}
+        navItems={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("link", { name: /Kepler/ }));
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it("merges a custom className", () => {

@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
-import { Button, Link } from "react-aria-components";
+import { Link } from "react-aria-components";
+
+import { CphButton } from "../Button/CphButton";
 
 export interface CphMastheadBrand {
   /** Mark inside the brand tile, e.g. "K". */
@@ -16,7 +18,7 @@ export interface CphMastheadBrand {
 
 export interface CphMastheadNavItem {
   id: string;
-  label: string;
+  label: ReactNode;
 }
 
 export interface CphMastheadProps {
@@ -65,9 +67,9 @@ export function CphMasthead({
     );
   } else if (brand.onPress !== undefined) {
     brandNode = (
-      <Button className="cph-masthead__brand" onPress={brand.onPress}>
+      <CphButton variant="text" className="cph-masthead__brand" onPress={brand.onPress}>
         {brandContent}
-      </Button>
+      </CphButton>
     );
   } else {
     brandNode = <span className="cph-masthead__brand">{brandContent}</span>;
@@ -81,14 +83,15 @@ export function CphMasthead({
           {navItems.map((item) => {
             const isCurrent = selectedId === item.id;
             return (
-              <Button
+              <CphButton
                 key={item.id}
+                variant="text"
                 className="cph-masthead__nav-item"
                 {...(isCurrent ? { "aria-current": "page" as const } : {})}
                 onPress={() => onSelect?.(item.id)}
               >
                 {item.label}
-              </Button>
+              </CphButton>
             );
           })}
         </nav>
