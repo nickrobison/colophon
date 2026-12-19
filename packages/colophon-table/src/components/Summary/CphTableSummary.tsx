@@ -1,10 +1,14 @@
 /** @packageDocumentation Table summary/aggregate footer row. */
 
 import type { Column, Row, RowData, Table } from "@tanstack/react-table";
+import type { ReactNode } from "react";
 
+import type { CphTableSummaryContext } from "../../table/column";
 import type { CphTableFeatures } from "../../table/features";
 import { toCellText } from "../../table/text";
 import { pinnedCellStyle, usePinnedOffset } from "../DataTable/pinnedOffsets";
+
+export type CphTableSummaryLabel = ReactNode | ((context: CphTableSummaryContext) => ReactNode);
 
 export interface CphTableSummaryProps<TData extends RowData> {
   /** The TanStack Table instance. */
@@ -13,6 +17,8 @@ export interface CphTableSummaryProps<TData extends RowData> {
   showSummary?: boolean;
   /** Total row count (unfiltered) for "of N total" note. */
   totalCount?: number;
+  /** Custom first-column label (defaults to "Summary"); function form receives filtered/total counts. */
+  summaryLabel?: CphTableSummaryLabel;
 }
 
 /**
@@ -29,6 +35,7 @@ export function CphTableSummary<TData extends RowData>({
   table,
   showSummary = false,
   totalCount,
+  summaryLabel,
 }: Readonly<CphTableSummaryProps<TData>>) {
   if (!showSummary) {
     return null;
@@ -49,6 +56,7 @@ export function CphTableSummary<TData extends RowData>({
             filteredRows={filteredRows}
             filteredCount={filteredCount}
             {...(totalCount === undefined ? {} : { totalCount })}
+            {...(summaryLabel === undefined ? {} : { summaryLabel })}
           />
         ))}
       </tr>
@@ -62,12 +70,14 @@ function SummaryCell<TData extends RowData>({
   filteredRows,
   filteredCount,
   totalCount,
+  summaryLabel,
 }: Readonly<{
   column: Column<CphTableFeatures, TData, unknown>;
   isFirstColumn: boolean;
   filteredRows: Row<CphTableFeatures, TData>[];
   filteredCount: number;
   totalCount?: number;
+  summaryLabel?: CphTableSummaryLabel;
 }>) {
   const offset = usePinnedOffset(column.id);
   const meta = column.columnDef.meta;
@@ -77,9 +87,15 @@ function SummaryCell<TData extends RowData>({
   const isNumeric = meta?.numeric === true;
   const pinnedStyle = pinnedCellStyle(pinned, offset);
 
-  let cellContent: React.ReactNode = null;
+  const summaryContext: CphTableSummaryContext = {
+    filteredCount,
+    ...(totalCount === undefined ? {} : { totalCount }),
+  };
+  let cellContent: ReactNode = null;
 
-  if (aggregate) {
+  if (meta?.summaryContent) {
+    cellContent = meta.summaryContent(summaryContext);
+  } else if (aggregate) {
     // Use the column's getAggregationValue with filtered rows for filter-aware aggregation
     const aggregatedValue = column.getAggregationValue({
       rows: filteredRows,
@@ -90,11 +106,26 @@ function SummaryCell<TData extends RowData>({
       ? meta.format(aggregatedValue)
       : toCellText(aggregatedValue);
 
-    cellContent = formattedValue;
+    cellContent = (
+      <>
+        {formattedValue}
+        {meta?.aggregateCaption !== undefined && (
+          <small className="cph-table__summary-caption">{meta.aggregateCaption}</small>
+        )}
+      </>
+    );
+  } else if (meta?.summaryPlaceholder !== undefined) {
+    cellContent = meta.summaryPlaceholder;
   }
 
   // First column renders as <th scope="row"> for the label/note
   if (isFirstColumn) {
+    const labelContent =
+      summaryLabel === undefined
+        ? "Summary"
+        : typeof summaryLabel === "function"
+          ? summaryLabel(summaryContext)
+          : summaryLabel;
     return (
       <th
         scope="row"
@@ -103,8 +134,8 @@ function SummaryCell<TData extends RowData>({
         data-cph-table="summary-cell"
         data-pinned={isPinned ? "true" : undefined}
       >
-        <span data-cph-table="summary-label">Summary</span>
-        {totalCount !== undefined && filteredCount !== totalCount && (
+        <span data-cph-table="summary-label">{labelContent}</span>
+        {summaryLabel === undefined && totalCount !== undefined && filteredCount !== totalCount && (
           <small data-cph-table="total-note">of {totalCount} total</small>
         )}
       </th>

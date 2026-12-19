@@ -6,7 +6,7 @@ import { useMemo, type ReactNode } from "react";
 import type { CphColumnMeta } from "../../table/column";
 import type { CphTableFeatures } from "../../table/features";
 import { useCphTableDensity } from "../../theme/cphTableDensityContext";
-import { CphTableSummary } from "../Summary/CphTableSummary";
+import { CphTableSummary, type CphTableSummaryLabel } from "../Summary/CphTableSummary";
 import {
   computePinnedOffsets,
   PinnedOffsetsContext,
@@ -24,6 +24,8 @@ export interface CphDataTableProps<
   children: ReactNode;
   /** Show summary footer when true. */
   showSummary?: boolean;
+  /** Custom summary row label passed through to CphTableSummary. */
+  summaryLabel?: CphTableSummaryLabel;
   /**
    * Accessible name for the table, applied as `aria-label` on the
    * `<table>` element (not the outer div, so it names the grid itself).
@@ -53,6 +55,7 @@ export function CphDataTable<TData extends RowData>({
   table,
   children,
   showSummary = false,
+  summaryLabel,
   tableLabel,
   className,
   ...props
@@ -111,6 +114,7 @@ export function CphDataTable<TData extends RowData>({
                 table={table}
                 showSummary
                 totalCount={table.getCoreRowModel().rows.length}
+                {...(summaryLabel === undefined ? {} : { summaryLabel })}
               />
             ) : null}
           </table>
