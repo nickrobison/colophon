@@ -8,10 +8,10 @@ const meta: Meta<typeof CphTopicList> = {
   args: {
     ariaLabel: "Dominant fields",
     items: [
-      { name: "Scientific method", value: 92, count: "842 sources" },
-      { name: "Natural philosophy", value: 75, count: "615 sources" },
-      { name: "Epistemology", value: 64, count: "491 sources" },
-      { name: "Political economy", value: 48, count: "328 sources" },
+      { id: "method", name: "Scientific method", value: 92, count: "842 sources" },
+      { id: "philosophy", name: "Natural philosophy", value: 75, count: "615 sources" },
+      { id: "epistemology", name: "Epistemology", value: 64, count: "491 sources" },
+      { id: "economy", name: "Political economy", value: 48, count: "328 sources" },
     ],
   },
   decorators: [

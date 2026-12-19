@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 import { CphTopicList } from "./CphTopicList";
 
 describe("CphTopicList", () => {
-  it("renders ranked topics with counts, meters and accessible percentages", () => {
+  it("renders ranked topics with counts, meters and percentages", () => {
     const { container } = render(
       <CphTopicList
         ariaLabel="Dominant fields"
         items={[
-          { name: "Scientific method", count: "842 sources", value: 92 },
-          { name: "Natural philosophy", count: "615 sources", value: 75 },
+          { id: "method", name: "Scientific method", count: "842 sources", value: 92 },
+          { id: "philosophy", name: "Natural philosophy", count: "615 sources", value: 75 },
         ]}
       />,
     );
@@ -20,23 +20,30 @@ describe("CphTopicList", () => {
     expect(screen.getByText("01")).toHaveClass("cph-topic-list__rank");
     expect(screen.getByText("Scientific method")).toBeVisible();
     expect(screen.getByText("842 sources")).toBeVisible();
-    expect(screen.getByLabelText("92 percent")).toHaveTextContent("92%");
+    expect(screen.getByText("92%")).toBeVisible();
     expect(container.querySelector(".cph-topic-list__fill")).toHaveStyle({ width: "92%" });
   });
 
-  it("scales values against a custom max and clamps out-of-range values", () => {
+  it("scales every bar against the shared list max and clamps out-of-range values", () => {
     render(
       <CphTopicList
+        max={50}
         items={[
-          { name: "Half", value: 25, max: 50 },
-          { name: "Over", value: 200, max: 50 },
-          { name: "Invalid max", value: 10, max: 0 },
+          { id: "half", name: "Half", value: 25 },
+          { id: "over", name: "Over", value: 200 },
         ]}
       />,
     );
-    expect(screen.getByLabelText("50 percent")).toBeVisible();
-    expect(screen.getByLabelText("100 percent")).toBeVisible();
-    expect(screen.getByLabelText("0 percent")).toBeVisible();
+    expect(screen.getByText("50%")).toBeVisible();
+    expect(screen.getByText("100%")).toBeVisible();
+  });
+
+  it("renders zero-width bars when max is not positive", () => {
+    const { container } = render(
+      <CphTopicList max={0} items={[{ id: "zero", name: "Zero", value: 10 }]} />,
+    );
+    expect(screen.getByText("0%")).toBeVisible();
+    expect(container.querySelector(".cph-topic-list__fill")).toHaveStyle({ width: "0%" });
   });
 
   it("merges a custom className", () => {
