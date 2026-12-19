@@ -790,18 +790,6 @@
   border-radius: 50%;
   background: var(--cph-paper-raised);
 }
-.cph-legend__marker--stop.cph-legend__marker--done {
-  border-color: var(--cph-sage);
-  background: var(--cph-sage);
-}
-.cph-legend__marker--stop.cph-legend__marker--progress {
-  border: 2px solid var(--cph-orange);
-  background: var(--cph-paper-raised);
-}
-.cph-legend__marker--stop.cph-legend__marker--todo {
-  border-color: var(--cph-line-dark);
-  background: var(--cph-paper-deep);
-}
 .cph-legend__marker--stop.cph-legend__marker--primary {
   border-color: var(--cph-orange);
   background: var(--cph-orange);
@@ -2088,19 +2076,27 @@
   flex: 1 1 auto;
   background: var(--cph-line);
 }
-.cph-metro-progress__stop--done {
+/* Stage-state palette shared by progress stops and legend stop markers. */
+.cph-metro-progress__stop--done,
+.cph-legend__marker--stop.cph-legend__marker--done {
   border-color: var(--cph-sage);
   background: var(--cph-sage);
+}
+.cph-metro-progress__stop--done {
   box-shadow:
     inset 0 0 0 2px var(--cph-sage),
     inset 0 0 0 3px var(--cph-paper-raised);
 }
-.cph-metro-progress__stop--progress {
+.cph-metro-progress__stop--progress,
+.cph-legend__marker--stop.cph-legend__marker--progress {
   border: 2px solid var(--cph-orange);
   background: var(--cph-paper-raised);
+}
+.cph-metro-progress__stop--progress {
   box-shadow: 0 0 0 2px var(--cph-orange-soft);
 }
-.cph-metro-progress__stop--todo {
+.cph-metro-progress__stop--todo,
+.cph-legend__marker--stop.cph-legend__marker--todo {
   border-color: var(--cph-line-dark);
   background: var(--cph-paper-deep);
 }

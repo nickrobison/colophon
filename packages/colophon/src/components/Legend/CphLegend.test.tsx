@@ -9,11 +9,11 @@ describe("CphLegend", () => {
       <CphLegend
         ariaLabel="Progress legend"
         items={[
-          { label: "Highlighted cluster", marker: "dot", tone: "primary" },
-          { label: "Adjacent concept", marker: "dot" },
-          { label: "Done", marker: "stop", tone: "done" },
-          { label: "In progress", marker: "stop", tone: "progress" },
-          { label: "To do", marker: "stop", tone: "todo" },
+          { id: "primary", label: "Highlighted cluster", marker: "dot", tone: "primary" },
+          { id: "adjacent", label: "Adjacent concept", marker: "dot" },
+          { id: "done", label: "Done", marker: "stop", tone: "done" },
+          { id: "progress", label: "In progress", marker: "stop", tone: "progress" },
+          { id: "todo", label: "To do", marker: "stop", tone: "todo" },
         ]}
       />,
     );
@@ -35,7 +35,10 @@ describe("CphLegend", () => {
 
   it("supports line markers and custom className", () => {
     const { container } = render(
-      <CphLegend items={[{ label: "Trend", marker: "line" }]} className="mt-4" />,
+      <CphLegend
+        items={[{ id: "trend", label: <em>Trend</em>, marker: "line" }]}
+        className="mt-4"
+      />,
     );
     expect(container.firstElementChild?.classList.contains("cph-legend")).toBe(true);
     expect(container.firstElementChild?.classList.contains("mt-4")).toBe(true);

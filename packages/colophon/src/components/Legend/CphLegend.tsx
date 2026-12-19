@@ -11,12 +11,15 @@ export type CphLegendTone =
   | "warning";
 
 export interface CphLegendItem {
-  /** Optional stable id; label is used when omitted. */
-  id?: string;
+  /** Stable id, used as the React key. Labels are React nodes and need not be strings. */
+  id: string;
   label: ReactNode;
   /** Marker glyph; defaults to "dot". */
   marker?: CphLegendMarker;
-  /** Token-backed tone; defaults to "neutral". */
+  /**
+   * Token-backed tone; defaults to "neutral". Combinations without a dedicated
+   * rule fall back to the neutral marker for that glyph.
+   */
   tone?: CphLegendTone;
 }
 
@@ -42,7 +45,7 @@ export function CphLegend({
         const marker = item.marker ?? "dot";
         const tone = item.tone ?? "neutral";
         return (
-          <li key={item.id ?? String(item.label)} className="cph-legend__item">
+          <li key={item.id} className="cph-legend__item">
             <i
               aria-hidden="true"
               className={`cph-legend__marker cph-legend__marker--${marker} cph-legend__marker--${tone}`}
