@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-export interface PanelProps {
+export interface CphPanelProps {
   heading: ReactNode;
   /** Supporting description shown beneath the heading. */
   description?: ReactNode;
@@ -10,6 +10,9 @@ export interface PanelProps {
   children: ReactNode;
   className?: string;
 }
+/** @deprecated Use CphPanelProps. */
+export type PanelProps = CphPanelProps;
+
 export function CphPanel({
   heading,
   description,
@@ -17,7 +20,7 @@ export function CphPanel({
   footer,
   children,
   className = "",
-}: Readonly<PanelProps>): ReactElement {
+}: Readonly<CphPanelProps>): ReactElement {
   return (
     <section className={["cph-panel", className].filter(Boolean).join(" ")}>
       <div className="cph-panel__heading">
@@ -28,7 +31,7 @@ export function CphPanel({
         {actions !== undefined && <div className="cph-panel__actions">{actions}</div>}
       </div>
       <div className="cph-panel__body">{children}</div>
-      {footer && <footer className="cph-panel__footer">{footer}</footer>}
+      {footer !== undefined && <footer className="cph-panel__footer">{footer}</footer>}
     </section>
   );
 }
