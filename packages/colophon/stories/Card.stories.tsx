@@ -13,10 +13,20 @@ export const Default: StoryObj<typeof CphCard> = {
     stageLabel: "Synthesis",
     note: "Corpus supports comparison.",
     concepts: ["Empiricism", "Civic order"],
+    index: 0,
+    updated: "12 min ago",
+    stages: ["done", "done", "done", "progress", "todo"],
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await userEvent.click(c.getByRole("button", { name: "Read note" }));
     await expect(c.getByText("Corpus supports comparison.")).toBeVisible();
+  },
+};
+export const Featured: StoryObj<typeof CphCard> = {
+  args: {
+    ...Default.args,
+    featured: true,
+    concepts: ["Empiricism", "Civic order", "Public utility"],
   },
 };
