@@ -1,4 +1,10 @@
-import type { CphNavItem, CphGraphNode } from "@nickrobison/colophon";
+import type {
+  CphEvidenceLedgerItem,
+  CphGraphNode,
+  CphNavItem,
+  CphRow,
+  CphTopicListItem,
+} from "@nickrobison/colophon";
 
 export const navItems: CphNavItem[] = [
   { id: "overview", label: "Overview", icon: "grid" },
@@ -15,20 +21,46 @@ export const signals = [
   { mark: "Ⅳ", value: "17", delta: "3 urgent", label: "Open inquiries", urgent: true },
 ];
 
-export const topics = [
-  { name: "Scientific method", value: 92, count: "842 sources" },
-  { name: "Natural philosophy", value: 75, count: "615 sources" },
-  { name: "Epistemology", value: 64, count: "491 sources" },
-  { name: "Political economy", value: 48, count: "328 sources" },
+export const topics: CphTopicListItem[] = [
+  { id: "method", name: "Scientific method", value: 92, count: "842 sources" },
+  { id: "philosophy", name: "Natural philosophy", value: 75, count: "615 sources" },
+  { id: "epistemology", name: "Epistemology", value: 64, count: "491 sources" },
+  { id: "economy", name: "Political economy", value: 48, count: "328 sources" },
 ];
 
-export const rows = [
+export const evidence: CphEvidenceLedgerItem[] = [
+  {
+    id: "principia",
+    year: "1687",
+    title: "Principia Mathematica",
+    meta: "Isaac Newton · Primary text",
+    tag: "FOUNDATIONAL",
+    tagTone: "orange",
+  },
+  {
+    id: "encyclopedie",
+    year: "1751",
+    title: "Encyclopédie, Vol. I",
+    meta: "Diderot & d'Alembert · Reference",
+    tag: "CROSS-LINKED",
+  },
+  {
+    id: "critique",
+    year: "1781",
+    title: "Critique of Pure Reason",
+    meta: "Immanuel Kant · Primary text",
+    tag: "REVIEWED",
+  },
+];
+
+export const rows: CphRow[] = [
   {
     id: "KPL-041",
     inquiry: "The observable roots of civic order",
     owner: "Ada Mercer",
     sources: 128,
     stageLabel: "Synthesis",
+    stages: ["done", "done", "done", "progress", "todo"],
     updated: "12 min ago",
     note: "The corpus now supports a direct comparison between Baconian observation and emerging theories of public utility.",
     concepts: ["Empiricism", "Civic order", "Public utility"],
@@ -39,6 +71,7 @@ export const rows = [
     owner: "Jon Bell",
     sources: 84,
     stageLabel: "Analysis",
+    stages: ["done", "done", "progress", "todo", "todo"],
     updated: "Yesterday",
     note: "Seven annotations remain contested, primarily around translations of volonté générale in the 1762 editions.",
     concepts: ["Rousseau", "Sovereignty", "Translation"],
@@ -49,9 +82,21 @@ export const rows = [
     owner: "Mira Chen",
     sources: 211,
     stageLabel: "Complete",
+    stages: ["done", "done", "done", "done", "done"],
     updated: "03 Jun",
     note: "Peer review is complete. The inquiry is ready to join the published chronology of modern epistemology.",
     concepts: ["Hume", "Skepticism", "Causality"],
+  },
+  {
+    id: "KPL-017",
+    inquiry: "Circulation of the Encyclopédie",
+    owner: "Luis Ortega",
+    sources: 56,
+    stageLabel: "Collection",
+    stages: ["done", "progress", "todo", "todo", "todo"],
+    updated: "29 May",
+    note: "Archive requests are open in Paris and Geneva; provenance records will be reconciled during the next pass.",
+    concepts: ["Print culture", "Diderot", "Provenance"],
   },
 ];
 
