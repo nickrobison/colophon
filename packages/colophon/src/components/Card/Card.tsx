@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { Button } from "react-aria-components";
+import { useState, type ReactNode } from "react";
 
 import { CphBadge } from "../Badge/Badge";
+import { CphButton } from "../Button/CphButton";
+import { CphIcon } from "../Icon/CphIcon";
+import { CphMetroProgress, type CphMetroProgressStage } from "../MetroProgress/CphMetroProgress";
 
 function resolveStageTone(stageLabel: string): "sage" | "orange" | "neutral" {
   if (stageLabel === "Complete") {
@@ -14,6 +16,7 @@ function resolveStageTone(stageLabel: string): "sage" | "orange" | "neutral" {
 }
 
 export interface CphCardProps {
+  /** Archival identifier shown beneath the title, e.g. "KPL-041". */
   id: string;
   title: string;
   owner: string;
@@ -21,8 +24,23 @@ export interface CphCardProps {
   stageLabel: string;
   note: string;
   concepts: string[];
-  featured?: boolean;
+  /** Zero-based card position; renders "CASE 01" etc. in the folio. */
+  index?: number;
+  /** Custom folio content; overrides the CASE index label. */
+  folio?: ReactNode;
+  /** Research stage stops; renders CphMetroProgress when supplied. */
+  stages?: readonly CphMetroProgressStage[];
+  /** Revision timestamp shown as "Revised {updated}" in the footer. */
+  updated?: ReactNode;
+  /** Controlled expanded state; pair with onExpandedChange. */
+  expanded?: boolean;
+  /** Initial expanded state for uncontrolled usage. */
   defaultExpanded?: boolean;
+  /** Called with the next expanded state whenever the note toggle changes. */
+  onExpandedChange?: (expanded: boolean) => void;
+  /** Renders an "Open full inquiry" action inside the expanded note. */
+  onOpenInquiry?: () => void;
+  featured?: boolean;
 }
 export function CphCard({
   id,
@@ -32,43 +50,79 @@ export function CphCard({
   stageLabel,
   note,
   concepts,
-  featured = false,
+  index,
+  folio,
+  stages,
+  updated,
+  expanded,
   defaultExpanded = false,
+  onExpandedChange,
+  onOpenInquiry,
+  featured = false,
 }: Readonly<CphCardProps>) {
-  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [uncontrolledExpanded, setUncontrolledExpanded] = useState(defaultExpanded);
+  const isControlled = expanded !== undefined;
+  const isExpanded = isControlled ? expanded : uncontrolledExpanded;
+  const setExpanded = (next: boolean) => {
+    if (!isControlled) {
+      setUncontrolledExpanded(next);
+    }
+    onExpandedChange?.(next);
+  };
+
   const featuredClass = featured ? " cph-card--featured" : "";
-  const actionLabel = expanded ? "Close note" : "Read note";
+  const actionLabel = isExpanded ? "Close note" : "Read note";
+  let folioLabel: ReactNode = folio;
+  if (index !== undefined) {
+    folioLabel = `CASE ${String(index + 1).padStart(2, "0")}`;
+  }
+
   return (
     <article className={["cph-card", featuredClass].filter(Boolean).join(" ")}>
       <div className="cph-card__folio">
-        <span>{id}</span>
+        {folioLabel !== undefined && <span>{folioLabel}</span>}
         <CphBadge tone={resolveStageTone(stageLabel)}>{stageLabel}</CphBadge>
       </div>
       <div className="cph-card__heading">
+        <span>{id}</span>
         <h3>{title}</h3>
         <p>
-          {owner} · {sources} sources
+          {owner} · {sources} indexed sources
         </p>
       </div>
+      {stages !== undefined && (
+        <div className="cph-card__progress">
+          <CphMetroProgress stages={stages} label={stageLabel} />
+        </div>
+      )}
       <div className="cph-card__concepts">
-        {concepts.map((c) => (
-          <CphBadge key={c}>{c}</CphBadge>
+        {concepts.map((concept) => (
+          <CphBadge key={concept}>{concept}</CphBadge>
         ))}
       </div>
       <div className="cph-card__footer">
-        <Button
-          aria-expanded={expanded}
+        {updated !== undefined && <span>Revised {updated}</span>}
+        <CphButton
+          variant="text"
+          aria-expanded={isExpanded}
           aria-label={actionLabel}
-          className="cph-btn cph-btn--text"
-          onPress={() => setExpanded((v) => !v)}
+          className={`cph-card__toggle${isExpanded ? " cph-card__toggle--open" : ""}`}
+          onPress={() => setExpanded(!isExpanded)}
         >
-          {actionLabel}
-        </Button>
+          <span>{actionLabel}</span>
+          <CphIcon name="chevron" size={15} />
+        </CphButton>
       </div>
-      {expanded && (
+      {isExpanded && (
         <div className="cph-card__note">
           <span className="cph-eyebrow">Research note</span>
           <p>{note}</p>
+          {onOpenInquiry !== undefined && (
+            <CphButton variant="text" onPress={onOpenInquiry}>
+              <span>Open full inquiry</span>
+              <CphIcon name="arrow" size={15} />
+            </CphButton>
+          )}
         </div>
       )}
     </article>

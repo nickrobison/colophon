@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CphProvider } from "../../theme/CphProvider";
 import { CphCard } from "./Card";
@@ -27,8 +27,44 @@ describe("CphCard", () => {
   });
   it("marks featured card", () => {
     render(<CphCard {...props} featured />);
-    expect(
-      screen.getByRole("article") ?? document.querySelector(".cph-card--featured"),
-    ).toBeTruthy();
+    expect(document.querySelector(".cph-card--featured")).not.toBeNull();
+  });
+  it("renders CASE folio, id, stage progress, updated, concepts and note action", async () => {
+    const user = userEvent.setup();
+    const onOpenInquiry = vi.fn();
+    const { container } = render(
+      <CphCard
+        {...props}
+        index={0}
+        stages={["done", "done", "done", "progress", "todo"]}
+        updated="12 min ago"
+        onOpenInquiry={onOpenInquiry}
+      />,
+    );
+    expect(screen.getByText("CASE 01")).toBeVisible();
+    expect(screen.getByText("KPL-041")).toBeVisible();
+    expect(screen.getByText("Ada Mercer · 128 indexed sources")).toBeVisible();
+    expect(screen.getByText("Revised 12 min ago")).toBeVisible();
+    expect(container.querySelector(".cph-metro-progress")).not.toBeNull();
+    expect(screen.getByText("Empiricism")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Read note" }));
+    await user.click(screen.getByRole("button", { name: "Open full inquiry" }));
+    expect(onOpenInquiry).toHaveBeenCalledTimes(1);
+  });
+  it("supports controlled expansion", async () => {
+    const user = userEvent.setup();
+    const onExpandedChange = vi.fn();
+    const { rerender } = render(
+      <CphCard {...props} expanded={false} onExpandedChange={onExpandedChange} />,
+    );
+    await user.click(screen.getByRole("button", { name: "Read note" }));
+    expect(onExpandedChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByText("Corpus supports comparison.")).toBeNull();
+    rerender(<CphCard {...props} expanded onExpandedChange={onExpandedChange} />);
+    expect(screen.getByText("Corpus supports comparison.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Close note" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   });
 });
