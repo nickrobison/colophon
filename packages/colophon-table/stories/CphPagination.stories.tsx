@@ -37,6 +37,5 @@ export const WithoutPageSizeControl: Story = {
     totalItems: 4,
     showPageSizeControl: false,
     onPageChange: () => {},
-    onPageSizeChange: () => {},
   },
 };

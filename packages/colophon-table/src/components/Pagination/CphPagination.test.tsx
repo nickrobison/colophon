@@ -75,7 +75,7 @@ describe("CphPagination", () => {
     expect(screen.getByText("1–12 of 128 · 12 per page")).toBeVisible();
 
     rerender(<CphPagination {...defaultProps} currentPage={3} totalPages={3} totalItems={25} />);
-    expect(screen.getByText("25–25 of 25 · 12 per page")).toBeVisible();
+    expect(screen.getByText("25 of 25 · 12 per page")).toBeVisible();
 
     rerender(<CphPagination {...defaultProps} currentPage={1} totalPages={1} totalItems={0} />);
     expect(screen.getByText("0 of 0 · 12 per page")).toBeVisible();
@@ -86,8 +86,16 @@ describe("CphPagination", () => {
     expect(document.querySelector(".cph-table__pagination-range")).toBeNull();
   });
 
-  it("hides the page size control when showPageSizeControl is false", () => {
-    render(<CphPagination {...defaultProps} showPageSizeControl={false} />);
+  it("hides the page size control and drops its handler requirement when showPageSizeControl is false", () => {
+    render(
+      <CphPagination
+        currentPage={2}
+        totalPages={5}
+        onPageChange={vi.fn()}
+        pageSize={12}
+        showPageSizeControl={false}
+      />,
+    );
     expect(screen.queryByRole("button", { name: /rows per page/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Previous page" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Next page" })).toBeVisible();

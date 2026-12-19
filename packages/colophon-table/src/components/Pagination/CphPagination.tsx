@@ -3,10 +3,11 @@
 import type { HTMLAttributes, Key } from "react";
 import { Button, ListBox, ListBoxItem, Select, SelectValue } from "react-aria-components";
 
+import { formatItemRange } from "../../table/format";
 import { PAGE_SIZES, parsePageSizeKey, type PageSize } from "../../table/pageSize";
 import { composeClassName } from "../../utils/composeClassName";
 
-export interface CphPaginationProps extends HTMLAttributes<HTMLDivElement> {
+interface CphPaginationBaseProps extends HTMLAttributes<HTMLDivElement> {
   /** Current page number (1-based). */
   currentPage: number;
   /** Total number of pages. */
@@ -15,19 +16,24 @@ export interface CphPaginationProps extends HTMLAttributes<HTMLDivElement> {
   onPageChange: (page: number) => void;
   /** Current page size. */
   pageSize: PageSize;
-  /** Callback when page size changes. */
-  onPageSizeChange: (size: PageSize) => void;
   /** Total item count; when supplied renders the range summary. */
   totalItems?: number;
-  /** Show the Rows per page selector; defaults to true. */
-  showPageSizeControl?: boolean;
 }
 
-const NUMBER_FORMAT = new Intl.NumberFormat("en-US");
+type CphPaginationPageSizeProps =
+  | {
+      /** Show the Rows per page selector; defaults to true. */
+      showPageSizeControl?: true;
+      /** Callback when page size changes; required while the selector is shown. */
+      onPageSizeChange: (size: PageSize) => void;
+    }
+  | {
+      showPageSizeControl: false;
+      /** Not needed while the selector is hidden. */
+      onPageSizeChange?: (size: PageSize) => void;
+    };
 
-function formatNumber(value: number): string {
-  return NUMBER_FORMAT.format(value);
-}
+export type CphPaginationProps = Readonly<CphPaginationBaseProps & CphPaginationPageSizeProps>;
 
 export function CphPagination({
   currentPage,
@@ -43,7 +49,7 @@ export function CphPagination({
   const handlePageSizeChange = (value: Key | null) => {
     const next = parsePageSizeKey(value);
     if (next !== undefined) {
-      onPageSizeChange(next);
+      onPageSizeChange?.(next);
     }
   };
 
@@ -54,16 +60,10 @@ export function CphPagination({
     return typeof composed === "function" ? composed({ defaultClassName: undefined }) : composed;
   })();
 
-  const safeTotal = totalItems === undefined ? undefined : Math.max(0, totalItems);
-  const rangeStart =
-    safeTotal === undefined || safeTotal === 0
-      ? 0
-      : Math.min((currentPage - 1) * pageSize + 1, safeTotal);
-  const rangeEnd = safeTotal === undefined ? 0 : Math.min(currentPage * pageSize, safeTotal);
   const rangeText =
-    safeTotal === undefined
+    totalItems === undefined
       ? undefined
-      : `${safeTotal === 0 ? "0" : `${formatNumber(rangeStart)}–${formatNumber(rangeEnd)}`} of ${formatNumber(safeTotal)} · ${pageSize} per page`;
+      : `${formatItemRange(currentPage, pageSize, totalItems)} · ${pageSize} per page`;
 
   return (
     <div {...props} className={rootClassName} data-cph-table="pagination" data-testid="pagination">
