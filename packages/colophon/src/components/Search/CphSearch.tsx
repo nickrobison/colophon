@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Input, SearchField } from "react-aria-components";
 
 import { CphSearchResults, type CphSearchResult, type CphSearchStatus } from "./CphSearchResults";
@@ -9,6 +9,18 @@ export interface CphSearchProps {
   label?: string;
   /** Input placeholder; default `"Search concepts, sources, people…"`. */
   placeholder?: string;
+  /** Display mode: inline field (default) or collapsed trigger that expands on press. */
+  variant?: "inline" | "trigger";
+  /**
+   * Accessible name for the collapsed trigger. Omit to use the visible
+   * placeholder text so the name matches what is on screen.
+   */
+  triggerLabel?: string;
+  /**
+   * Decorative shortcut hint shown on the collapsed trigger, e.g. `"⌘ K"`.
+   * Display only — the consumer registers the actual keyboard shortcut.
+   */
+  shortcut?: ReactNode;
   /** Controlled current query; omit for uncontrolled (internal state). */
   query?: string;
   /** Uncontrolled initial query. */
@@ -91,6 +103,9 @@ function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>, handlers: S
 export function CphSearch({
   label = "Search",
   placeholder = DEFAULT_PLACEHOLDER,
+  variant = "inline",
+  triggerLabel,
+  shortcut,
   query,
   defaultQuery = "",
   onQueryChange,
@@ -117,6 +132,27 @@ export function CphSearch({
   const inputId = useId();
   const [internalQuery, setInternalQuery] = useState(() => defaultQuery);
   const currentQuery = query ?? internalQuery;
+  const isTrigger = variant === "trigger";
+  const [triggerExpanded, setTriggerExpanded] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const hadTriggerOpen = useRef(false);
+
+  // Inline trigger -> field swap is not a dialog or popover, so there is no
+  // React Aria overlay to manage focus. Move focus to the field on expand and
+  // back to the trigger on collapse so keyboard users are not left on <body>.
+  useEffect(() => {
+    if (!isTrigger) {
+      return;
+    }
+    if (triggerExpanded) {
+      hadTriggerOpen.current = true;
+      inputRef.current?.focus();
+    } else if (hadTriggerOpen.current) {
+      hadTriggerOpen.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [isTrigger, triggerExpanded]);
 
   const setQuery = (value: string) => {
     if (query === undefined) setInternalQuery(value);
@@ -130,6 +166,16 @@ export function CphSearch({
     results !== undefined;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (isTrigger && event.key === "Escape") {
+      // While results are showing, the first Escape clears the query and keeps
+      // the field open; only a second Escape collapses the trigger.
+      if (showResults) {
+        return;
+      }
+      event.preventDefault();
+      setTriggerExpanded(false);
+      return;
+    }
     handleSearchKeyDown(event, {
       results,
       activeResultIndex,
@@ -147,6 +193,28 @@ export function CphSearch({
     onSubmit?.(value);
   };
 
+  if (isTrigger && !triggerExpanded) {
+    return (
+      <div className={["cph-search cph-search--trigger", className].filter(Boolean).join(" ")}>
+        <Button
+          ref={triggerRef}
+          {...(triggerLabel !== undefined ? { "aria-label": triggerLabel } : {})}
+          className="cph-search__trigger"
+          isDisabled={disabled}
+          onPress={() => setTriggerExpanded(true)}
+        >
+          <Search size={16} aria-hidden="true" />
+          <span className="cph-search__trigger-text">{placeholder}</span>
+          {shortcut !== undefined && (
+            <kbd aria-hidden="true" className="cph-search__shortcut">
+              {shortcut}
+            </kbd>
+          )}
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className={["cph-search", className].filter(Boolean).join(" ")}>
       <SearchField
@@ -160,6 +228,7 @@ export function CphSearch({
       >
         <Search size={16} aria-hidden="true" />
         <Input
+          ref={inputRef}
           id={inputId}
           className="cph-search__input"
           placeholder={placeholder}

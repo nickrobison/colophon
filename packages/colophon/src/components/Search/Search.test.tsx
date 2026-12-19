@@ -151,6 +151,70 @@ describe("CphSearch", () => {
     expect(onQueryChange).toHaveBeenCalledWith("");
   });
 
+  it("renders a trigger variant and expands/focuses the field on press", async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <CphSearch
+        variant="trigger"
+        triggerLabel="Search concepts, sources, and people"
+        shortcut="⌘ K"
+        onSubmit={onSubmit}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "Search concepts, sources, and people" });
+    expect(trigger).toBeVisible();
+    expect(screen.getByText("⌘ K")).toBeVisible();
+    await user.click(trigger);
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    expect(input).toBeVisible();
+    expect(input).toHaveFocus();
+    expect(
+      screen.queryByRole("button", { name: "Search concepts, sources, and people" }),
+    ).toBeNull();
+    await user.type(input, "invoice{Enter}");
+    expect(onSubmit).toHaveBeenCalledWith("invoice");
+  });
+
+  it("collapses the trigger on Escape and returns focus", async () => {
+    const user = userEvent.setup();
+    render(<CphSearch variant="trigger" triggerLabel="Search everything" />);
+    const trigger = screen.getByRole("button", { name: "Search everything" });
+    await user.click(trigger);
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    expect(input).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByPlaceholderText("Search concepts, sources, people…")).toBeNull();
+    expect(screen.getByRole("button", { name: "Search everything" })).toHaveFocus();
+  });
+
+  it("clears results before collapsing the trigger on Escape", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphSearch
+        variant="trigger"
+        triggerLabel="Search everything"
+        status="complete"
+        results={[result]}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Search everything" }));
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    await user.type(input, "invoice");
+    expect(screen.getByRole("list", { name: "Search results" })).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("list", { name: "Search results" })).toBeNull();
+    expect(screen.getByPlaceholderText("Search concepts, sources, people…")).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByPlaceholderText("Search concepts, sources, people…")).toBeNull();
+    expect(screen.getByRole("button", { name: "Search everything" })).toHaveFocus();
+  });
+
+  it("names an unlabelled trigger from its visible placeholder", async () => {
+    render(<CphSearch variant="trigger" />);
+    expect(screen.getByRole("button", { name: "Search concepts, sources, people…" })).toBeVisible();
+  });
+
   it("fires onSubmit when the search field is submitted", async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();
