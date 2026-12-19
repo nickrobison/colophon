@@ -17,6 +17,16 @@ export interface CphPaginationProps extends HTMLAttributes<HTMLDivElement> {
   pageSize: PageSize;
   /** Callback when page size changes. */
   onPageSizeChange: (size: PageSize) => void;
+  /** Total item count; when supplied renders the range summary. */
+  totalItems?: number;
+  /** Show the Rows per page selector; defaults to true. */
+  showPageSizeControl?: boolean;
+}
+
+const NUMBER_FORMAT = new Intl.NumberFormat("en-US");
+
+function formatNumber(value: number): string {
+  return NUMBER_FORMAT.format(value);
 }
 
 export function CphPagination({
@@ -25,6 +35,8 @@ export function CphPagination({
   onPageChange,
   pageSize,
   onPageSizeChange,
+  totalItems,
+  showPageSizeControl = true,
   className,
   ...props
 }: Readonly<CphPaginationProps>) {
@@ -42,8 +54,24 @@ export function CphPagination({
     return typeof composed === "function" ? composed({ defaultClassName: undefined }) : composed;
   })();
 
+  const safeTotal = totalItems === undefined ? undefined : Math.max(0, totalItems);
+  const rangeStart =
+    safeTotal === undefined || safeTotal === 0
+      ? 0
+      : Math.min((currentPage - 1) * pageSize + 1, safeTotal);
+  const rangeEnd = safeTotal === undefined ? 0 : Math.min(currentPage * pageSize, safeTotal);
+  const rangeText =
+    safeTotal === undefined
+      ? undefined
+      : `${safeTotal === 0 ? "0" : `${formatNumber(rangeStart)}–${formatNumber(rangeEnd)}`} of ${formatNumber(safeTotal)} · ${pageSize} per page`;
+
   return (
     <div {...props} className={rootClassName} data-cph-table="pagination" data-testid="pagination">
+      {rangeText !== undefined && (
+        <span className="cph-table__pagination-range" aria-live="polite">
+          {rangeText}
+        </span>
+      )}
       <nav aria-label="Pagination">
         <div style={{ display: "flex", alignItems: "center", gap: "var(--cph-space-4)" }}>
           <Button
@@ -66,28 +94,30 @@ export function CphPagination({
             Next
           </Button>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--cph-space-2)" }}>
-          <span className="cph-table__pagination-label">Rows per page:</span>
-          <Select
-            value={String(pageSize)}
-            onChange={handlePageSizeChange}
-            className={composeClassName("cph-table__pagination-select", undefined)}
-            aria-label="Rows per page"
-          >
-            <Button className="cph-table__pagination-select-btn" slot="label">
-              <SelectValue>
-                {({ selectedText, defaultChildren }) => selectedText ?? defaultChildren}
-              </SelectValue>
-            </Button>
-            <ListBox>
-              {PAGE_SIZES.map((size) => (
-                <ListBoxItem key={size} id={String(size)} textValue={String(size)}>
-                  {size}
-                </ListBoxItem>
-              ))}
-            </ListBox>
-          </Select>
-        </div>
+        {showPageSizeControl && (
+          <div style={{ display: "flex", alignItems: "center", gap: "var(--cph-space-2)" }}>
+            <span className="cph-table__pagination-label">Rows per page:</span>
+            <Select
+              value={String(pageSize)}
+              onChange={handlePageSizeChange}
+              className={composeClassName("cph-table__pagination-select", undefined)}
+              aria-label="Rows per page"
+            >
+              <Button className="cph-table__pagination-select-btn" slot="label">
+                <SelectValue>
+                  {({ selectedText, defaultChildren }) => selectedText ?? defaultChildren}
+                </SelectValue>
+              </Button>
+              <ListBox>
+                {PAGE_SIZES.map((size) => (
+                  <ListBoxItem key={size} id={String(size)} textValue={String(size)}>
+                    {size}
+                  </ListBoxItem>
+                ))}
+              </ListBox>
+            </Select>
+          </div>
+        )}
       </nav>
     </div>
   );

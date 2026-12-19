@@ -65,6 +65,35 @@ describe("CphPagination", () => {
     expect(defaultProps.onPageSizeChange).toHaveBeenCalledWith(20);
   });
 
+  it("renders a polite item range when totalItems is supplied", () => {
+    const { rerender } = render(<CphPagination {...defaultProps} totalItems={128} />);
+    const range = screen.getByText("13–24 of 128 · 12 per page");
+    expect(range).toBeVisible();
+    expect(range).toHaveAttribute("aria-live", "polite");
+
+    rerender(<CphPagination {...defaultProps} currentPage={1} totalItems={128} />);
+    expect(screen.getByText("1–12 of 128 · 12 per page")).toBeVisible();
+
+    rerender(<CphPagination {...defaultProps} currentPage={3} totalPages={3} totalItems={25} />);
+    expect(screen.getByText("25–25 of 25 · 12 per page")).toBeVisible();
+
+    rerender(<CphPagination {...defaultProps} currentPage={1} totalPages={1} totalItems={0} />);
+    expect(screen.getByText("0 of 0 · 12 per page")).toBeVisible();
+  });
+
+  it("omits the range when totalItems is absent", () => {
+    render(<CphPagination {...defaultProps} />);
+    expect(document.querySelector(".cph-table__pagination-range")).toBeNull();
+  });
+
+  it("hides the page size control when showPageSizeControl is false", () => {
+    render(<CphPagination {...defaultProps} showPageSizeControl={false} />);
+    expect(screen.queryByRole("button", { name: /rows per page/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous page" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Next page" })).toBeVisible();
+    expect(screen.getByText("Page 2 of 5")).toBeVisible();
+  });
+
   it("applies cph-table__pagination class", () => {
     render(<CphPagination {...defaultProps} />);
     expect(screen.getByTestId("pagination")).toHaveClass("cph-table__pagination");
