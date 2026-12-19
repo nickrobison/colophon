@@ -11,6 +11,19 @@ describe("CphField", () => {
     expect(screen.getByRole("textbox")).toBeVisible();
   });
 
+  it("forwards placeholder to the input", () => {
+    const { rerender } = render(
+      <CphField label="Source title" placeholder="e.g. The Structure of Scientific Revolutions" />,
+    );
+    expect(screen.getByLabelText("Source title")).toHaveAttribute(
+      "placeholder",
+      "e.g. The Structure of Scientific Revolutions",
+    );
+
+    rerender(<CphField label="Source title" />);
+    expect(screen.getByLabelText("Source title")).not.toHaveAttribute("placeholder");
+  });
+
   it("renders help text when provided; omits when not", () => {
     const { rerender } = render(<CphField label="Email" help="We'll never share this." />);
     expect(screen.getByText("We'll never share this.")).toBeVisible();

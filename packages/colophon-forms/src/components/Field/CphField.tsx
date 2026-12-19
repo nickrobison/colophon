@@ -18,10 +18,11 @@ export interface CphFieldProps extends Omit<TextFieldProps, "children"> {
   label: string;
   help?: string;
   marker?: CphFieldMarker;
+  placeholder?: string;
 }
 
 export function CphField(props: Readonly<CphFieldProps>): ReactElement {
-  const { label, help, marker, className, ...rest } = props;
+  const { label, help, marker, placeholder, className, ...rest } = props;
 
   return (
     <TextField
@@ -42,7 +43,10 @@ export function CphField(props: Readonly<CphFieldProps>): ReactElement {
           {help}
         </Text>
       )}
-      <Input className="cph-field__control" />
+      <Input
+        className="cph-field__control"
+        {...(placeholder === undefined ? {} : { placeholder })}
+      />
       <FieldError className="cph-field__error">
         {({ validationErrors }) => (
           <span role="alert">
