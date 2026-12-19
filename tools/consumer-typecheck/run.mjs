@@ -8,7 +8,7 @@
  * domains, missing consumer dev dependencies). This script packs every
  * publishable package, installs the tarballs into a standalone npm project
  * outside the workspace, and runs `tsc --noEmit` with a browser-consumer
- * tsconfig that intentionally has no `@types/node`.
+ * tsconfig.
  */
 
 import { execFileSync } from "node:child_process";
