@@ -1,6 +1,10 @@
 // @nickrobison/colophon-pdf — public surface.
 
 export { CphPdfViewer, type CphPdfViewerProps } from "./components/CphPdfViewer/CphPdfViewer";
+export {
+  CphPdfWorkspace,
+  type CphPdfWorkspaceProps,
+} from "./components/CphPdfWorkspace/CphPdfWorkspace";
 export { CphPdfPageNav, type CphPdfPageNavProps } from "./components/CphPdfPageNav/CphPdfPageNav";
 export { CphPdfSearch, type CphPdfSearchProps } from "./components/CphPdfSearch/CphPdfSearch";
 export { CphPdfStage, type CphPdfStageProps } from "./components/CphPdfStage/CphPdfStage";
