@@ -243,3 +243,62 @@
   font-size: 0.9rem;
   line-height: 1.45;
 }
+
+/* 9. Toast meta line, custom content, and auto-dismiss timer bar. */
+.cph-toast {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: calc(var(--cph-space-4) + var(--cph-space-1));
+}
+.cph-toast__title {
+  display: block;
+}
+.cph-toast__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cph-space-1);
+}
+.cph-toast__meta {
+  color: var(--cph-ink-faint);
+  font-family: var(--cph-font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cph-toast__heading {
+  color: var(--cph-ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.cph-toast__message {
+  color: var(--cph-ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.cph-toast__timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--cph-orange);
+  transform-origin: left;
+  animation-name: cph-toast-timer;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes cph-toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cph-toast__timer {
+    display: none;
+  }
+}
