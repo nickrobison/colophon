@@ -58,7 +58,7 @@ describe("CphSortFilterSheet", () => {
       onOpenChange,
       actions: (
         <>
-          <Button className="custom-action" onPress={onReset}>
+          <Button className="cph-test-custom-action" onPress={onReset}>
             Reset filters
           </Button>
           <Button slot="close">Show 42 sources</Button>
@@ -67,7 +67,7 @@ describe("CphSortFilterSheet", () => {
     });
     expect(queryByRole("button", { name: "Done" })).not.toBeInTheDocument();
     const reset = getByRole("button", { name: "Reset filters" });
-    expect(reset).toHaveClass("cph-table__sheet-action-btn", "custom-action");
+    expect(reset).toHaveClass("cph-table__sheet-action-btn", "cph-test-custom-action");
     expect(getByRole("button", { name: "Show 42 sources" })).toHaveClass(
       "cph-table__sheet-action-btn",
     );
