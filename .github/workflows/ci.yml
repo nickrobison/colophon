@@ -126,7 +126,7 @@ jobs:
             playwright-${{ runner.os }}-
       - name: Install Playwright browsers (Linux)
         if: matrix.os == 'ubuntu-latest'
-        run: pnpm exec playwright install --with-deps firefox webkit
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Install Playwright browsers (macOS)
         if: >-
           matrix.os == 'macos-latest' && (github.event_name == 'workflow_dispatch' ||
