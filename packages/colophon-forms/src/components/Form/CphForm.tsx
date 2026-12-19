@@ -1,5 +1,6 @@
 import type { FormValidateOrFn } from "@tanstack/react-form";
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -78,6 +79,7 @@ interface CphFormErrorSummaryRegionProps {
   errorSummaryId: string;
   focusRequest: number;
   headingRef: RefObject<HTMLHeadingElement | null>;
+  onFocusRequestReset: () => void;
 }
 
 function CphFormErrorSummaryRegion({
@@ -85,14 +87,22 @@ function CphFormErrorSummaryRegion({
   errorSummaryId,
   focusRequest,
   headingRef,
+  onFocusRequestReset,
 }: Readonly<CphFormErrorSummaryRegionProps>): ReactElement {
-  const handledFocusRequest = useRef(focusRequest);
+  const handledFocusRequest = useRef(0);
   useEffect(() => {
-    if (focusRequest > 0 && focusRequest !== handledFocusRequest.current && entries.length > 0) {
+    if (entries.length === 0) {
+      handledFocusRequest.current = 0;
+      if (focusRequest !== 0) {
+        onFocusRequestReset();
+      }
+      return;
+    }
+    if (focusRequest > 0 && focusRequest !== handledFocusRequest.current) {
       handledFocusRequest.current = focusRequest;
       headingRef.current?.focus();
     }
-  }, [entries.length, focusRequest, headingRef]);
+  }, [entries.length, focusRequest, headingRef, onFocusRequestReset]);
 
   return (
     <div id={errorSummaryId} tabIndex={-1}>
@@ -283,6 +293,7 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
   const errorSummaryId = useId();
   const errorSummaryHeadingRef = useRef<HTMLHeadingElement>(null);
   const [errorFocusRequest, setErrorFocusRequest] = useState(0);
+  const resetErrorFocusRequest = useCallback(() => setErrorFocusRequest(0), []);
   const { form, autosave: autosaveResult } = useCphForm<TValues>({
     defaultValues,
     onSubmit,
@@ -314,6 +325,7 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
               errorSummaryId={errorSummaryId}
               focusRequest={errorFocusRequest}
               headingRef={errorSummaryHeadingRef}
+              onFocusRequestReset={resetErrorFocusRequest}
             />
           )}
         </CphFormSubscribe>
