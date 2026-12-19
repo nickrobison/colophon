@@ -267,3 +267,90 @@
     font-size: 2.55rem;
   }
 }
+
+/* Dashboard parity additions */
+.cph-period__btn[aria-pressed="true"] {
+  position: relative;
+  color: var(--cph-ink);
+}
+.cph-period__btn[aria-pressed="true"]::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--cph-orange);
+  content: "";
+}
+.cph-inquiry-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--cph-space-6);
+}
+.cph-inquiry-toolbar .cph-view-switcher {
+  margin-bottom: 0;
+}
+.cph-view-switcher__btn {
+  padding: 0.42rem 0.62rem;
+  color: var(--cph-ink-faint);
+  font-size: 0.52rem;
+  min-height: 2.25rem;
+}
+.cph-view-switcher__btn--active {
+  background: var(--cph-paper-raised);
+  color: var(--cph-orange-dark);
+  box-shadow: var(--cph-shadow-l1);
+}
+.cph-notification-lab {
+  display: grid;
+  gap: var(--cph-space-3);
+  margin-bottom: var(--cph-space-4);
+  border: 1px solid var(--cph-line);
+  padding: var(--cph-space-4);
+}
+.cph-notification-lab h3 {
+  margin: var(--cph-space-1) 0 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+.cph-notification-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cph-space-2);
+}
+.cph-notification-mode__btn {
+  border: 1px solid var(--cph-line);
+  padding: 0.3rem 0.5rem;
+  color: var(--cph-ink-soft);
+  font-size: 0.56rem;
+}
+.cph-notification-mode__btn--active {
+  background: var(--cph-paper-deep);
+  color: var(--cph-ink);
+}
+.cph-notification-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cph-space-2);
+}
+.cph-notification-variant {
+  gap: var(--cph-space-2);
+  padding: 0.3rem 0.5rem;
+  color: var(--cph-ink-soft);
+  font-size: 0.56rem;
+}
+.cph-notification-variant span {
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--cph-ink-soft);
+}
+.cph-notification-variant--success span {
+  background: var(--cph-sage);
+}
+.cph-notification-variant--warning span {
+  background: var(--cph-warning);
+}
+.cph-notification-variant--error span {
+  background: var(--cph-error);
+}
