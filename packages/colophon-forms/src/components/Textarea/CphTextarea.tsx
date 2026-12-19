@@ -17,11 +17,12 @@ export interface CphTextareaProps extends Omit<TextFieldProps, "children"> {
   label: string;
   help?: string;
   marker?: CphFieldMarker;
+  placeholder?: string;
   rows?: number;
 }
 
 export function CphTextarea(props: Readonly<CphTextareaProps>): ReactElement {
-  const { label, help, marker, rows = 5, className, ...rest } = props;
+  const { label, help, marker, placeholder, rows = 5, className, ...rest } = props;
 
   return (
     <TextField
@@ -42,7 +43,11 @@ export function CphTextarea(props: Readonly<CphTextareaProps>): ReactElement {
           {help}
         </Text>
       )}
-      <TextArea className="cph-field__control" rows={rows} />
+      <TextArea
+        className="cph-field__control"
+        rows={rows}
+        {...(placeholder === undefined ? {} : { placeholder })}
+      />
       <FieldError className="cph-field__error">
         {({ validationErrors }) => (
           <span role="alert">

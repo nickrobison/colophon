@@ -19,6 +19,19 @@ describe("CphTextarea", () => {
     expect(screen.getByRole("textbox")).toHaveAttribute("rows", "8");
   });
 
+  it("forwards placeholder to the textarea", () => {
+    const { rerender } = render(
+      <CphTextarea label="Abstract" placeholder="e.g. This inquiry traces…" />,
+    );
+    expect(screen.getByLabelText("Abstract")).toHaveAttribute(
+      "placeholder",
+      "e.g. This inquiry traces…",
+    );
+
+    rerender(<CphTextarea label="Abstract" />);
+    expect(screen.getByLabelText("Abstract")).not.toHaveAttribute("placeholder");
+  });
+
   it("renders help text when provided; omits when not", () => {
     const { rerender } = render(<CphTextarea label="Notes" help="Max 500 characters." />);
     expect(screen.getByText("Max 500 characters.")).toBeVisible();
