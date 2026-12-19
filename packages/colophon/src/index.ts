@@ -20,6 +20,7 @@ export * from "./components/SectionHeading/CphSectionHeading";
 export * from "./components/TableOfContents/CphTableOfContents";
 export * from "./components/SyncStatus/CphSyncStatus";
 export * from "./components/MetroProgress/CphMetroProgress";
+export * from "./components/Legend/CphLegend";
 export * from "./components/Masthead/CphMasthead";
 export * from "./components/Rule/CphRule";
 export * from "./components/Badge/Badge";

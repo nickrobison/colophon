@@ -1,0 +1,44 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { CphLegend } from "./CphLegend";
+
+describe("CphLegend", () => {
+  it("renders dot and stop items with accessible labels and decorative markers", () => {
+    const { container } = render(
+      <CphLegend
+        ariaLabel="Progress legend"
+        items={[
+          { label: "Highlighted cluster", marker: "dot", tone: "primary" },
+          { label: "Adjacent concept", marker: "dot" },
+          { label: "Done", marker: "stop", tone: "done" },
+          { label: "In progress", marker: "stop", tone: "progress" },
+          { label: "To do", marker: "stop", tone: "todo" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("list", { name: "Progress legend" })).toBeVisible();
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    expect(screen.getByText("Highlighted cluster")).toBeVisible();
+    expect(screen.getByText("In progress")).toBeVisible();
+    const markers = container.querySelectorAll(".cph-legend__marker");
+    expect(markers).toHaveLength(5);
+    markers.forEach((marker) => expect(marker).toHaveAttribute("aria-hidden", "true"));
+    expect(
+      container.querySelector(".cph-legend__marker--dot.cph-legend__marker--primary"),
+    ).not.toBeNull();
+    expect(
+      container.querySelector(".cph-legend__marker--stop.cph-legend__marker--progress"),
+    ).not.toBeNull();
+  });
+
+  it("supports line markers and custom className", () => {
+    const { container } = render(
+      <CphLegend items={[{ label: "Trend", marker: "line" }]} className="mt-4" />,
+    );
+    expect(container.firstElementChild?.classList.contains("cph-legend")).toBe(true);
+    expect(container.firstElementChild?.classList.contains("mt-4")).toBe(true);
+    expect(container.querySelector(".cph-legend__marker--line")).not.toBeNull();
+  });
+});
