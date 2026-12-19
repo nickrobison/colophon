@@ -169,7 +169,7 @@ const columns = helper
     }),
   ])
   // The source column is pinned by view state; user-facing pin toggles are not part of this page.
-  .map((column) => ({ ...column, enablePinning: false }));
+  .map((column) => Object.assign({}, column, { enablePinning: false }));
 
 const columnLabels: { id: string; label: string }[] = [
   { id: "title", label: "Source" },
