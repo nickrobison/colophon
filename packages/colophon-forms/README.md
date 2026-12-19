@@ -112,7 +112,7 @@ For an inline autosave card (no form footer actions), set `hideErrorSummary`,
 `hideActions`, and `hideSaveIndicator` and render your own `CphSaveIndicator`
 from the second render-prop argument:
 
-````tsx
+```tsx
 <CphForm<Preferences>
   defaultValues={preferences}
   onSubmit={() => undefined}
@@ -129,6 +129,7 @@ from the second render-prop argument:
     <InlineFields form={form} />
   )}
 </CphForm>
+```
 
 ## Components
 
@@ -143,7 +144,7 @@ package Storybook (port 6006):
 
 ```sh
 pnpm --filter @nickrobison/colophon-forms storybook
-````
+```
 
 ## Scripts
 

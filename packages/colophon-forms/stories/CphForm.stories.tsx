@@ -58,8 +58,8 @@ function InlineAutosaveFields({ form }: Readonly<{ form: CphFormApi<Preferences>
           <CphSelect
             label="Default owner"
             options={ownerOptions}
-            selectedKey={field.state.value}
-            onSelectionChange={(key) => {
+            value={field.state.value}
+            onChange={(key) => {
               if (typeof key === "string") field.handleChange(key);
             }}
             onBlur={() => field.handleBlur()}
