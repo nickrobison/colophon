@@ -46,7 +46,11 @@
 }
 .cph-period {
   display: flex;
+  margin: 0;
+  border: 0;
   border-bottom: 1px solid var(--cph-line-dark);
+  padding: 0;
+  min-width: 0;
 }
 .cph-period__btn {
   cursor: pointer;
@@ -174,7 +178,10 @@
   display: flex;
   gap: var(--cph-space-2);
   justify-content: flex-end;
-  margin-bottom: var(--cph-space-4);
+  margin: 0 0 var(--cph-space-4);
+  border: 0;
+  padding: 0;
+  min-width: 0;
 }
 .cph-inquiry-grid {
   display: grid;
@@ -316,6 +323,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--cph-space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
 }
 .cph-notification-mode__btn {
   border: 1px solid var(--cph-line);
