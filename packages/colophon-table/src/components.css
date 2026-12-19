@@ -603,3 +603,37 @@ fieldset.cph-table__filter-range {
     transition-duration: 1ms;
   }
 }
+
+/* ─── Table status bar ─── */
+.cph-table__status {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cph-space-4);
+  color: var(--cph-ink-soft);
+  font-family: var(--cph-font-mono);
+  font-size: var(--cph-table-type);
+}
+.cph-table__status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cph-space-3);
+}
+.cph-table__status-actions .cph-table__status-action {
+  min-height: 2rem;
+  padding: 0 var(--cph-space-2);
+  font-size: var(--cph-table-type);
+}
+.cph-table__status-hint {
+  color: var(--cph-ink-faint);
+}
+@media (max-width: 760px) {
+  .cph-table__status {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding-block: var(--cph-space-3);
+    gap: var(--cph-space-2);
+  }
+}
