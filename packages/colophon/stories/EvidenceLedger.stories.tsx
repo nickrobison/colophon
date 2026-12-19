@@ -9,6 +9,7 @@ const meta: Meta<typeof CphEvidenceLedger> = {
     ariaLabel: "Evidence ledger",
     items: [
       {
+        id: "principia",
         year: "1687",
         title: "Principia Mathematica",
         meta: "Isaac Newton · Primary text",
@@ -16,12 +17,14 @@ const meta: Meta<typeof CphEvidenceLedger> = {
         tagTone: "orange",
       },
       {
+        id: "encyclopedie",
         year: "1751",
         title: "Encyclopédie, Vol. I",
         meta: "Diderot & d'Alembert · Reference",
         tag: "CROSS-LINKED",
       },
       {
+        id: "critique",
         year: "1781",
         title: "Critique of Pure Reason",
         meta: "Immanuel Kant · Primary text",

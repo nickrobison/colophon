@@ -3,8 +3,8 @@ import type { ReactElement, ReactNode } from "react";
 import { CphBadge, type CphBadgeTone } from "../Badge/Badge";
 
 export interface CphEvidenceLedgerItem {
-  /** Optional stable id; falls back to title/year. */
-  id?: string;
+  /** Stable id, used as the React key. */
+  id: string;
   year: ReactNode;
   title: ReactNode;
   meta?: ReactNode;
@@ -39,16 +39,11 @@ export function CphEvidenceLedger({
         >
           {items.map((item) => {
             const hasTag = item.tag !== undefined;
+            const rowClassName = hasTag
+              ? "cph-evidence-ledger__row"
+              : "cph-evidence-ledger__row cph-evidence-ledger__row--without-tag";
             return (
-              <li
-                key={item.id ?? `${String(item.year)}-${String(item.title)}`}
-                className={[
-                  "cph-evidence-ledger__row",
-                  hasTag ? "" : "cph-evidence-ledger__row--without-tag",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
+              <li key={item.id} className={rowClassName}>
                 <span className="cph-evidence-ledger__year">{item.year}</span>
                 <span className="cph-evidence-ledger__title">
                   <strong>{item.title}</strong>
