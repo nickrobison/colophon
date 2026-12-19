@@ -20,14 +20,14 @@ export const Default: Story = {
       "Logic of Scientific",
     );
     await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("1 source of 128 total"),
+      expect(canvas.getByRole("status")).toHaveTextContent("4 sources of 128 total"),
     );
 
     await userEvent.click(
       canvas.getByRole("checkbox", { name: "Select The Logic of Scientific Discovery" }),
     );
     await expect(canvas.getByRole("status")).toHaveTextContent(
-      "1 source of 128 total · 1 selected",
+      "4 sources of 128 total · 1 selected",
     );
 
     await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
