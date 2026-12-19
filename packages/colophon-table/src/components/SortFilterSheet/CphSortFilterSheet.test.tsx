@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Button } from "react-aria-components";
 import { describe, expect, it, vi } from "vitest";
 
 import { CphSortFilterSheet } from "./CphSortFilterSheet";
@@ -49,6 +50,30 @@ describe("CphSortFilterSheet", () => {
     await user.click(screen.getByTestId("trigger"));
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("replaces the Done action with custom footer actions", async () => {
+    const onOpenChange = vi.fn();
+    const onReset = vi.fn();
+    const { getByTestId, getByRole, queryByRole } = render(
+      <CphSortFilterSheet
+        {...defaultProps}
+        onOpenChange={onOpenChange}
+        actions={
+          <>
+            <Button onPress={onReset}>Reset filters</Button>
+            <Button slot="close">Show 42 sources</Button>
+          </>
+        }
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(getByTestId("trigger"));
+    expect(queryByRole("button", { name: "Done" })).not.toBeInTheDocument();
+    await user.click(getByRole("button", { name: "Reset filters" }));
+    expect(onReset).toHaveBeenCalledTimes(1);
+    await user.click(getByRole("button", { name: "Show 42 sources" }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 
   it("closes sheet on Escape key", async () => {

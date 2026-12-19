@@ -44,6 +44,8 @@ export interface CphSortFilterSheetProps {
   className?: string;
   /** Inline styles forwarded to the dialog. */
   style?: CSSProperties;
+  /** Custom footer actions replacing the default Done button. Buttons can use React Aria's `slot="close"` or controlled `onOpenChange` to dismiss. */
+  actions?: ReactNode;
   /** Extra data attributes forwarded to the dialog. */
   [key: `data-${string}`]: string | undefined;
 }
@@ -60,6 +62,7 @@ export function CphSortFilterSheet({
   id,
   className,
   style,
+  actions,
   ...dataAttrs
 }: Readonly<CphSortFilterSheetProps>) {
   const uid = useId().replace(/[^a-zA-Z0-9-_]/g, "");
@@ -118,9 +121,17 @@ export function CphSortFilterSheet({
               )}
               <div className="cph-table__sheet-content">{children}</div>
               <div className="cph-table__sheet-actions">
-                <Button className="cph-table__sheet-action-btn" onPress={handleClose} slot="close">
-                  Done
-                </Button>
+                {actions !== undefined ? (
+                  actions
+                ) : (
+                  <Button
+                    className="cph-table__sheet-action-btn"
+                    onPress={handleClose}
+                    slot="close"
+                  >
+                    Done
+                  </Button>
+                )}
               </div>
             </Dialog>
           </div>
