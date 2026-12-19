@@ -19,10 +19,6 @@ import type { CphConfigRegistry } from "./registry";
 import { resolveConfig, formatZodError, type CphPreferenceValues } from "./resolve";
 import type { CphConfigInput, CphResolvedConfig } from "./types";
 
-// Bundlers replace `process.env.NODE_ENV` for browser builds. Declaring it
-// locally keeps the browser package typecheckable without consumer `@types/node`.
-declare const process: { readonly env: { readonly NODE_ENV?: string } };
-
 export interface CphConfigOverrideProps<P extends keyof CphConfigRegistry> {
   readonly domain: P;
   readonly value: z.input<CphConfigRegistry[P]["schema"]>;
