@@ -133,9 +133,10 @@ from the second render-prop argument:
 
 ## Components
 
-`CphField`, `CphTextarea`, `CphCheckbox`, `CphRadio`, `CphSelect`,
-`CphDateField`, `CphTabs`, `CphForm`, `CphFormSection`, `CphFieldRow`,
-`CphStepIndicator`, `CphErrorSummary`, `CphSaveIndicator`, and `CphFormActions`.
+`CphField`, `CphTextarea`, `CphCheckbox`, `CphCheckboxGroup`, `CphRadio`,
+`CphSelect`, `CphDateField`, `CphTabs`, `CphForm`, `CphFormSection`,
+`CphFieldRow`, `CphStepIndicator`, `CphErrorSummary`, `CphSaveIndicator`, and
+`CphFormActions`.
 
 ## Storybook
 

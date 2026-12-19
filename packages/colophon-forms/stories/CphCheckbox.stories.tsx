@@ -46,3 +46,7 @@ export const WithError: S = {
 export const WithHelp: S = {
   args: { help: "Correspondence will be attached to the inquiry record." },
 };
+
+export const WithDescription: S = {
+  args: { description: "Suggest matching records while sources are added." },
+};

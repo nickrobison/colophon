@@ -1,6 +1,7 @@
 export * from "./components/Field/CphField";
 export * from "./components/Textarea/CphTextarea";
 export * from "./components/Choice/CphCheckbox";
+export * from "./components/Choice/CphCheckboxGroup";
 export * from "./components/Choice/CphRadio";
 export * from "./components/Select/CphSelect";
 export * from "./components/Tabs/CphTabs";

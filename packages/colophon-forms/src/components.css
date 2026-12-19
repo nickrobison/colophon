@@ -221,6 +221,14 @@
   align-items: center;
   gap: var(--cph-space-3);
 }
+.cph-choice__input-wrap--with-description {
+  align-items: flex-start;
+}
+.cph-choice__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
 
 .cph-choice__mark {
   display: grid;
