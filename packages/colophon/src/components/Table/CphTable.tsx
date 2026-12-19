@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Button } from "react-aria-components";
 export interface CphRow {
   id: string;
@@ -41,8 +41,8 @@ export function CphTable({ rows }: Readonly<{ rows: CphRow[] }>) {
           {rows.map((row) => {
             const open = expanded.includes(row.id);
             return (
-              <>
-                <tr key={row.id} className={open ? "cph-row--expanded" : ""}>
+              <Fragment key={row.id}>
+                <tr className={open ? "cph-row--expanded" : ""}>
                   <td>
                     <Button
                       aria-expanded={open}
@@ -70,7 +70,7 @@ export function CphTable({ rows }: Readonly<{ rows: CphRow[] }>) {
                     </td>
                   </tr>
                 )}
-              </>
+              </Fragment>
             );
           })}
         </tbody>
