@@ -1,3 +1,4 @@
+import { generateBuildConfig } from "@nickrobison/colophon-config";
 import { describe, expect, it } from "vitest";
 
 import { MAX_SUPPORTED_ZOOM, MIN_SUPPORTED_ZOOM } from "../pdf/zoom";
@@ -84,5 +85,13 @@ describe("pdfDomain schema", () => {
   it("rejects defaultZoom above maxZoom", () => {
     const result = schema.safeParse({ minZoom: 0.5, maxZoom: 1.5, defaultZoom: 2 });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("pdfDomain build validation", () => {
+  it("rejects build-locked zoom bounds that violate the domain refinements", () => {
+    expect(() =>
+      generateBuildConfig({ pdf: { minZoom: 4, maxZoom: 0.5 } }, { pdf: pdfDomain }),
+    ).toThrow(/pdf: minZoom/);
   });
 });

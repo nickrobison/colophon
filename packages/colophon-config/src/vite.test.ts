@@ -1,4 +1,5 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -15,7 +16,7 @@ describe("colophonBuildConfigPlugin", () => {
   });
 
   async function setup(config: unknown) {
-    const dir = await mkdtemp("/tmp/opencode/colophon-vite-");
+    const dir = await mkdtemp(path.join(tmpdir(), "colophon-vite-"));
     dirs.push(dir);
     const configFile = path.join(dir, "colophon.config.json");
     await writeFile(configFile, JSON.stringify(config));

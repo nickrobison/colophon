@@ -33,7 +33,6 @@ export const pdfDomain = defineConfigDomain({
   build: {
     minZoom: zoomSchema,
     maxZoom: zoomSchema,
-    defaultZoom: zoomSchema,
   },
 });
 

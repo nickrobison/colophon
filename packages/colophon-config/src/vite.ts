@@ -28,10 +28,17 @@ async function loadDomainDescriptors(
     const domains: Record<string, CphConfigDomain> = {};
     for (const mod of modules) {
       for (const value of Object.values(mod)) {
-        if (isRecord(value) && typeof (value as Record<string, unknown>).schema !== "undefined") {
-          const domainDef = value as unknown as CphConfigDomain;
-          domains[domainDef.name] = domainDef;
+        if (!isRecord(value) || typeof value.schema === "undefined") {
+          continue;
         }
+        if (typeof value.name !== "string") {
+          throw new Error("Domain descriptor must have a string name.");
+        }
+        if (domains[value.name] !== undefined) {
+          throw new Error(`Duplicate domain "${value.name}" in descriptor modules.`);
+        }
+        const domainDef = value as unknown as CphConfigDomain;
+        domains[value.name] = domainDef;
       }
     }
     return domains;
@@ -78,9 +85,11 @@ export function colophonBuildConfigPlugin(options: ColophonBuildConfigPluginOpti
         }
       };
       server.watcher.on("change", onChange);
-      return () => {
-        server.watcher.off("change", onChange);
-      };
+      // The dev server watches only the project root by default; descriptor
+      // modules live outside it.
+      for (const id of options.descriptorModules ?? []) {
+        server.watcher.add(id);
+      }
     },
   };
 }
