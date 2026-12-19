@@ -73,6 +73,7 @@ pnpm run lint          # oxlint, then tsc --noEmit per package
 pnpm run lint:fix      # oxlint --fix
 pnpm run test          # vitest run --coverage, per package
 pnpm run build         # tsc typecheck + vite build, per package
+pnpm run typecheck:consumer  # typecheck packed tarballs in a standalone npm consumer
 
 pnpm storybook         # colophon Storybook dev server
 pnpm storybook:demo    # apps/demo Storybook dev server (port 6007)
@@ -87,6 +88,7 @@ pnpm run format:check  # oxfmt; run `pnpm run format` if it fails, then re-check
 pnpm run lint          # oxlint, then tsc --noEmit per package
 pnpm run test          # vitest run --coverage, per package
 pnpm run build         # tsc typecheck + vite build, per package
+pnpm run typecheck:consumer  # packed tarballs in a standalone npm consumer
 ```
 
 Never open a PR with any of these failing, even if the failure looks unrelated
@@ -149,6 +151,7 @@ actually covers** before assuming a change is exercised:
 | Job                     | Scope                                                                                                                                                                                                                                                                                                                                                                                      |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `lint`, `test`, `build` | Whole workspace (recursive scripts)                                                                                                                                                                                                                                                                                                                                                        |
+| `consumer-typecheck`    | Packs every publishable package and typechecks the tarballs together in a standalone npm consumer project (no `@types/node`), covering installed-layout type resolution and merged config domains                                                                                                                                                                                          |
 | `ui-tests`              | Matrix: `ubuntu-latest`, `macos-latest`. Runs Storybook tests for `colophon`, `colophon-forms`, `colophon-table`, and `colophon-pdf` (Firefox + WebKit), plus Playwright e2e tests for `colophon-forms`, `colophon-table`, and `colophon-pdf` on Linux. macOS legs are skipped unless the diff touches stories, component/foundation CSS, `.storybook` config, build tooling, or CI itself |
 
 All jobs share the `.github/actions/setup` composite action (checkout, pnpm,

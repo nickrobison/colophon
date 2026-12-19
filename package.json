@@ -9,6 +9,7 @@
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm -r test",
+    "typecheck:consumer": "node tools/consumer-typecheck/run.mjs",
     "lint": "oxlint --deny-warnings && pnpm -r lint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
