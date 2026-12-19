@@ -8,7 +8,7 @@
  * domains, missing consumer dev dependencies). This script packs every
  * publishable package, installs the tarballs into a standalone npm project
  * outside the workspace, and runs `tsc --noEmit` with a browser-consumer
- * tsconfig.
+ * tsconfig that intentionally has no `@types/node`.
  */
 
 import { execFileSync } from "node:child_process";
@@ -37,51 +37,9 @@ function run(command, args, options = {}) {
   return execFileSync(command, args, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
-    // Windows resolves .cmd shims through the shell; execFileSync throws
-    // EINVAL without this because CreateProcess cannot run a batch file.
-    shell: isWindows,
     ...options,
   });
 }
-
-/**
- * Reads the pnpm catalog so the consumer fixture pins the same versions the
- * workspace uses. The catalog is the single source of truth; hard-coding
- * versions here silently drifts when the catalog moves.
- */
-function readCatalog() {
-  const catalog = {};
-  let inCatalog = false;
-  for (const line of readFileSync(join(repoRoot, "pnpm-workspace.yaml"), "utf8").split("\n")) {
-    if (/^catalog:\s*$/.test(line)) {
-      inCatalog = true;
-      continue;
-    }
-    if (!inCatalog) continue;
-    if (/^\S/.test(line)) break;
-    const match = line.match(/^\s+("?)([^":]+)\1:\s*(.+?)\s*$/);
-    if (!match) continue;
-    catalog[match[2]] = match[3].replace(/^["']|["']$/g, "");
-  }
-  return catalog;
-}
-
-const catalog = readCatalog();
-
-/** Pins a catalog range to an exact version for the standalone fixture. */
-function catalogVersion(name) {
-  const range = catalog[name];
-  if (range === undefined) {
-    throw new Error(`pnpm-workspace.yaml catalog is missing ${name}`);
-  }
-  const match = range.match(/\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/);
-  if (!match) {
-    throw new Error(`Cannot resolve an exact version for ${name} from "${range}"`);
-  }
-  return match[0];
-}
-
-const typescriptVersion = catalogVersion("typescript");
 
 function runChecked(command, args, options = {}) {
   try {
@@ -135,17 +93,13 @@ try {
     type: "module",
     dependencies: {
       ...dependencyVersions,
-      react: catalogVersion("react"),
-      "react-dom": catalogVersion("react-dom"),
+      react: "19.3.1",
+      "react-dom": "19.3.1",
     },
     devDependencies: {
-      // The fixture tsconfig sets "types": ["node"]. Without a direct
-      // devDependency this only resolved through npm hoisting a transitive
-      // package, which breaks as soon as that transitive dependency moves.
-      "@types/node": catalogVersion("@types/node"),
-      "@types/react": catalogVersion("@types/react"),
-      "@types/react-dom": catalogVersion("@types/react-dom"),
-      typescript: typescriptVersion,
+      "@types/react": "19.3.3",
+      "@types/react-dom": "19.3.0",
+      typescript: "5.9.3",
     },
   };
   writeFileSync(
@@ -166,7 +120,7 @@ try {
   const tsconfig = join(consumerDir, "tsconfig.json");
 
   const runs = [
-    [`consumer TypeScript ${typescriptVersion}`, consumerTsc],
+    ["consumer TypeScript 5.9.3", consumerTsc],
     ["workspace TypeScript", workspaceTsc],
   ];
 
