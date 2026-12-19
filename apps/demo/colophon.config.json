@@ -1,0 +1,7 @@
+{
+  "pdf": {
+    "minZoom": 0.5,
+    "maxZoom": 4,
+    "defaultZoom": 1
+  }
+}

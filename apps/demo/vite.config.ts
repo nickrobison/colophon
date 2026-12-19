@@ -3,11 +3,20 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+
+import { colophonBuildConfigPlugin } from "../../packages/colophon-config/src/vite";
 const pkg = path.resolve(import.meta.dirname, "../../packages/colophon");
 export default defineConfig(({ command }) => ({
   plugins: [
     react({ compiler: command === "build" ? { logDiagnostics: true } : false }),
     tailwindcss(),
+    colophonBuildConfigPlugin({
+      configFile: path.resolve(import.meta.dirname, "colophon.config.json"),
+      outputDir: path.resolve(import.meta.dirname, ".colophon-build"),
+      descriptorModules: [
+        path.resolve(import.meta.dirname, "../../packages/colophon-pdf/src/config/domains.ts"),
+      ],
+    }),
   ],
   resolve: {
     alias: [

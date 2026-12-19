@@ -1,3 +1,10 @@
+import { defineConfig } from "vitest/config";
+
 import { createVitestConfig } from "../../tools/config/vitest.base";
 
-export default createVitestConfig({ excludeE2E: true });
+const baseConfig = createVitestConfig({ excludeE2E: true });
+
+export default defineConfig({
+  ...baseConfig,
+  test: { ...baseConfig.test, pool: "threads" },
+});
