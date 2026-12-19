@@ -22,6 +22,7 @@ export * from "./components/SyncStatus/CphSyncStatus";
 export * from "./components/MetroProgress/CphMetroProgress";
 export * from "./components/Legend/CphLegend";
 export * from "./components/EvidenceLedger/CphEvidenceLedger";
+export * from "./components/TopicList/CphTopicList";
 export * from "./components/Masthead/CphMasthead";
 export * from "./components/Rule/CphRule";
 export * from "./components/Badge/Badge";
