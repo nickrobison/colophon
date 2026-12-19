@@ -2451,3 +2451,34 @@
     gap: var(--cph-space-4);
   }
 }
+
+/* ─── Insight panel icon and connection ─── */
+.cph-insight__icon {
+  display: inline-flex;
+  margin-bottom: var(--cph-space-2);
+}
+.cph-insight__connection {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--cph-space-2);
+  margin: var(--cph-space-6) 0;
+  color: #fffdfa;
+  font-family: var(--cph-font-mono);
+  font-size: 0.52rem;
+  text-transform: uppercase;
+}
+.cph-insight__connection i {
+  width: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+}
+.cph-insight__disclosure {
+  animation: cph-reveal var(--cph-motion-md) var(--cph-ease-out);
+}
+@keyframes cph-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
