@@ -15,6 +15,7 @@
     "@nickrobison/colophon": "workspace:*",
     "@nickrobison/colophon-forms": "workspace:*",
     "@nickrobison/colophon-notifications": "workspace:*",
+    "@nickrobison/colophon-pdf": "workspace:*",
     "@nickrobison/colophon-table": "workspace:*",
     "@tanstack/react-table": "catalog:",
     "lucide-react": "catalog:",

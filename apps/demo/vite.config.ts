@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 const pkg = path.resolve(import.meta.dirname, "../../packages/colophon");
+const pdfPkg = path.resolve(import.meta.dirname, "../../packages/colophon-pdf");
 export default defineConfig(({ command }) => ({
   plugins: [
     react({ compiler: command === "build" ? { logDiagnostics: true } : false }),
@@ -46,6 +47,18 @@ export default defineConfig(({ command }) => ({
           import.meta.dirname,
           "../../packages/colophon-table/src/index.ts",
         ),
+      },
+      {
+        find: "@nickrobison/colophon-pdf/pdf-tokens.css",
+        replacement: path.join(pdfPkg, "src/pdf-tokens.css"),
+      },
+      {
+        find: "@nickrobison/colophon-pdf/components.css",
+        replacement: path.join(pdfPkg, "src/components.css"),
+      },
+      {
+        find: "@nickrobison/colophon-pdf",
+        replacement: path.join(pdfPkg, "src/index.ts"),
       },
       { find: "@nickrobison/colophon", replacement: path.join(pkg, "src/index.ts") },
     ],
