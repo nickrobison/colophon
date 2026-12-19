@@ -16,9 +16,12 @@ import {
   CphThemeToggle,
 } from "@nickrobison/colophon";
 import { CphNotificationCenter, CphToaster } from "@nickrobison/colophon-notifications";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { graphEdges, graphNodes, navItems, rows, signals, topics } from "./data";
+import { DocumentPage } from "./pages/DocumentPage";
+import { FormsPage } from "./pages/FormsPage";
+import { TablesPage } from "./pages/TablesPage";
 
 function readParams() {
   const q = new URLSearchParams(window.location.search);
@@ -203,7 +206,7 @@ function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards
   );
 }
 
-export function App() {
+function Dashboard() {
   const initial = readParams();
   return (
     <CphProvider defaultTheme={initial.theme} defaultDensity={initial.density}>
@@ -232,6 +235,33 @@ export function App() {
             <CphToaster />
             <CphDensityToggle />
             <CphThemeToggle />
+            <CphButton
+              variant="secondary"
+              onPress={() => {
+                window.location.hash = "forms";
+              }}
+            >
+              <CphIcon name="book" size={16} />
+              <span>Form system</span>
+            </CphButton>
+            <CphButton
+              variant="secondary"
+              onPress={() => {
+                window.location.hash = "tables";
+              }}
+            >
+              <CphIcon name="list" size={16} />
+              <span>Data tables</span>
+            </CphButton>
+            <CphButton
+              variant="secondary"
+              onPress={() => {
+                window.location.hash = "document";
+              }}
+            >
+              <CphIcon name="book" size={16} />
+              <span>Document studio</span>
+            </CphButton>
             <CphButton variant="primary">
               <span className="cph-btn__full">New inquiry</span>
               <CphIcon name="arrow" size={16} />
@@ -259,4 +289,39 @@ export function App() {
       </CphAppShell>
     </CphProvider>
   );
+}
+
+type Route = "dashboard" | "forms" | "tables" | "document";
+
+function readRoute(): Route {
+  const hash = window.location.hash.replace(/^#/, "");
+  if (hash === "forms" || hash === "tables" || hash === "document") {
+    return hash;
+  }
+  return "dashboard";
+}
+
+export function App() {
+  const [route, setRoute] = useState<Route>(readRoute);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      setRoute(readRoute());
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => {
+      window.removeEventListener("hashchange", handleHashChange);
+    };
+  }, []);
+
+  if (route === "forms") {
+    return <FormsPage />;
+  }
+  if (route === "tables") {
+    return <TablesPage />;
+  }
+  if (route === "document") {
+    return <DocumentPage />;
+  }
+  return <Dashboard />;
 }

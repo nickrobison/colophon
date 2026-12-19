@@ -359,6 +359,9 @@ importers:
       '@nickrobison/colophon-notifications':
         specifier: workspace:*
         version: link:../../packages/colophon-notifications
+      '@nickrobison/colophon-pdf':
+        specifier: workspace:*
+        version: link:../../packages/colophon-pdf
       '@nickrobison/colophon-table':
         specifier: workspace:*
         version: link:../../packages/colophon-table
