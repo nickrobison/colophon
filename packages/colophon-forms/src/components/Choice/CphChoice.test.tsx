@@ -17,6 +17,29 @@ describe("CphCheckbox", () => {
     expect(screen.getByText("Accept terms").tagName).toBe("SPAN");
   });
 
+  it("renders a label description and toggles when it is clicked", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphCheckbox
+        label="Resolve citations automatically"
+        description="Suggest matching records while sources are added."
+        name="citations"
+      />,
+    );
+    const checkbox = screen.getByRole("checkbox", {
+      name: "Resolve citations automatically",
+    });
+    expect(checkbox).toHaveAccessibleDescription(
+      "Suggest matching records while sources are added.",
+    );
+    expect(screen.getByText("Suggest matching records while sources are added.")).toBeVisible();
+    expect(screen.getByText("Suggest matching records while sources are added.")).toHaveClass(
+      "cph-choice__description",
+    );
+    await user.click(screen.getByText("Suggest matching records while sources are added."));
+    expect(checkbox).toBeChecked();
+  });
+
   it("renders help text when provided; omits when not", () => {
     const { rerender } = render(
       <CphCheckbox label="Newsletter" help="We'll never spam you." name="newsletter" />,

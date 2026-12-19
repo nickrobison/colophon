@@ -133,9 +133,17 @@ from the second render-prop argument:
 
 ## Components
 
-`CphField`, `CphTextarea`, `CphCheckbox`, `CphRadio`, `CphSelect`,
-`CphDateField`, `CphTabs`, `CphForm`, `CphFormSection`, `CphFieldRow`,
-`CphStepIndicator`, `CphErrorSummary`, `CphSaveIndicator`, and `CphFormActions`.
+`CphField`, `CphTextarea`, `CphCheckbox`, `CphCheckboxGroup`, `CphRadio`,
+`CphSelect`, `CphDateField`, `CphTabs`, `CphForm`, `CphFormSection`,
+`CphFieldRow`, `CphStepIndicator`, `CphErrorSummary`, `CphSaveIndicator`, and
+`CphFormActions`.
+
+`CphCheckbox` accepts a `description` for quiet explanatory copy under the
+label (clickable with the control and included in its accessible description)
+and `help` for a short hint rendered below the control. Both are announced via
+`aria-describedby`; neither becomes part of the checkbox name. Use
+`CphCheckboxGroup` to give related checkboxes a fieldset legend plus shared
+help or error text.
 
 ## Storybook
 
