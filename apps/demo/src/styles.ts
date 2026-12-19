@@ -13,3 +13,4 @@ import "@nickrobison/colophon-pdf/pdf-tokens.css";
 import "@nickrobison/colophon-pdf/components.css";
 import "./demo.css";
 import "./forms.css";
+import "./tables.css";
