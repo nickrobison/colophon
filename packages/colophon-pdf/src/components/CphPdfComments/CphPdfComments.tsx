@@ -158,9 +158,9 @@ export function CphPdfComments({ page, className }: Readonly<CphPdfCommentsProps
         await comments.reply(target.root.ref, text);
       }
       setDraft("");
+      setPending(false);
     } catch {
       setError(COMPOSER_ERROR);
-    } finally {
       setPending(false);
     }
   };
@@ -171,9 +171,9 @@ export function CphPdfComments({ page, className }: Readonly<CphPdfCommentsProps
     setError(null);
     try {
       await comments.setStatus(thread.root.ref, isResolved(thread) ? "none" : RESOLVED_STATE);
+      setPending(false);
     } catch {
       setError(STATE_ERROR);
-    } finally {
       setPending(false);
     }
   };

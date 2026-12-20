@@ -61,12 +61,13 @@ export function useCphTable<TData extends RowData, TSelected = TableState<CphTab
     sorting,
     rowSelection,
   }: CphTableOptions<TData>,
-  selector: (state: TableState<CphTableFeatures>) => TSelected = (state) => state as TSelected,
+  selector?: (state: TableState<CphTableFeatures>) => TSelected,
 ) {
   const tableState = useCphTableState({
     ...(sorting !== undefined ? { sorting } : {}),
     ...(rowSelection !== undefined ? { rowSelection } : {}),
   });
+  const select = selector ?? ((state: TableState<CphTableFeatures>) => state as TSelected);
 
   return useTable(
     {
@@ -85,6 +86,6 @@ export function useCphTable<TData extends RowData, TSelected = TableState<CphTab
       ...(enableMultiRowSelection === undefined ? {} : { enableMultiRowSelection }),
       ...tableState,
     },
-    selector,
+    select,
   );
 }
