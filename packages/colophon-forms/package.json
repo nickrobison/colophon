@@ -8,6 +8,11 @@
     "tanstack-intent"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nickrobison/colophon.git",
+    "directory": "packages/colophon-forms"
+  },
   "files": [
     "src",
     "skills",
@@ -22,6 +27,9 @@
     },
     "./components.css": "./src/components.css",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json --emitDeclarationOnly false && vite build",

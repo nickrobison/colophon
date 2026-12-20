@@ -8,6 +8,11 @@
     "tanstack-table"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nickrobison/colophon.git",
+    "directory": "packages/colophon-table"
+  },
   "files": [
     "src",
     "README.md",
@@ -22,6 +27,9 @@
     "./components.css": "./src/components.css",
     "./table-tokens.css": "./src/table-tokens.css",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json --emitDeclarationOnly false && vite build",
