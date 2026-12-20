@@ -9,6 +9,11 @@
     "tanstack-intent"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nickrobison/colophon.git",
+    "directory": "packages/colophon"
+  },
   "files": [
     "src",
     "skills",
@@ -24,6 +29,9 @@
     "./foundation.css": "./src/foundation/tokens.css",
     "./components.css": "./src/components.css",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json --emitDeclarationOnly false && vite build",

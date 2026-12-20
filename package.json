@@ -22,6 +22,8 @@
     "validate:skills": "intent validate"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
     "@storybook/addon-vitest": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/intent": "^0.5.7",
