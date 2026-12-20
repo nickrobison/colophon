@@ -1,6 +1,7 @@
-import { Fragment, useState, type ReactElement } from "react";
+import { Fragment, type ReactElement } from "react";
 import { Button } from "react-aria-components";
 
+import { useControllableState } from "../../hooks/useControllableState";
 import { CphBadge } from "../Badge/Badge";
 import { CphButton } from "../Button/CphButton";
 import { CphIcon } from "../Icon/CphIcon";
@@ -21,9 +22,15 @@ export interface CphRow {
 
 export interface CphTableProps {
   rows: readonly CphRow[];
-  /** Controlled expanded row ids; pair with onExpandedIdsChange. */
+  /**
+   * Controlled expanded row ids; pair with onExpandedIdsChange. Omit (or
+   * pass `undefined`) to manage expansion internally.
+   */
   expandedIds?: readonly string[];
-  /** Called with the next expanded row ids whenever a row toggle changes. */
+  /**
+   * Called with the next expanded row ids on every row toggle, in controlled
+   * and uncontrolled usage.
+   */
   onExpandedIdsChange?: (ids: string[]) => void;
   /** Renders an "Open inquiry" action in the expanded detail row. */
   onOpenInquiry?: (row: CphRow) => void;
@@ -35,16 +42,19 @@ export function CphTable({
   onExpandedIdsChange,
   onOpenInquiry,
 }: Readonly<CphTableProps>): ReactElement {
-  const [uncontrolledExpanded, setUncontrolledExpanded] = useState<string[]>([]);
-  const expanded = expandedIds ?? uncontrolledExpanded;
+  const { value: expanded, setValue: setExpandedIds } = useControllableState<readonly string[]>({
+    ...(expandedIds !== undefined ? { value: expandedIds } : { defaultValue: [] }),
+    // The hook reports ids as `readonly string[]`; the table's change
+    // callback has always received the mutable `string[]` it computes.
+    ...(onExpandedIdsChange !== undefined
+      ? { onChange: (ids) => onExpandedIdsChange(ids as string[]) }
+      : {}),
+  });
   const toggle = (id: string) => {
     const next = expanded.includes(id)
       ? expanded.filter((expandedId) => expandedId !== id)
       : [...expanded, id];
-    if (expandedIds === undefined) {
-      setUncontrolledExpanded(next);
-    }
-    onExpandedIdsChange?.(next);
+    setExpandedIds(next);
   };
 
   return (

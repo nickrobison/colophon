@@ -25,6 +25,22 @@ describe("CphCard", () => {
     await user.click(screen.getByRole("button", { name: "Read note" }));
     expect(screen.getByText("Corpus supports comparison.")).toBeVisible();
   });
+  it("starts expanded from defaultExpanded", () => {
+    render(<CphCard {...props} defaultExpanded />);
+    expect(screen.getByText("Corpus supports comparison.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Close note" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+  it("reports expansion changes through onExpandedChange in uncontrolled mode", async () => {
+    const user = userEvent.setup();
+    const onExpandedChange = vi.fn();
+    render(<CphCard {...props} onExpandedChange={onExpandedChange} />);
+    await user.click(screen.getByRole("button", { name: "Read note" }));
+    expect(onExpandedChange).toHaveBeenCalledWith(true);
+    expect(screen.getByText("Corpus supports comparison.")).toBeVisible();
+  });
   it("marks featured card", () => {
     render(<CphCard {...props} featured />);
     expect(document.querySelector(".cph-card--featured")).not.toBeNull();

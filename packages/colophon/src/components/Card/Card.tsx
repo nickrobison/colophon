@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
+import { useControllableState } from "../../hooks/useControllableState";
 import { composeClassName } from "../../utils/composeClassName";
 import { CphBadge } from "../Badge/Badge";
 import { CphButton } from "../Button/CphButton";
@@ -33,11 +34,17 @@ export interface CphCardProps {
   stages?: readonly CphMetroProgressStage[];
   /** Revision timestamp shown as "Revised {updated}" in the footer. */
   updated?: ReactNode;
-  /** Controlled expanded state; pair with onExpandedChange. */
+  /**
+   * Controlled expanded state; pair with onExpandedChange. Omit (or pass
+   * `undefined`) to manage expansion internally via `defaultExpanded`.
+   */
   expanded?: boolean;
-  /** Initial expanded state for uncontrolled usage. */
+  /** Initial expanded state for uncontrolled usage; defaults to false. */
   defaultExpanded?: boolean;
-  /** Called with the next expanded state whenever the note toggle changes. */
+  /**
+   * Called with the next expanded state on every toggle, in controlled and
+   * uncontrolled usage.
+   */
   onExpandedChange?: (expanded: boolean) => void;
   /** Renders an "Open full inquiry" action inside the expanded note. */
   onOpenInquiry?: () => void;
@@ -61,15 +68,10 @@ export function CphCard({
   onOpenInquiry,
   featured = false,
 }: Readonly<CphCardProps>) {
-  const [uncontrolledExpanded, setUncontrolledExpanded] = useState(defaultExpanded);
-  const isControlled = expanded !== undefined;
-  const isExpanded = isControlled ? expanded : uncontrolledExpanded;
-  const setExpanded = (next: boolean) => {
-    if (!isControlled) {
-      setUncontrolledExpanded(next);
-    }
-    onExpandedChange?.(next);
-  };
+  const { value: isExpanded, setValue: setExpanded } = useControllableState<boolean>({
+    ...(expanded !== undefined ? { value: expanded } : { defaultValue: defaultExpanded }),
+    ...(onExpandedChange !== undefined ? { onChange: onExpandedChange } : {}),
+  });
 
   const featuredClass = featured ? " cph-card--featured" : "";
   const actionLabel = isExpanded ? "Close note" : "Read note";

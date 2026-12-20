@@ -37,6 +37,17 @@ describe("CphTable", () => {
     await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
     expect(screen.getByText("Comparison ready.")).toBeVisible();
   });
+  it("collapses a row toggled open in uncontrolled mode", async () => {
+    const user = userEvent.setup();
+    const onExpandedIdsChange = vi.fn();
+    render(<CphTable rows={rows} onExpandedIdsChange={onExpandedIdsChange} />);
+    await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
+    expect(screen.getByText("Comparison ready.")).toBeVisible();
+    expect(onExpandedIdsChange).toHaveBeenCalledWith(["KPL-041"]);
+    await user.click(screen.getByRole("button", { name: "Collapse Civic order" }));
+    expect(screen.queryByText("Comparison ready.")).toBeNull();
+    expect(onExpandedIdsChange).toHaveBeenLastCalledWith([]);
+  });
   it("keeps expansion attached to the right row without missing-key warnings", async () => {
     const user = userEvent.setup();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
