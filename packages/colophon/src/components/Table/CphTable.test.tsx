@@ -91,4 +91,52 @@ describe("CphTable", () => {
     );
     expect(screen.getByText("Annotations contested.")).toBeVisible();
   });
+
+  it("renders the default column headers and sr-only expand label", () => {
+    const { container } = render(<CphTable rows={rows} />);
+    expect(screen.getByText("Inquiry")).toBeVisible();
+    expect(screen.getByText("Researcher")).toBeVisible();
+    expect(screen.getByText("Sources")).toBeVisible();
+    expect(screen.getByText("Stage")).toBeVisible();
+    expect(screen.getByText("Updated")).toBeVisible();
+    expect(container.querySelector(".cph-sr-only")?.textContent).toBe("Expand");
+  });
+
+  it("overrides column headers, row toggle words and detail row copy", async () => {
+    const user = userEvent.setup();
+    const onOpenInquiry = vi.fn();
+    render(
+      <CphTable
+        rows={rows}
+        expandLabel="Reveal"
+        collapseLabel="Conceal"
+        inquiryColumnLabel="Question"
+        researcherColumnLabel="Analyst"
+        sourcesColumnLabel="Docs"
+        stageColumnLabel="Phase"
+        updatedColumnLabel="Modified"
+        noteEyebrow="Research notes"
+        conceptsEyebrow="Related topics"
+        openInquiryLabel="Open full dossier"
+        onOpenInquiry={onOpenInquiry}
+      />,
+    );
+    expect(screen.getByText("Question")).toBeVisible();
+    expect(screen.getByText("Analyst")).toBeVisible();
+    expect(screen.getByText("Docs")).toBeVisible();
+    expect(screen.getByText("Phase")).toBeVisible();
+    expect(screen.getByText("Modified")).toBeVisible();
+    expect(screen.queryByText("Inquiry")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Reveal Civic order" }));
+    expect(screen.getByRole("button", { name: "Conceal Civic order" })).toBeVisible();
+    expect(screen.getByText("Research notes")).toBeVisible();
+    expect(screen.getByText("Related topics")).toBeVisible();
+    expect(screen.queryByText("Linked concepts")).toBeNull();
+    expect(screen.getByRole("button", { name: "Open full dossier" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Conceal Civic order" }));
+    expect(screen.queryByText("Research notes")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Reveal Civic order" }));
+    await user.click(screen.getByRole("button", { name: "Open full dossier" }));
+    expect(onOpenInquiry).toHaveBeenCalledWith(rows[0]);
+  });
 });

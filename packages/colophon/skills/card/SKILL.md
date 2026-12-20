@@ -33,3 +33,10 @@ import { CphCard } from "@nickrobison/colophon";
 
 - Do NOT nest shadows or combine heavy border + shadow + bg change (spec §5).
 - Do NOT show full note at rest; expand on toggle.
+
+## Copy overrides
+
+Every hard-coded English string has an optional prop with the current string
+as the default: `actionLabel` (a ReactNode, or a function of the expanded
+state), `metaSeparator`, `sourcesSuffix`, `revisedLabel`, `noteEyebrow`, and
+`openInquiryLabel`. Defaults keep the current output.

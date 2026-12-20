@@ -98,4 +98,64 @@ describe("CphCard", () => {
       "true",
     );
   });
+
+  it("uses the default copy strings", () => {
+    render(<CphCard {...props} updated="12 min ago" onOpenInquiry={vi.fn()} />);
+    expect(screen.getByText("Ada Mercer · 128 indexed sources")).toBeVisible();
+    expect(screen.getByText("Revised 12 min ago")).toBeVisible();
+  });
+
+  it("overrides the heading meta separator", () => {
+    render(<CphCard {...props} metaSeparator=" | " sourcesSuffix="scholar reports" />);
+    expect(screen.getByText("Ada Mercer | 128 scholar reports")).toBeVisible();
+  });
+
+  it("overrides the sources suffix, revision prefix and open-inquiry label", async () => {
+    const user = userEvent.setup();
+    const onOpenInquiry = vi.fn();
+    render(
+      <CphCard
+        {...props}
+        updated="12 min ago"
+        sourcesSuffix="scholar reports"
+        revisedLabel="Last revised"
+        openInquiryLabel="Open full dossier"
+        onOpenInquiry={onOpenInquiry}
+      />,
+    );
+    expect(screen.getByText("Ada Mercer · 128 scholar reports")).toBeVisible();
+    expect(screen.getByText("Last revised 12 min ago")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Read note" }));
+    expect(screen.getByText("Research note")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Open full dossier" }));
+    expect(onOpenInquiry).toHaveBeenCalledTimes(1);
+  });
+
+  it("overrides the note eyebrow", () => {
+    render(<CphCard {...props} defaultExpanded noteEyebrow="Research notes" />);
+    expect(screen.getByText("Research notes")).toBeVisible();
+    expect(screen.queryByText("Research note")).toBeNull();
+  });
+
+  it("overrides the action label with a string", () => {
+    render(<CphCard {...props} actionLabel="Review note" />);
+    expect(screen.getByRole("button", { name: "Review note" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Read note" })).toBeNull();
+  });
+
+  it("supports a state-dependent actionLabel function", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphCard {...props} actionLabel={(expanded) => (expanded ? "Hide note" : "Read note")} />,
+    );
+    expect(screen.getByRole("button", { name: "Read note" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Read note" }));
+    expect(screen.getByRole("button", { name: "Hide note" })).toBeVisible();
+  });
+
+  it("supports a single ReactNode actionLabel", () => {
+    render(<CphCard {...props} actionLabel={<span>Review note</span>} />);
+    expect(screen.getByText("Review note")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Review note" })).not.toHaveAttribute("aria-label");
+  });
 });

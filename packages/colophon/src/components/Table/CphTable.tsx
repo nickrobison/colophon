@@ -34,6 +34,31 @@ export interface CphTableProps {
   onExpandedIdsChange?: (ids: string[]) => void;
   /** Renders an "Open inquiry" action in the expanded detail row. */
   onOpenInquiry?: (row: CphRow) => void;
+  /**
+   * Accessible word for the sr-only expand column header and for row toggles
+   * of collapsed rows. Defaults to "Expand".
+   */
+  expandLabel?: string;
+  /**
+   * Accessible word for row toggles of expanded rows. Defaults to "Collapse".
+   */
+  collapseLabel?: string;
+  /** Column header for the inquiry column. Defaults to "Inquiry". */
+  inquiryColumnLabel?: string;
+  /** Column header for the researcher column. Defaults to "Researcher". */
+  researcherColumnLabel?: string;
+  /** Column header for the sources column. Defaults to "Sources". */
+  sourcesColumnLabel?: string;
+  /** Column header for the stage column. Defaults to "Stage". */
+  stageColumnLabel?: string;
+  /** Column header for the updated column. Defaults to "Updated". */
+  updatedColumnLabel?: string;
+  /** Eyebrow for the expanded note in a detail row. Defaults to "Research note". */
+  noteEyebrow?: string;
+  /** Eyebrow for the linked concepts list in a detail row. Defaults to "Linked concepts". */
+  conceptsEyebrow?: string;
+  /** Label for the "Open inquiry" action in a detail row. Defaults to "Open inquiry". */
+  openInquiryLabel?: string;
 }
 
 export function CphTable({
@@ -41,6 +66,16 @@ export function CphTable({
   expandedIds,
   onExpandedIdsChange,
   onOpenInquiry,
+  expandLabel = "Expand",
+  collapseLabel = "Collapse",
+  inquiryColumnLabel = "Inquiry",
+  researcherColumnLabel = "Researcher",
+  sourcesColumnLabel = "Sources",
+  stageColumnLabel = "Stage",
+  updatedColumnLabel = "Updated",
+  noteEyebrow = "Research note",
+  conceptsEyebrow = "Linked concepts",
+  openInquiryLabel = "Open inquiry",
 }: Readonly<CphTableProps>): ReactElement {
   const { value: expanded, setValue: setExpandedIds } = useControllableState<readonly string[]>({
     ...(expandedIds !== undefined ? { value: expandedIds } : { defaultValue: [] }),
@@ -71,13 +106,13 @@ export function CphTable({
         <thead>
           <tr>
             <th>
-              <span className="cph-sr-only">Expand</span>
+              <span className="cph-sr-only">{expandLabel}</span>
             </th>
-            <th>Inquiry</th>
-            <th>Researcher</th>
-            <th>Sources</th>
-            <th>Stage</th>
-            <th>Updated</th>
+            <th>{inquiryColumnLabel}</th>
+            <th>{researcherColumnLabel}</th>
+            <th>{sourcesColumnLabel}</th>
+            <th>{stageColumnLabel}</th>
+            <th>{updatedColumnLabel}</th>
           </tr>
         </thead>
         <tbody>
@@ -89,7 +124,7 @@ export function CphTable({
                   <td>
                     <Button
                       aria-expanded={open}
-                      aria-label={`${open ? "Collapse" : "Expand"} ${row.inquiry}`}
+                      aria-label={`${open ? collapseLabel : expandLabel} ${row.inquiry}`}
                       className="cph-table__row-toggle"
                       onPress={() => toggle(row.id)}
                     >
@@ -121,12 +156,12 @@ export function CphTable({
                     <td colSpan={5}>
                       <div className="cph-table__detail">
                         <div>
-                          <span className="cph-eyebrow">Research note</span>
+                          <span className="cph-eyebrow">{noteEyebrow}</span>
                           <p>{row.note}</p>
                         </div>
                         {row.concepts.length > 0 && (
                           <div className="cph-table__detail-concepts">
-                            <span className="cph-eyebrow">Linked concepts</span>
+                            <span className="cph-eyebrow">{conceptsEyebrow}</span>
                             <div>
                               {row.concepts.map((concept) => (
                                 <CphBadge key={concept}>{concept}</CphBadge>
@@ -140,7 +175,7 @@ export function CphTable({
                             className="cph-table__detail-action"
                             onPress={() => onOpenInquiry(row)}
                           >
-                            <span>Open inquiry</span>
+                            <span>{openInquiryLabel}</span>
                             <CphIcon name="arrow" size={15} />
                           </CphButton>
                         )}

@@ -45,6 +45,19 @@ import "@nickrobison/colophon-table/components.css";
 | `test:e2e`           | Playwright end-to-end suite (port 6408).              |
 | `playwright:install` | Install the Chromium build Playwright needs.          |
 
+## Copy overrides
+
+Hard-coded English copy is exposed as optional props with the current string
+as the default:
+
+- `CphTableStatus`: `countSeparator` (defaults to `" · "`).
+- `CphPagination`: `navLabel`, `previousLabel`, `nextLabel`,
+  `previousPageAriaLabel`, `nextPageAriaLabel`, `pageLabel`,
+  `rowsPerPageLabel`, `rowsPerPageAriaLabel`, `rangeSeparator`, and
+  `perPageSuffix`.
+
+Defaults keep the current output.
+
 ## Conventions
 
 Built with `react-aria-components` — do not import directly from `react-aria` or `react-stately`.

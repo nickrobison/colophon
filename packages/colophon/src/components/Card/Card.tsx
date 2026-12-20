@@ -17,6 +17,12 @@ function resolveStageTone(stageLabel: string): "sage" | "orange" | "neutral" {
   return "neutral";
 }
 
+/**
+ * Label for the card toggle. A ReactNode is used for both expansion states;
+ * a function receives the expanded state to vary the label per state.
+ */
+export type CphCardActionLabel = ReactNode | ((expanded: boolean) => ReactNode);
+
 export interface CphCardProps {
   /** Archival identifier shown beneath the title, e.g. "KPL-041". */
   id: string;
@@ -48,8 +54,38 @@ export interface CphCardProps {
   onExpandedChange?: (expanded: boolean) => void;
   /** Renders an "Open full inquiry" action inside the expanded note. */
   onOpenInquiry?: () => void;
+  /**
+   * Toggle button label. Pass a ReactNode for a single label, or a function
+   * that receives the expanded state to vary the label per state.
+   * Defaults to "Read note" when collapsed and "Close note" when expanded.
+   */
+  actionLabel?: CphCardActionLabel;
+  /** Separator between the owner and the source count in the heading meta line. Defaults to " · ". */
+  metaSeparator?: string;
+  /** Trailing phrase after the source count in the heading meta line. Defaults to "indexed sources". */
+  sourcesSuffix?: string;
+  /** Prefix for the revision line, before the updated timestamp. Defaults to "Revised". */
+  revisedLabel?: string;
+  /** Eyebrow for the expanded note block. Defaults to "Research note". */
+  noteEyebrow?: string;
+  /** Label for the "Open full inquiry" action shown with an expanded note. Defaults to "Open full inquiry". */
+  openInquiryLabel?: string;
   featured?: boolean;
 }
+
+const defaultCardActionLabel = (expanded: boolean): ReactNode =>
+  expanded ? "Close note" : "Read note";
+
+function resolveCardActionLabel(
+  actionLabel: CphCardActionLabel | undefined,
+  expanded: boolean,
+): ReactNode {
+  if (actionLabel === undefined) {
+    return defaultCardActionLabel(expanded);
+  }
+  return typeof actionLabel === "function" ? actionLabel(expanded) : actionLabel;
+}
+
 export function CphCard({
   id,
   title,
@@ -66,6 +102,12 @@ export function CphCard({
   defaultExpanded = false,
   onExpandedChange,
   onOpenInquiry,
+  actionLabel,
+  metaSeparator = " · ",
+  sourcesSuffix = "indexed sources",
+  revisedLabel = "Revised",
+  noteEyebrow = "Research note",
+  openInquiryLabel = "Open full inquiry",
   featured = false,
 }: Readonly<CphCardProps>) {
   const { value: isExpanded, setValue: setExpanded } = useControllableState<boolean>({
@@ -74,7 +116,8 @@ export function CphCard({
   });
 
   const featuredClass = featured ? " cph-card--featured" : "";
-  const actionLabel = isExpanded ? "Close note" : "Read note";
+  const actionText = resolveCardActionLabel(actionLabel, isExpanded);
+  const actionAriaLabel = typeof actionText === "string" ? actionText : undefined;
   const folioLabel =
     folio ?? (index !== undefined ? `CASE ${String(index + 1).padStart(2, "0")}` : undefined);
 
@@ -88,7 +131,9 @@ export function CphCard({
         <span>{id}</span>
         <h3>{title}</h3>
         <p>
-          {owner} · {sources} indexed sources
+          {owner}
+          {metaSeparator}
+          {sources} {sourcesSuffix}
         </p>
       </div>
       {stages !== undefined && (
@@ -102,25 +147,29 @@ export function CphCard({
         ))}
       </div>
       <div className="cph-card__footer">
-        {updated !== undefined && <span>Revised {updated}</span>}
+        {updated !== undefined && (
+          <span>
+            {revisedLabel} {updated}
+          </span>
+        )}
         <CphButton
           variant="text"
           aria-expanded={isExpanded}
-          aria-label={actionLabel}
           className={`cph-card__toggle${isExpanded ? " cph-card__toggle--open" : ""}`}
           onPress={() => setExpanded(!isExpanded)}
+          {...(actionAriaLabel !== undefined ? { "aria-label": actionAriaLabel } : {})}
         >
-          <span>{actionLabel}</span>
+          <span>{actionText}</span>
           <CphIcon name="chevron" size={15} />
         </CphButton>
       </div>
       {isExpanded && (
         <div className="cph-card__note">
-          <span className="cph-eyebrow">Research note</span>
+          <span className="cph-eyebrow">{noteEyebrow}</span>
           <p>{note}</p>
           {onOpenInquiry !== undefined && (
             <CphButton variant="text" onPress={onOpenInquiry}>
-              <span>Open full inquiry</span>
+              <span>{openInquiryLabel}</span>
               <CphIcon name="arrow" size={15} />
             </CphButton>
           )}

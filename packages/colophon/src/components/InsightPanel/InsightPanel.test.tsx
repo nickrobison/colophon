@@ -39,6 +39,38 @@ describe("CphInsightPanel", () => {
     expect(container.querySelector(".cph-insight__icon")).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("overrides the brief action labels and the brief heading", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphInsightPanel
+        title="An emerging connection"
+        brief="16 citations share vocabulary."
+        actionLabel="Study connections"
+        briefCloseLabel="Collapse brief"
+        briefHeading="Findings"
+      >
+        <p>Body</p>
+      </CphInsightPanel>,
+    );
+    const button = screen.getByRole("button", { name: "Study connections" });
+    await user.click(button);
+    expect(screen.getByText("Findings")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Collapse brief" })).toBeVisible();
+  });
+
+  it("uses the default brief action labels and heading", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphInsightPanel title="An emerging connection" brief="16 citations share vocabulary.">
+        <p>Body</p>
+      </CphInsightPanel>,
+    );
+    const button = screen.getByRole("button", { name: "Examine connections" });
+    await user.click(button);
+    expect(screen.getByText("Evidence brief")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Close evidence brief" })).toBeVisible();
+  });
+
   it("uses the default aside name and accepts a label override", () => {
     const { rerender } = render(
       <CphInsightPanel title="A">

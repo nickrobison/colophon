@@ -7,6 +7,10 @@ export interface CphToastBodyProps extends CphToastContent {
   showMeta?: boolean;
   /** Show the auto-dismiss timer bar for timed toasts. Defaults to true. */
   showTimer?: boolean;
+  /** Separator between the tone and the dismissal copy. Defaults to " · ". */
+  metaSeparator?: string;
+  /** Formats the dismissal copy for a duration. */
+  formatDuration?: (duration: number) => string;
 }
 
 const PERSISTENT_DURATION = Number.POSITIVE_INFINITY;
@@ -16,7 +20,7 @@ function isPersistent(duration: number): boolean {
 }
 
 /** Human-readable dismissal copy for the meta line. */
-function durationCopy(duration: number): string {
+function defaultDurationCopy(duration: number): string {
   if (isPersistent(duration)) return "Manual";
   if (duration >= 1000 && duration % 1000 === 0) return `Closes in ${duration / 1000}s`;
   return `Closes in ${duration}ms`;
@@ -33,13 +37,17 @@ export function CphToastBody({
   duration,
   showMeta = true,
   showTimer = true,
+  metaSeparator = " · ",
+  formatDuration = defaultDurationCopy,
 }: Readonly<CphToastBodyProps>): ReactElement {
   const persistent = isPersistent(duration);
   const content: ReactNode = (
     <>
       {showMeta && (
         <span className="cph-toast__meta">
-          {tone} · {durationCopy(duration)}
+          {tone}
+          {metaSeparator}
+          {formatDuration(duration)}
         </span>
       )}
       <span className="cph-toast__heading">{title}</span>

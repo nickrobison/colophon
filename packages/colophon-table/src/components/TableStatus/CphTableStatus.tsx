@@ -36,6 +36,8 @@ export interface CphTableStatusProps {
   onClearSelection?: () => void;
   /** Quiet interaction hint on the trailing side, e.g. "Click a heading to sort". */
   hint?: ReactNode;
+  /** Separator between the count text and the selection summary. Defaults to " · ". */
+  countSeparator?: string;
   className?: string;
 }
 
@@ -65,6 +67,7 @@ export function CphTableStatus({
   onClearFilters,
   onClearSelection,
   hint,
+  countSeparator = " · ",
   className = "",
 }: Readonly<CphTableStatusProps>): ReactElement {
   const noun = count === 1 ? itemSingular : itemPlural;
@@ -79,7 +82,7 @@ export function CphTableStatus({
     countText = formatCount(formattedCount, noun);
   }
   if (!isLoading && selectedCount > 0) {
-    countText = `${countText} · ${formatSelectedCount(formatNumber(selectedCount))}`;
+    countText = `${countText}${countSeparator}${formatSelectedCount(formatNumber(selectedCount))}`;
   }
 
   return (

@@ -44,6 +44,12 @@ swipe, and ARIA. Toasts are plain sonner messages by default; pass
 dismissal metadata line and the pause-aware auto-dismiss timer bar.
 `duration: "manual"` and `duration: 0` are persistent with no countdown.
 
+## CphToastBody copy overrides
+
+The toast metadata line is `tone · <duration copy>`. `metaSeparator` (default
+`" · "`) and `formatDuration` (default formats `"Manual"`, `"Closes in Xs"`,
+and `"Closes in Xms"`) override it.
+
 ## Notification center
 
 `CphNotificationCenter` renders a bell trigger with the unread count and a

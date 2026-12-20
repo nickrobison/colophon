@@ -124,6 +124,20 @@ describe("CphTableStatus", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Syncing sources…");
   });
 
+  it("allows the count separator to be overridden", () => {
+    render(
+      <CphTableStatus
+        count={42}
+        total={128}
+        selectedCount={3}
+        itemSingular="source"
+        itemPlural="sources"
+        countSeparator=" | "
+      />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("42 sources of 128 total | 3 selected");
+  });
+
   it("formats large numbers and merges a custom className", () => {
     const { container } = render(
       <CphTableStatus

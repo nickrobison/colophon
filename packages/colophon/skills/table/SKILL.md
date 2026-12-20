@@ -23,3 +23,10 @@ import { CphTable } from "@nickrobison/colophon";
 ## Anti-patterns
 
 - Do NOT allow horizontal scroll; stack to cards under 820px.
+
+## Copy overrides
+
+Every hard-coded English string has an optional prop with the current string
+as the default: `expandLabel`, `collapseLabel`, the `...ColumnLabel` header
+props, `noteEyebrow`, `conceptsEyebrow`, and `openInquiryLabel`. Defaults keep
+the current output.
