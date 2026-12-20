@@ -107,7 +107,10 @@ export function CphInquiryRegister({
           <Column id="stage">{stageColumnLabel}</Column>
           <Column id="updated">{updatedColumnLabel}</Column>
         </TableHeader>
-        <TableBody items={rows} dependencies={[expanded]}>
+        <TableBody
+          items={rows}
+          dependencies={[expanded, expandedIds, onOpenInquiry, onExpandedIdsChange]}
+        >
           {(row) => {
             const open = expanded.includes(row.id);
             return (

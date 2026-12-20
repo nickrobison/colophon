@@ -123,6 +123,43 @@ describe("CphPdfComments", () => {
     expect(mocks.comments.reply).not.toHaveBeenCalledWith(first.root.ref, expect.anything());
   });
 
+  it("marks the clicked thread as selected in the list", async () => {
+    const user = userEvent.setup();
+    mocks.threads.push(makeThread(0, "First thread"), makeThread(0, "Second thread"));
+
+    render(<CphPdfComments />);
+
+    await user.click(screen.getByRole("button", { name: "Second thread" }));
+
+    expect(screen.getByRole("button", { name: "Second thread" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "First thread" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("disables the resolve control while a status change is pending", async () => {
+    let finish!: () => void;
+    mocks.comments.setStatus.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const user = userEvent.setup();
+    mocks.threads.push(makeThread(0, "Pending thread"));
+
+    render(<CphPdfComments />);
+    await user.click(screen.getByRole("button", { name: "Resolve" }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Resolve" })).toBeDisabled());
+    finish();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Resolve" })).toBeEnabled());
+  });
+
   it("starts a new thread with a note when the page has none", async () => {
     const user = userEvent.setup();
     render(<CphPdfComments />);

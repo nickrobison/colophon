@@ -6,7 +6,7 @@ import {
 } from "@embedpdf/react";
 import { CphBadge, CphButton, composeClassName } from "@nickrobison/colophon";
 import { useId, useState, type ChangeEvent, type KeyboardEvent } from "react";
-import { ListBox, ListBoxItem } from "react-aria-components";
+import { GridList, GridListItem } from "react-aria-components";
 
 import { usePdfPageState } from "../../pdf/pageStateContext";
 
@@ -49,11 +49,10 @@ function CommentThreadRow({
 }: Readonly<CommentThreadRowProps>) {
   const resolved = isResolved(thread);
   return (
-    <ListBoxItem
+    <GridListItem
       id={threadKey(thread)}
       textValue={thread.root.contents ?? ""}
       className="cph-pdf-comments__entry"
-      {...(selected ? { "data-selected": "" } : {})}
     >
       <CphButton
         variant="text"
@@ -76,7 +75,7 @@ function CommentThreadRow({
       >
         {resolved ? "Reopen" : "Resolve"}
       </CphButton>
-    </ListBoxItem>
+    </GridListItem>
   );
 }
 
@@ -210,11 +209,12 @@ export function CphPdfComments({ page, className }: Readonly<CphPdfCommentsProps
       </div>
       {open ? (
         <>
-          <ListBox
+          <GridList
             aria-label="Comments"
             className="cph-pdf-comments__list"
             items={visible}
             selectionMode="none"
+            dependencies={[selected, pending, toggleResolved]}
             renderEmptyState={() => <div className="cph-pdf-comments__empty">{EMPTY_MESSAGE}</div>}
           >
             {(thread) => {
@@ -229,7 +229,7 @@ export function CphPdfComments({ page, className }: Readonly<CphPdfCommentsProps
                 />
               );
             }}
-          </ListBox>
+          </GridList>
           {error ? (
             <p className="cph-pdf-comments__error" role="alert">
               {error}

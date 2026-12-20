@@ -166,7 +166,7 @@ describe("CphPdfSearch", () => {
     const user = userEvent.setup();
 
     render(<CphPdfSearch query="invoice" status="complete" />);
-    const list = screen.getByRole("listbox", { name: /Search results/ });
+    const list = screen.getByRole("grid", { name: /Search results/ });
     const options = within(list).getAllByRole("button");
     await user.click(options[0]!);
     expect(mocks.search.goToHit).toHaveBeenCalled();

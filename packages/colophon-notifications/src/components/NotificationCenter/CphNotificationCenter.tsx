@@ -1,7 +1,7 @@
 import { CphButton, CphCountBadge, CphSheet } from "@nickrobison/colophon";
 import { Bell, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button, ListBox, ListBoxItem } from "react-aria-components";
+import { Button, GridList, GridListItem } from "react-aria-components";
 
 import {
   clearNotifications,
@@ -77,7 +77,7 @@ export function CphNotificationCenter({ children }: Readonly<CphNotificationCent
               </CphButton>
             </div>
           </div>
-          <ListBox
+          <GridList
             aria-label="Notification history"
             className="cph-notification-history"
             items={notifications}
@@ -90,15 +90,15 @@ export function CphNotificationCenter({ children }: Readonly<CphNotificationCent
             )}
           >
             {(notification) => (
-              <ListBoxItem
+              <GridListItem
                 id={notification.id}
                 textValue={notification.title}
                 className="cph-notification-list-item"
               >
                 <NotificationItem notification={notification} />
-              </ListBoxItem>
+              </GridListItem>
             )}
-          </ListBox>
+          </GridList>
         </div>
       </CphSheet>
     </>

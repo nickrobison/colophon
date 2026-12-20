@@ -41,12 +41,16 @@ new package under either directory is picked up automatically.
   `GridList`, `TagGroup`) through their `items` prop and a render function
   child. Do not render a manual `.map` inside those components. Use
   `dependencies` when a render function depends on external state so the
-  collection cache invalidates. The colophon-table TanStack components
-  (`SimpleTable`, `DataTable`, `TableHead`, `Summary`, `MobileCards`) are the
-  deliberate exception. Presentational/non-interactive semantic lists (`nav`,
-  `ol`/`ul` anchors, badge lists, static `<li>` rows) stay plain markup, as do
-  `RadioGroup`/`ToggleButtonGroup` options because those RAC components do not
-  accept `items`.
+  collection cache invalidates. Do not put interactive controls inside a
+  `ListBoxItem`/`option` (it has presentational children and triggers the
+  `nested-interactive` a11y failure); when an item needs its own buttons or
+  links, render it through `GridList`/`GridListItem`, whose rows contain grid
+  cells that permit interactive descendants. The colophon-table TanStack
+  components (`SimpleTable`, `DataTable`, `TableHead`, `Summary`,
+  `MobileCards`) are the deliberate exception. Presentational/non-interactive
+  semantic lists (`nav`, `ol`/`ul` anchors, badge lists, static `<li>` rows)
+  stay plain markup, as do `RadioGroup`/`ToggleButtonGroup` options because
+  those RAC components do not accept `items`.
 - Declare component props as read-only: `Readonly<Props>` on the component
   signature or `readonly` members in the interface. Props are inputs, never
   mutation targets.

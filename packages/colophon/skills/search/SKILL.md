@@ -33,4 +33,6 @@ placement. Count is a polite live region. Empty query hides results.
 - Do not add PDF/document logic to core. Consumers own query + search work.
 - Do not reintroduce the built-in shortcut button. Clear is explicit.
 - Do not hand-roll the result list markup; `CphSearchResults` renders through a
-  React Aria `ListBox` collection using `items`.
+  React Aria `GridList` collection using `items` (the result buttons stay
+  interactive inside grid cells, so do not collapse them into `ListBoxItem`
+  options).
