@@ -23,6 +23,11 @@ export default meta;
 type S = StoryObj<typeof CphPageHeading>;
 
 export const Default: S = {};
+export const Hero: S = {
+  args: {
+    size: "hero",
+  },
+};
 export const WithActions: S = {
   args: {
     actions: (

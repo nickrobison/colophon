@@ -186,14 +186,14 @@ const columnLabels: { id: string; label: string }[] = [
 
 function SourceDetails({ source }: Readonly<{ source: Source }>): ReactElement {
   return (
-    <div className="cph-tables-detail">
-      <div className="cph-tables-detail-copy">
-        <span className="cph-tables-meta">{source.id} / Research note</span>
+    <div className="demo-tables-detail">
+      <div className="demo-tables-detail-copy">
+        <span className="demo-tables-meta">{source.id} / Research note</span>
         <h3>{source.title}</h3>
-        <p className="cph-tables-author">{source.author}</p>
+        <p className="demo-tables-author">{source.author}</p>
         <p>{source.note}</p>
       </div>
-      <dl className="cph-tables-facts">
+      <dl className="demo-tables-facts">
         <div>
           <dt>Collection</dt>
           <dd>{source.collection}</dd>
@@ -457,14 +457,14 @@ export function TablesPage(): ReactElement {
                       <div className="cph-table__source-cell">
                         <input
                           type="checkbox"
-                          className="cph-tables-select"
+                          className="demo-tables-select"
                           aria-label={`Select ${source.title}`}
                           checked={row.getIsSelected()}
                           onChange={() => row.toggleSelected()}
                         />
                         <button
                           type="button"
-                          className="cph-tables-disclosure"
+                          className="demo-tables-disclosure"
                           aria-label={`${isExpanded ? "Collapse" : "Expand"} ${source.title}`}
                           aria-expanded={isExpanded}
                           onClick={() => row.toggleExpanded()}
@@ -539,7 +539,7 @@ export function TablesPage(): ReactElement {
   return (
     <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
       <CphTableDensityProvider density={density}>
-        <div className="cph-tables-page">
+        <div className="demo-tables-page">
           <CphMasthead
             brand={{ mark: "K", name: "Kepler", subtitle: "Knowledge Systems", href: "#" }}
             navItems={[
@@ -555,65 +555,66 @@ export function TablesPage(): ReactElement {
             }}
             actions={
               <>
-                <span className="cph-tables-meta">
-                  Colophon <span className="cph-tables-version">v.1.0</span>
+                <span className="demo-tables-meta">
+                  Colophon <span className="demo-tables-version">v.1.0</span>
                 </span>
                 <CphThemeToggle />
               </>
             }
           />
 
-          <main className="cph-tables-main">
+          <main className="demo-tables-main">
             <CphPageHeading
-              className="cph-tables-hero"
+              className="demo-tables-hero"
+              size="hero"
               eyebrow="Colophon / Component library 03"
               title="A closer reading."
               description="Many sources. One considered view. A table system for finding the signal between the lines."
               actions={
-                <div className="cph-tables-hero-note">
-                  <span className="cph-tables-meta">The data table</span>
+                <div className="demo-tables-hero-note">
+                  <span className="demo-tables-meta">The data table</span>
                   <p>
                     Built for comparison,
                     <br />
                     <em>not decoration.</em>
                   </p>
-                  <span className="cph-tables-meta">L0 surface · 200ms motion</span>
+                  <span className="demo-tables-meta">L0 surface · 200ms motion</span>
                 </div>
               }
             />
 
-            <section aria-labelledby="register-heading" className="cph-tables-register">
+            <section aria-labelledby="register-heading" className="demo-tables-register">
               <CphSectionHeading
                 index="01 / Interactive specimen"
                 title={
                   <span id="register-heading">
-                    Source register <span className="cph-tables-count">128</span>
+                    Source register <span className="demo-tables-count">128</span>
                   </span>
                 }
                 description="A working index of the ideas behind your knowledge graph."
                 meta={
-                  <div className="cph-tables-density">
-                    <span className="cph-tables-meta">Row density</span>
+                  <div className="demo-tables-density">
+                    <span className="demo-tables-meta">Row density</span>
                     <CphToggleButtonGroup<CphDensity>
                       label="Table row density"
                       value={density}
                       onChange={handleDensityChange}
-                      className="cph-tables-density__group"
+                      className="demo-tables-density__group"
                       options={[
                         {
                           value: "comfortable",
                           label: "Comfortable",
-                          className: "cph-tables-density__option",
+                          className: "demo-tables-density__option",
                         },
                         {
                           value: "compact",
                           label: "Compact",
-                          className: "cph-tables-density__option",
+                          className: "demo-tables-density__option",
                         },
                         {
                           value: "dense",
                           label: "Dense",
-                          className: "cph-tables-density__option",
+                          className: "demo-tables-density__option",
                         },
                       ]}
                     />
@@ -622,7 +623,7 @@ export function TablesPage(): ReactElement {
               />
 
               <CphToolbar
-                className="cph-tables-toolbar"
+                className="demo-tables-toolbar"
                 searchValue={search}
                 onSearchChange={(value) => updateFilters(value, statusFilter, collectionFilter)}
                 searchPlaceholder="Search title, author, or source ID…"
@@ -664,7 +665,7 @@ export function TablesPage(): ReactElement {
                   tableLabel="Research source register"
                   showSummary={showTotals}
                   summaryLabel={({ filteredCount: count }) => `Total ${count} sources`}
-                  className="cph-tables-data-table"
+                  className="demo-tables-data-table"
                 >
                   <CphTableHead
                     table={table}
@@ -681,7 +682,7 @@ export function TablesPage(): ReactElement {
 
               {isMobile && (
                 <CphMobileCards
-                  className="cph-tables-mobile-cards"
+                  className="demo-tables-mobile-cards"
                   rows={visibleRows.map((row) => ({
                     id: row.original.id,
                     isSelected: row.getIsSelected(),
@@ -701,24 +702,24 @@ export function TablesPage(): ReactElement {
               {paginationControl}
             </section>
 
-            <section className="cph-tables-principles" aria-label="Table design principles">
+            <section className="demo-tables-principles" aria-label="Table design principles">
               <div>
-                <span className="cph-tables-meta">I / Rhythm</span>
+                <span className="demo-tables-meta">I / Rhythm</span>
                 <h3>Density, without noise.</h3>
                 <p>44, 36, or 28px rows. The type stays legible; the space does the work.</p>
               </div>
               <div>
-                <span className="cph-tables-meta">II / Orientation</span>
+                <span className="demo-tables-meta">II / Orientation</span>
                 <h3>Keep the subject in view.</h3>
                 <p>The source stays pinned. Hairline rules carry the eye across the ledger.</p>
               </div>
               <div>
-                <span className="cph-tables-meta">III / Context</span>
+                <span className="demo-tables-meta">III / Context</span>
                 <h3>Detail, on your terms.</h3>
                 <p>Unfold one source at a time. Totals appear only when you ask for them.</p>
               </div>
             </section>
-            <footer className="cph-tables-footer">
+            <footer className="demo-tables-footer">
               <span>Kepler Knowledge Systems</span>
               <span>Colophon · Data tables / 03</span>
               <span>Sample research corpus · June 2025</span>
@@ -726,10 +727,10 @@ export function TablesPage(): ReactElement {
           </main>
 
           {isMobile && (
-            <div className="cph-tables-mobile-controls">
+            <div className="demo-tables-mobile-controls">
               <CphSortFilterSheet
                 trigger={
-                  <button type="button" className="cph-tables-mobile-trigger">
+                  <button type="button" className="demo-tables-mobile-trigger">
                     Sort &amp; filter{hasFilter ? " · Active" : ""}
                   </button>
                 }

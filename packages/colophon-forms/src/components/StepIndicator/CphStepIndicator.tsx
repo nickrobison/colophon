@@ -10,11 +10,13 @@ export interface CphStepIndicatorProps {
   steps: readonly CphStep[];
   /** Zero-based index of the current step. */
   current: number;
+  /** Hide the "Step X of Y" count line below the step list. */
+  hideCount?: boolean;
   className?: string;
 }
 
 export function CphStepIndicator(props: Readonly<CphStepIndicatorProps>): ReactElement {
-  const { steps, current, className = "" } = props;
+  const { steps, current, hideCount = false, className = "" } = props;
   return (
     <nav aria-label="Form progress" className={`cph-steps ${className}`}>
       <ol className="cph-steps__list">
@@ -41,9 +43,11 @@ export function CphStepIndicator(props: Readonly<CphStepIndicatorProps>): ReactE
           );
         })}
       </ol>
-      <p className="cph-steps__count">
-        Step {current + 1} of {steps.length}
-      </p>
+      {!hideCount && (
+        <p className="cph-steps__count">
+          Step {current + 1} of {steps.length}
+        </p>
+      )}
     </nav>
   );
 }

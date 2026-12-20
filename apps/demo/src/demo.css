@@ -1,10 +1,10 @@
 /* Demo-app composition layer. Uses only cph- tokens — no new colors. */
 
-.cph-period {
+.demo-period {
   display: flex;
   border-bottom: 1px solid var(--cph-line-dark);
 }
-.cph-period__btn {
+.demo-period__btn {
   cursor: pointer;
   border: 0;
   background: transparent;
@@ -15,14 +15,14 @@
   min-height: 2.25rem;
   padding: var(--cph-space-2) var(--cph-space-3);
 }
-.cph-period__btn:hover {
+.demo-period__btn:hover {
   color: var(--cph-ink);
 }
-.cph-period__btn[aria-pressed="true"] {
+.demo-period__btn[aria-pressed="true"] {
   position: relative;
   color: var(--cph-ink);
 }
-.cph-period__btn[aria-pressed="true"]::after {
+.demo-period__btn[aria-pressed="true"]::after {
   position: absolute;
   inset: auto 0 -1px;
   height: 2px;
@@ -30,18 +30,15 @@
   content: "";
 }
 
-.cph-signal-grid {
+.demo-signal-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1px;
   margin-top: var(--cph-space-10);
   background: var(--cph-line);
 }
-.cph-signal-grid .cph-signal {
-  border: 0;
-}
 
-.cph-graph-annotation {
+.demo-graph-annotation {
   position: absolute;
   top: var(--cph-space-5);
   right: var(--cph-space-5);
@@ -55,126 +52,123 @@
   font-size: 0.72rem;
   font-style: italic;
 }
-.cph-graph-annotation svg {
+.demo-graph-annotation svg {
   color: var(--cph-orange-dark);
 }
-.cph-graph-annotation strong {
+.demo-graph-annotation strong {
   color: var(--cph-ink);
   font-weight: 500;
 }
 
-.cph-inquiry-grid {
+.demo-inquiry-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--cph-space-4);
 }
-.cph-inquiry-grid .cph-card--featured {
-  grid-column: 1 / -1;
-}
-.cph-inquiry-toolbar {
+.demo-inquiry-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--cph-space-6);
 }
-.cph-view-switcher {
+.demo-view-switcher {
   display: flex;
   gap: var(--cph-space-2);
   border: 1px solid var(--cph-line);
   background: var(--cph-paper);
   padding: var(--cph-space-1);
 }
-.cph-inquiry-toolbar .cph-view-switcher {
+.demo-inquiry-toolbar .demo-view-switcher {
   margin-bottom: 0;
 }
-.cph-view-switcher__btn {
+.demo-view-switcher__btn {
   padding: 0.42rem 0.62rem;
   color: var(--cph-ink-faint);
   font-size: 0.52rem;
   min-height: 2.25rem;
 }
-.cph-view-switcher__btn--active {
+.demo-view-switcher__btn--active {
   background: var(--cph-paper-raised);
   color: var(--cph-orange-dark);
   box-shadow: var(--cph-shadow-l1);
 }
 
-.cph-notification-lab {
+.demo-notification-lab {
   display: grid;
   gap: var(--cph-space-3);
   margin-bottom: var(--cph-space-4);
   border: 1px solid var(--cph-line);
   padding: var(--cph-space-4);
 }
-.cph-notification-lab h3 {
+.demo-notification-lab h3 {
   margin: var(--cph-space-1) 0 0;
   font-size: 1.1rem;
   font-weight: 500;
 }
-.cph-notification-mode {
+.demo-notification-mode {
   display: flex;
   flex-wrap: wrap;
   gap: var(--cph-space-2);
 }
-.cph-notification-mode__btn {
+.demo-notification-mode__btn {
   border: 1px solid var(--cph-line);
   padding: 0.3rem 0.5rem;
   color: var(--cph-ink-soft);
   font-size: 0.56rem;
 }
-.cph-notification-mode__btn--active {
+.demo-notification-mode__btn--active {
   background: var(--cph-paper-deep);
   color: var(--cph-ink);
 }
-.cph-notification-variants {
+.demo-notification-variants {
   display: flex;
   flex-wrap: wrap;
   gap: var(--cph-space-2);
 }
-.cph-notification-variant {
+.demo-notification-variant {
   gap: var(--cph-space-2);
   padding: 0.3rem 0.5rem;
   color: var(--cph-ink-soft);
   font-size: 0.56rem;
 }
-.cph-notification-variant span {
+.demo-notification-variant span {
   display: inline-block;
   width: 0.4rem;
   height: 0.4rem;
   border-radius: 50%;
   background: var(--cph-ink-soft);
 }
-.cph-notification-variant--success span {
+.demo-notification-variant--success span {
   background: var(--cph-sage);
 }
-.cph-notification-variant--warning span {
+.demo-notification-variant--warning span {
   background: var(--cph-warning);
 }
-.cph-notification-variant--error span {
+.demo-notification-variant--error span {
   background: var(--cph-error);
 }
 
 @media (max-width: 1100px) {
-  .cph-inquiry-grid {
+  .demo-inquiry-grid {
     grid-template-columns: 1fr;
   }
 }
 @media (max-width: 820px) {
-  .cph-signal-grid {
+  .demo-signal-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .cph-dashboard-sync {
+  .demo-dashboard-sync {
     display: none;
   }
-  .cph-btn__full {
+  .demo-btn__full {
     display: none;
   }
 }
 @media (max-width: 560px) {
-  .cph-signal-grid {
+  .demo-signal-grid {
     grid-template-columns: 1fr 1fr;
   }
-  .cph-period {
+  .demo-period {
     width: 100%;
   }
 }

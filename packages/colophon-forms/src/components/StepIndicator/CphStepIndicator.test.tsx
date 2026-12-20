@@ -26,6 +26,12 @@ describe("CphStepIndicator", () => {
     expect(screen.getByText("Step 2 of 3")).toBeInTheDocument();
   });
 
+  test("the count is not rendered when hideCount is true", () => {
+    render(<CphStepIndicator steps={steps} current={1} hideCount />);
+
+    expect(screen.queryByText("Step 2 of 3")).not.toBeInTheDocument();
+  });
+
   test("the current step carries aria-current='step'", () => {
     render(<CphStepIndicator steps={steps} current={1} />);
 

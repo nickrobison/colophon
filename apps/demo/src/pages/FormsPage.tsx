@@ -59,14 +59,14 @@ const tocItems = [
 
 function SourceTitleSpecimen() {
   return (
-    <div className="cph-forms-surface">
+    <div className="demo-forms-surface">
       <CphField
         label="Source title"
         help="Use the title as it appears in the source catalogue."
         marker="optional"
         placeholder="e.g. The Structure of Scientific Revolutions"
       />
-      <p className="cph-forms-anatomy-note">
+      <p className="demo-forms-anatomy-note">
         <span>01</span> Label &amp; marker <i />
         <span>02</span> Help text <i />
         <span>03</span> L0 control
@@ -77,17 +77,17 @@ function SourceTitleSpecimen() {
 
 function FieldStatesSpecimens() {
   return (
-    <div className="cph-forms-state-grid">
-      <div className="cph-forms-state">
-        <span className="cph-forms-state-label">Rest / L0</span>
+    <div className="demo-forms-state-grid">
+      <div className="demo-forms-state">
+        <span className="demo-forms-state-label">Rest / L0</span>
         <CphField label="Collection" placeholder="e.g. Philosophy of science" />
       </div>
-      <div className="cph-forms-state cph-forms-state--focus">
-        <span className="cph-forms-state-label">Focus</span>
+      <div className="demo-forms-state">
+        <span className="demo-forms-state-label">Focus</span>
         <CphField label="Researcher" defaultValue="Ada Mercer" />
       </div>
-      <div className="cph-forms-state">
-        <span className="cph-forms-state-label">Error</span>
+      <div className="demo-forms-state">
+        <span className="demo-forms-state-label">Error</span>
         <CphField
           label="Publication year"
           defaultValue="20"
@@ -98,8 +98,8 @@ function FieldStatesSpecimens() {
           }
         />
       </div>
-      <div className="cph-forms-state">
-        <span className="cph-forms-state-label">Disabled</span>
+      <div className="demo-forms-state">
+        <span className="demo-forms-state-label">Disabled</span>
         <CphField
           label="Accession number"
           defaultValue="Assigned after save"
@@ -151,8 +151,8 @@ function InlinePreferencesForm(): ReactElement {
       hideSaveIndicator
     >
       {(form, { autosave }) => (
-        <div className="cph-forms-autosave-card">
-          <div className="cph-forms-autosave-heading">
+        <div className="demo-forms-autosave-card">
+          <div className="demo-forms-autosave-heading">
             <div>
               <span className="cph-eyebrow">Quick edit</span>
               <h3>Index preferences</h3>
@@ -320,12 +320,12 @@ function ExplicitSaveForm(): ReactElement {
 
   return (
     <>
-      <div className="cph-forms-step-header">
+      <div className="demo-forms-step-header">
         <div>
           <span className="cph-eyebrow">Inquiry draft</span>
           <h2>Describe the inquiry</h2>
         </div>
-        <CphStepIndicator steps={inquirySteps} current={1} />
+        <CphStepIndicator steps={inquirySteps} current={1} hideCount />
       </div>
       <CphForm<InquiryValues>
         defaultValues={inquiryDefaults}
@@ -337,7 +337,7 @@ function ExplicitSaveForm(): ReactElement {
           window.location.hash = "";
         }}
         confirmDiscard
-        className="cph-forms-long-form"
+        className="demo-forms-long-form"
         validators={{
           onSubmit: ({ value }) => {
             if (isEndBeforeStart(value.start, value.end)) {
@@ -352,7 +352,7 @@ function ExplicitSaveForm(): ReactElement {
         {(form) => (
           <>
             <CphFormSection eyebrow="Inquiry record">
-              <div className="cph-forms-field-stack">
+              <div className="demo-forms-field-stack">
                 <InquiryTitleField form={form} />
                 <InquiryEmailField form={form} />
                 <InquiryDatesField form={form} />
@@ -362,7 +362,7 @@ function ExplicitSaveForm(): ReactElement {
             </CphFormSection>
             <InquiryAccessFields form={form} />
             {submitted && (
-              <output className="cph-forms-submit-message cph-forms-submit-message--success">
+              <output className="demo-forms-submit-message demo-forms-submit-message--success">
                 <Check size={16} aria-hidden="true" />
                 <span>
                   <strong>Inquiry saved.</strong> Your draft is ready for review.
@@ -381,7 +381,7 @@ export function FormsPage(): ReactElement {
 
   return (
     <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
-      <div className="cph-forms-page">
+      <div className="demo-forms-page">
         <CphMasthead
           brand={{
             mark: "K",
@@ -403,14 +403,15 @@ export function FormsPage(): ReactElement {
           }
         />
 
-        <main className="cph-forms-main">
+        <main className="demo-forms-main">
           <CphPageHeading
-            className="cph-forms-hero"
+            className="demo-forms-hero"
+            size="hero"
             eyebrow="Colophon / Component library 02"
             title="Forms for thoughtful work."
             description="A field system for gathering research without interrupting it. Calm at rest, precise in response, and explicit about what has—or has not—been saved."
             actions={
-              <dl className="cph-forms-index">
+              <dl className="demo-forms-index">
                 <div>
                   <dt>Depth</dt>
                   <dd>L0—L2</dd>
@@ -427,10 +428,10 @@ export function FormsPage(): ReactElement {
             }
           />
 
-          <div className="cph-forms-layout">
-            <CphTableOfContents className="cph-forms-toc" items={tocItems} />
-            <div className="cph-forms-specimens">
-              <section className="cph-forms-specimen" id="field-anatomy">
+          <div className="demo-forms-layout">
+            <CphTableOfContents className="demo-forms-toc" items={tocItems} />
+            <div className="demo-forms-specimens">
+              <section className="demo-forms-specimen" id="field-anatomy">
                 <CphSectionHeading
                   index="01 / Field anatomy"
                   title="The field, composed"
@@ -439,7 +440,7 @@ export function FormsPage(): ReactElement {
                 <SourceTitleSpecimen />
               </section>
 
-              <section className="cph-forms-specimen" id="field-states">
+              <section className="demo-forms-specimen" id="field-states">
                 <CphSectionHeading
                   index="02 / Input states"
                   title="Quiet until needed"
@@ -448,7 +449,7 @@ export function FormsPage(): ReactElement {
                 <FieldStatesSpecimens />
               </section>
 
-              <section className="cph-forms-specimen" id="autosave">
+              <section className="demo-forms-specimen" id="autosave">
                 <CphSectionHeading
                   index="03 / Saving pattern"
                   title="Autosave"
@@ -457,7 +458,7 @@ export function FormsPage(): ReactElement {
                 <InlinePreferencesForm />
               </section>
 
-              <section className="cph-forms-specimen" id="explicit-save">
+              <section className="demo-forms-specimen" id="explicit-save">
                 <CphSectionHeading
                   index="04 / Saving pattern"
                   title="Explicit save"
@@ -468,7 +469,7 @@ export function FormsPage(): ReactElement {
             </div>
           </div>
         </main>
-        <footer className="cph-forms-footer">
+        <footer className="demo-forms-footer">
           <span>Colophon forms · v1.4</span>
           <span>Kepler Knowledge Systems</span>
         </footer>

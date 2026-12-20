@@ -15,3 +15,5 @@ type S = StoryObj<typeof CphStepIndicator>;
 export const FirstStep: S = { args: { current: 0 } };
 
 export const MidFlow: S = { args: { current: 1 } };
+
+export const HiddenCount: S = { args: { current: 1, hideCount: true } };

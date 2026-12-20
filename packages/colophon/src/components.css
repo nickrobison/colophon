@@ -1938,6 +1938,27 @@
     font-size: 2.55rem;
   }
 }
+/* Hero size variant: orange eyebrow, oversized title and description. */
+.cph-page-heading--hero .cph-eyebrow {
+  color: var(--cph-orange-dark);
+}
+.cph-page-heading--hero .cph-page-heading__title {
+  max-width: 48rem;
+  margin: var(--cph-space-3) 0 var(--cph-space-4);
+  font-size: clamp(3.2rem, 6vw, 5.8rem);
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+}
+.cph-page-heading--hero .cph-page-heading__description {
+  max-width: 42rem;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .cph-page-heading--hero .cph-page-heading__title {
+    font-size: 3.2rem;
+  }
+}
 
 /* ─── Masthead ─── */
 .cph-masthead {

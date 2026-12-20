@@ -117,7 +117,7 @@
     "better-tailwindcss/no-unknown-classes": [
       "error",
       {
-        "ignore": ["^cph-"]
+        "ignore": ["^cph-", "^demo-"]
       }
     ],
     "better-tailwindcss/enforce-canonical-classes": "error",

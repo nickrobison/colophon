@@ -29,7 +29,7 @@ function DocumentStudio(): ReactElement {
   return (
     <>
       <CphMasthead
-        className="cph-document-masthead"
+        className="demo-document-masthead"
         brand={{
           mark: "K",
           name: "Kepler",
@@ -41,7 +41,7 @@ function DocumentStudio(): ReactElement {
         navItems={[]}
         actions={
           <>
-            <div className="cph-document-title">
+            <div className="demo-document-title">
               <strong>The Shape of Knowledge.pdf</strong>
               <span>Research corpus / Essays / Draft 07</span>
             </div>
@@ -54,7 +54,7 @@ function DocumentStudio(): ReactElement {
         }
       />
       <CphPdfWorkspace
-        className="cph-document-workspace"
+        className="demo-document-workspace"
         thumbnails={<CphPdfThumbnails />}
         outline={<CphPdfOutline />}
         comments={<CphPdfComments />}
@@ -67,9 +67,9 @@ function DocumentStudio(): ReactElement {
           </>
         }
       >
-        <div className="cph-document-stage-stack">
-          <CphPdfStage className="cph-document-stage" layoutMode="single" />
-          <div className="cph-document-pagination">
+        <div className="demo-document-stage-stack">
+          <CphPdfStage className="demo-document-stage" layoutMode="single" />
+          <div className="demo-document-pagination">
             <CphPdfPageNav />
           </div>
         </div>
@@ -83,8 +83,8 @@ export function DocumentPage(): ReactElement {
 
   return (
     <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
-      <div className="cph-document-page">
-        <CphPdfViewer source={SAMPLE_PDF} className="cph-document-viewer">
+      <div className="demo-document-page">
+        <CphPdfViewer source={SAMPLE_PDF} className="demo-document-viewer">
           <DocumentStudio />
         </CphPdfViewer>
       </div>

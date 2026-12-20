@@ -13,6 +13,12 @@ export interface CphPageHeadingProps {
   description?: ReactNode;
   /** Trailing controls, e.g. a period selector or density control. */
   actions?: ReactNode;
+  /**
+   * Layout size variant. "hero" applies the large hero typography for page
+   * headings used as a hero (e.g. the forms and tables demo pages). Defaults
+   * to "default".
+   */
+  size?: "default" | "hero";
   className?: string;
 }
 
@@ -23,11 +29,14 @@ export function CphPageHeading({
   title,
   description,
   actions,
+  size = "default",
   className = "",
 }: Readonly<CphPageHeadingProps>): ReactElement {
   const Title = `h${level}` as const;
+  const sizeClass = size === "hero" ? "cph-page-heading--hero" : undefined;
+  const headerClassName = [sizeClass, className].filter(Boolean).join(" ");
   return (
-    <header className={composeClassName("cph-page-heading", className)}>
+    <header className={composeClassName("cph-page-heading", headerClassName)}>
       <div className="cph-page-heading__body">
         {eyebrow !== undefined && <span className="cph-eyebrow">{eyebrow}</span>}
         <Title className="cph-page-heading__title">{title}</Title>
