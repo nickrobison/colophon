@@ -75,17 +75,12 @@ export function CphSelect(props: Readonly<CphSelectProps>): ReactElement {
         )}
       </FieldError>
       <Popover className={popoverClassName}>
-        <ListBox className="cph-menu">
-          {options.map((option) => (
-            <ListBoxItem
-              key={option.value}
-              id={option.value}
-              textValue={option.label}
-              className="cph-menu__item"
-            >
+        <ListBox className="cph-menu" items={options}>
+          {(option) => (
+            <ListBoxItem id={option.value} textValue={option.label} className="cph-menu__item">
               {option.label}
             </ListBoxItem>
-          ))}
+          )}
         </ListBox>
       </Popover>
     </Select>

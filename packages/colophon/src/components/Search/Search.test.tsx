@@ -201,9 +201,9 @@ describe("CphSearch", () => {
     await user.click(screen.getByRole("button", { name: "Search everything" }));
     const input = screen.getByPlaceholderText("Search concepts, sources, people…");
     await user.type(input, "invoice");
-    expect(screen.getByRole("list", { name: "Search results" })).toBeVisible();
+    expect(screen.getByRole("listbox", { name: "Search results" })).toBeVisible();
     await user.keyboard("{Escape}");
-    expect(screen.queryByRole("list", { name: "Search results" })).toBeNull();
+    expect(screen.queryByRole("listbox", { name: "Search results" })).toBeNull();
     expect(screen.getByPlaceholderText("Search concepts, sources, people…")).toBeVisible();
     await user.keyboard("{Escape}");
     expect(screen.queryByPlaceholderText("Search concepts, sources, people…")).toBeNull();

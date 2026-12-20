@@ -23,6 +23,8 @@ import { CphInquiryRegister } from "@nickrobison/colophon";
 ## Anti-patterns
 
 - Do NOT allow horizontal scroll; stack to cards under 820px.
+- Do NOT render rows with a manual `.map`; `CphInquiryRegister` uses a React
+  Aria `Table` collection with dynamic `TableBody` items.
 
 ## Copy overrides
 

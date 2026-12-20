@@ -6,6 +6,7 @@ import {
 } from "@embedpdf/react";
 import { CphBadge, CphButton, composeClassName } from "@nickrobison/colophon";
 import { useId, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import { ListBox, ListBoxItem } from "react-aria-components";
 
 import { usePdfPageState } from "../../pdf/pageStateContext";
 
@@ -48,7 +49,12 @@ function CommentThreadRow({
 }: Readonly<CommentThreadRowProps>) {
   const resolved = isResolved(thread);
   return (
-    <li className="cph-pdf-comments__entry" {...(selected ? { "data-selected": "" } : {})}>
+    <ListBoxItem
+      id={threadKey(thread)}
+      textValue={thread.root.contents ?? ""}
+      className="cph-pdf-comments__entry"
+      {...(selected ? { "data-selected": "" } : {})}
+    >
       <CphButton
         variant="text"
         className="cph-pdf-comments__select"
@@ -70,7 +76,7 @@ function CommentThreadRow({
       >
         {resolved ? "Reopen" : "Resolve"}
       </CphButton>
-    </li>
+    </ListBoxItem>
   );
 }
 
@@ -204,25 +210,26 @@ export function CphPdfComments({ page, className }: Readonly<CphPdfCommentsProps
       </div>
       {open ? (
         <>
-          <ul className="cph-pdf-comments__list">
-            {visible.length === 0 ? (
-              <li className="cph-pdf-comments__empty">{EMPTY_MESSAGE}</li>
-            ) : (
-              visible.map((thread) => {
-                const key = threadKey(thread);
-                return (
-                  <CommentThreadRow
-                    key={key}
-                    thread={thread}
-                    selected={key === selected}
-                    pending={pending}
-                    onSelect={() => setSelected(key)}
-                    onToggleResolved={() => void toggleResolved(thread)}
-                  />
-                );
-              })
-            )}
-          </ul>
+          <ListBox
+            aria-label="Comments"
+            className="cph-pdf-comments__list"
+            items={visible}
+            selectionMode="none"
+            renderEmptyState={() => <div className="cph-pdf-comments__empty">{EMPTY_MESSAGE}</div>}
+          >
+            {(thread) => {
+              const key = threadKey(thread);
+              return (
+                <CommentThreadRow
+                  thread={thread}
+                  selected={key === selected}
+                  pending={pending}
+                  onSelect={() => setSelected(key)}
+                  onToggleResolved={() => void toggleResolved(thread)}
+                />
+              );
+            }}
+          </ListBox>
           {error ? (
             <p className="cph-pdf-comments__error" role="alert">
               {error}

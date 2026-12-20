@@ -37,13 +37,13 @@ export function CphMenubar({
         if (typeof key === "string") onSelect?.(key);
       }}
     >
-      <TabList className="cph-menubar">
-        {items.map((item) => (
-          <Tab key={item.id} id={item.id} className="cph-menubar__tab">
+      <TabList className="cph-menubar" items={items}>
+        {(item) => (
+          <Tab id={item.id} className="cph-menubar__tab">
             {item.icon ? <CphIcon name={item.icon} size={16} /> : null}
             <span>{item.label}</span>
           </Tab>
-        ))}
+        )}
       </TabList>
       {children}
     </Tabs>

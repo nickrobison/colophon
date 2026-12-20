@@ -22,6 +22,7 @@ export function CphNavMenu({
     <ListBox
       aria-label={ariaLabel}
       className="cph-nav"
+      items={items}
       selectionMode="single"
       {...(selectedId !== undefined ? { selectedKeys: [selectedId] } : {})}
       onSelectionChange={(keys) => {
@@ -29,13 +30,13 @@ export function CphNavMenu({
         if (typeof first === "string") onSelect?.(first);
       }}
     >
-      {items.map((item) => (
-        <ListBoxItem key={item.id} id={item.id} textValue={item.label} className="cph-nav__item">
+      {(item) => (
+        <ListBoxItem id={item.id} textValue={item.label} className="cph-nav__item">
           {item.icon ? <CphIcon name={item.icon} /> : null}
           <span className="cph-nav__label">{item.label}</span>
           {item.count !== undefined ? <span className="cph-nav__count">{item.count}</span> : null}
         </ListBoxItem>
-      ))}
+      )}
     </ListBox>
   );
 }

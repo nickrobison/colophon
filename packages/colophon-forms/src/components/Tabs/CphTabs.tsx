@@ -56,24 +56,23 @@ export function CphTabs({
       }}
       className={composeClassName<TabsRenderProps>("cph-tabs", className)}
     >
-      <TabList aria-label={ariaLabel} className="cph-tabs__list">
-        {tabs.map((tab) => (
+      <TabList aria-label={ariaLabel} className="cph-tabs__list" items={tabs}>
+        {(tab) => (
           <Tab
-            key={tab.id}
             id={tab.id}
             className="cph-tabs__tab"
             {...(tab.isDisabled !== undefined && { isDisabled: tab.isDisabled })}
           >
             {tab.label}
           </Tab>
-        ))}
+        )}
       </TabList>
-      <TabPanels>
-        {tabs.map((tab) => (
-          <TabPanel key={tab.id} id={tab.id} className="cph-tabs__panel">
+      <TabPanels items={tabs}>
+        {(tab) => (
+          <TabPanel id={tab.id} className="cph-tabs__panel">
             {tab.content}
           </TabPanel>
-        ))}
+        )}
       </TabPanels>
     </Tabs>
   );

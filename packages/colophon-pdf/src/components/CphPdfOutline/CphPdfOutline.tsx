@@ -2,6 +2,7 @@ import { useOutline, useOutlineState } from "@embedpdf/react";
 import { CphButton, composeClassName } from "@nickrobison/colophon";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { Collection, Tree, TreeItem, TreeItemContent, type Key } from "react-aria-components";
 
 export interface CphPdfOutlineProps {
   /** Collapses the whole panel; omit for uncontrolled default. */
@@ -12,6 +13,42 @@ export interface CphPdfOutlineProps {
 }
 
 const NO_OUTLINE_MESSAGE = "This document has no outline";
+
+interface OutlineRowShape {
+  readonly depth: number;
+  readonly item: {
+    readonly ref: { readonly objectNumber: number };
+    readonly title: string;
+  };
+}
+
+interface OutlineTreeNode<T> {
+  readonly key: string;
+  readonly row: T;
+  readonly children: OutlineTreeNode<T>[];
+}
+
+/** Nest the visible depth-first outline rows into the tree the collection API expects. */
+function buildOutlineTree<T extends OutlineRowShape>(rows: readonly T[]): OutlineTreeNode<T>[] {
+  const roots: OutlineTreeNode<T>[] = [];
+  const stack: OutlineTreeNode<T>[] = [];
+  for (const row of rows) {
+    const node: OutlineTreeNode<T> = {
+      key: String(row.item.ref.objectNumber),
+      row,
+      children: [],
+    };
+    while (stack.length > row.depth) stack.pop();
+    const parent = stack.at(-1);
+    if (parent) {
+      parent.children.push(node);
+    } else {
+      roots.push(node);
+    }
+    stack.push(node);
+  }
+  return roots;
+}
 
 /**
  * Document outline panel: the document's outline tree (the TOC), backed by
@@ -45,51 +82,69 @@ export function CphPdfOutline({
   const loading = status === "loading";
   const empty = status === "ready" && rows.length === 0;
 
+  const treeItems = buildOutlineTree(rows);
+  const expandedKeys = new Set<Key>(
+    rows.filter((row) => row.expanded).map((row) => String(row.item.ref.objectNumber)),
+  );
+
+  const handleExpandedChange = (keys: Set<Key>) => {
+    for (const row of rows) {
+      const key = String(row.item.ref.objectNumber);
+      const willExpand = keys.has(key);
+      if (willExpand !== row.expanded) {
+        outline.toggle(row.item.ref);
+      }
+    }
+  };
+
+  const renderTreeItem = (node: OutlineTreeNode<(typeof rows)[number]>): ReactNode => {
+    const { row } = node;
+    const isCurrent = outlineState.current?.objectNumber === row.item.ref.objectNumber;
+    return (
+      <TreeItem
+        id={node.key}
+        textValue={row.item.title}
+        hasChildItems={row.hasChildren}
+        className="cph-pdf-outline__item"
+      >
+        <TreeItemContent>
+          {row.hasChildren ? (
+            <CphButton slot="chevron" variant="text" className="cph-pdf-outline__disclosure">
+              {row.expanded ? (
+                <ChevronDown size={14} aria-hidden={true} />
+              ) : (
+                <ChevronRight size={14} aria-hidden={true} />
+              )}
+            </CphButton>
+          ) : null}
+          <CphButton
+            variant="text"
+            className="cph-pdf-outline__entry"
+            {...(isCurrent ? { "aria-current": "page" as const } : {})}
+            onPress={() => outline.activate(row.item.ref)}
+          >
+            {row.item.title}
+          </CphButton>
+        </TreeItemContent>
+        {node.children.length > 0 ? (
+          <Collection items={node.children}>{renderTreeItem}</Collection>
+        ) : null}
+      </TreeItem>
+    );
+  };
+
   const tree = (
     <nav aria-label="Table of contents">
-      <ul className="cph-pdf-outline__list" role="tree" aria-label="Table of contents">
-        {rows.map((row) => {
-          const isCurrent = outlineState.current?.objectNumber === row.item.ref.objectNumber;
-          const content: ReactNode = (
-            <>
-              {row.hasChildren ? (
-                <CphButton
-                  variant="text"
-                  className="cph-pdf-outline__disclosure"
-                  onPress={() => outline.toggle(row.item.ref)}
-                  aria-label={`Toggle ${row.item.title}`}
-                >
-                  {row.expanded ? (
-                    <ChevronDown size={14} aria-hidden={true} />
-                  ) : (
-                    <ChevronRight size={14} aria-hidden={true} />
-                  )}
-                </CphButton>
-              ) : null}
-              <CphButton
-                variant="text"
-                className="cph-pdf-outline__entry"
-                onPress={() => outline.activate(row.item.ref)}
-              >
-                {row.item.title}
-              </CphButton>
-            </>
-          );
-          return (
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
-            <li
-              key={row.item.ref.objectNumber}
-              role="treeitem"
-              aria-level={row.depth + 1}
-              aria-expanded={row.hasChildren ? row.expanded : undefined}
-              aria-selected={isCurrent}
-              aria-current={isCurrent ? "page" : undefined}
-            >
-              {content}
-            </li>
-          );
-        })}
-      </ul>
+      <Tree
+        aria-label="Table of contents"
+        className="cph-pdf-outline__list"
+        items={treeItems}
+        expandedKeys={expandedKeys}
+        onExpandedChange={handleExpandedChange}
+        selectionMode="none"
+      >
+        {renderTreeItem}
+      </Tree>
     </nav>
   );
 

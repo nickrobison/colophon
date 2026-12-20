@@ -80,9 +80,10 @@ export function CphMenu({
         <RACMenu
           aria-label={label}
           className="cph-menu"
+          items={items}
           onAction={(action) => onAction?.(String(action))}
         >
-          {items.map((item) => {
+          {(item) => {
             const itemProps: Omit<MenuItemProps<string>, "key"> = {
               id: item.id,
               textValue: item.label,
@@ -90,12 +91,12 @@ export function CphMenu({
               isDisabled: item.isDisabled ?? false,
             };
             return (
-              <MenuItem {...itemProps} key={item.id}>
+              <MenuItem {...itemProps}>
                 {item.icon !== undefined && <CphIcon name={item.icon} />}
                 <span>{item.label}</span>
               </MenuItem>
             );
-          })}
+          }}
         </RACMenu>
       </Popover>
     </MenuTrigger>
