@@ -1,15 +1,23 @@
 name: Release
 
-# Versioning and publishing run off master pushes. Lint/test/build are owned
+# Versioning and staging run off master pushes. Lint/test/build are owned
 # by ci.yml, which gates the same commit; this workflow consumes CI's result
 # rather than re-running the suite.
 #
-# Publishing uses npm trusted publishing (OIDC): the publish job exchanges the
-# Actions identity token for a package-scoped npm token, so no NPM_TOKEN
-# secret exists. Provenance (Sigstore) is attached automatically because both
-# the repository and the packages are public. The npm side must have a
-# Trusted Publisher configured for each package pointing at this workflow
-# (`release.yml`) and the `npm` environment, or the token exchange fails.
+# Publishing uses npm staged publishing over trusted publishing (OIDC): the
+# stage job exchanges the Actions identity token for a package-scoped npm
+# token and uploads each version into the registry's staging area — no
+# NPM_TOKEN secret exists. Staged versions are not publicly installable
+# until a maintainer approves each one on npmjs.com (2FA), which is what
+# keeps proof-of-presence with a human instead of the pipeline. After
+# approval, `workflow_dispatch` the Finalize job: it verifies every version
+# is live, then pushes git tags and creates GitHub releases with the
+# changelog notes.
+#
+# npm side must have a Trusted Publisher configured for each package
+# pointing at this workflow (`release.yml`) and the `npm` environment, with
+# staged publishing allowed and direct publishing disallowed, or the token
+# exchange fails.
 
 on:
   push:
@@ -17,8 +25,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # Never cancel an in-flight publish: a superseded run must be able to
-  # finish pushing tags and releases for versions it already published.
+  # Never cancel an in-flight stage or finalize run: a superseded run must
+  # be able to finish pushing tags and releases for versions it staged.
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
@@ -36,7 +44,6 @@ jobs:
       contents: read
     outputs:
       mode: ${{ steps.select-mode.outputs.mode }}
-      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -61,41 +68,48 @@ jobs:
       - id: version
         uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
 
-  pack:
-    name: Build and Pack
-    if: needs.select-mode.outputs.mode == 'publish'
+  stage:
+    name: Stage Packages
+    # Push runs stage whatever the version job just released. Dispatch runs
+    # stage whatever is not live yet (for example, retrying a run whose
+    # packages were published directly, or staging after a failed run), and
+    # the script skips versions that are already live, so re-running is safe.
+    if: github.event_name == 'workflow_dispatch' || needs.select-mode.outputs.mode == 'publish'
     needs: select-mode
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm run build
-      - id: pack
-        uses: changesets/action/pack@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
-        with:
-          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
-
-  publish:
-    name: Publish
-    needs: pack
-    runs-on: ubuntu-latest
     # The `npm` environment is bound into the trusted publisher config, so
-    # only this job (and this workflow) can publish. Add required reviewers
-    # to the environment for a manual approval gate before each release.
+    # only this job (and this workflow) can stage packages. Add required
+    # reviewers to the environment for an additional approval gate.
     environment: npm
     permissions:
-      contents: write # push git tags and create GitHub releases
+      contents: read
       id-token: write # npm trusted publishing (OIDC token exchange)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - id: publish
-        uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+      # `npm stage` is newer than the npm bundled with the Node 22 runner,
+      # so pin to the latest CLI.
+      - run: npm install -g npm@latest
+      - run: pnpm run build
+      - run: bash .github/scripts/stage-publish.sh
+
+  finalize:
+    name: Finalize Release
+    # Runs only on demand, after every staged package is approved on
+    # npmjs.com. Fails loudly if any version is not live yet, so a
+    # half-approved release can never be tagged or published to GitHub.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push git tags and create GitHub releases
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npm install -g npm@latest
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/finalize-release.sh
