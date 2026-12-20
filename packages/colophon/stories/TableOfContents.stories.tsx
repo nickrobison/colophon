@@ -28,3 +28,10 @@ export const Default: S = {};
 export const CustomHeading: S = {
   args: { heading: "Contents", ariaLabel: "Page sections" },
 };
+export const WithOnSelect: S = {
+  args: {
+    onSelect: (event) => {
+      event.preventDefault();
+    },
+  },
+};

@@ -429,7 +429,16 @@ export function FormsPage(): ReactElement {
           />
 
           <div className="demo-forms-layout">
-            <CphTableOfContents className="demo-forms-toc" items={tocItems} />
+            <CphTableOfContents
+              className="demo-forms-toc"
+              items={tocItems}
+              onSelect={(event, item) => {
+                // Keep the current route; scroll to the target section instead
+                // of letting the anchor navigation change the hash.
+                event.preventDefault();
+                document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
             <div className="demo-forms-specimens">
               <section className="demo-forms-specimen" id="field-anatomy">
                 <CphSectionHeading

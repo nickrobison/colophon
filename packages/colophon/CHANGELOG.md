@@ -23,5 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Collapses to a rail via the `cph-collapsible-sidebar--collapsed` root
   modifier; the trigger keeps the header, actions, and chevron, and panel
   content is hidden while collapsed.
+- `CphTableOfContents`: optional `onSelect` callback, called with the
+  click event and the item when a link is clicked. The anchor keeps its
+  `href`; a consumer can call `event.preventDefault()` to keep the current
+  route and handle the click itself (for example, scrolling to the target
+  section).
 
 [Unreleased]: https://github.com/nickrobison/colophon/compare/master...HEAD

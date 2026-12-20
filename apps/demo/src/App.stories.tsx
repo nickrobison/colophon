@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { App } from "./App";
 
@@ -29,3 +29,30 @@ export const Dashboard: S = {
 };
 
 export const CardsView: S = { name: "Dashboard / Cards view" };
+
+export const Routing: S = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const doc = canvasElement.ownerDocument;
+    const win = doc?.defaultView;
+    if (!doc || !win) {
+      throw new Error("Unable to resolve the story document window.");
+    }
+
+    // An unknown hash keeps the current route (the dashboard stays mounted).
+    win.location.hash = "field-anatomy";
+    await expect(canvas.getByText("The shape of your knowledge.")).toBeVisible();
+    await expect(canvas.queryByText("Forms for thoughtful work.")).not.toBeInTheDocument();
+
+    // A known route hash opens the Forms page.
+    win.location.hash = "forms";
+    await waitFor(() => expect(canvas.getByText("Forms for thoughtful work.")).toBeVisible());
+
+    // Clicking a table-of-contents entry scrolls within the Forms page
+    // and does not change the route.
+    await userEvent.click(canvas.getByRole("link", { name: "01 · Field anatomy" }));
+    await waitFor(() => expect(canvas.getByText("Forms for thoughtful work.")).toBeVisible());
+    expect(win.location.hash).toBe("#forms");
+    expect(doc.getElementById("field-anatomy")).not.toBeNull();
+  },
+};
