@@ -38,6 +38,15 @@ export const Default: S = {
     await expect(c.getByRole("checkbox", { name: "Search external archives" })).toBeVisible();
   },
 };
+export const Disabled: S = {
+  args: { isDisabled: true },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(
+      c.getByRole("checkbox", { name: "Resolve citations automatically" }),
+    ).toBeDisabled();
+  },
+};
 export const WithHelpAndError: S = {
   args: {
     help: "Choose what to include in discovery.",
