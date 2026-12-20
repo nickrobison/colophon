@@ -52,7 +52,7 @@ export const Routing: S = {
     // and does not change the route.
     await userEvent.click(canvas.getByRole("link", { name: "01 · Field anatomy" }));
     await waitFor(() => expect(canvas.getByText("Forms for thoughtful work.")).toBeVisible());
-    expect(win.location.hash).toBe("#forms");
-    expect(doc.getElementById("field-anatomy")).not.toBeNull();
+    await expect(win.location.hash).toBe("#forms");
+    await expect(doc.getElementById("field-anatomy")).not.toBeNull();
   },
 };

@@ -1,6 +1,6 @@
 import { CphProvider } from "@nickrobison/colophon";
 import { CphToaster } from "@nickrobison/colophon-notifications";
-import { useEffect, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 
 import { readAppearance } from "./appearance";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -26,6 +26,19 @@ function readRoute(current: Route): Route {
   return current;
 }
 
+function renderPage(route: Route): ReactElement {
+  switch (route) {
+    case "forms":
+      return <FormsPage />;
+    case "tables":
+      return <TablesPage />;
+    case "document":
+      return <DocumentPage />;
+    case "dashboard":
+      return <DashboardPage />;
+  }
+}
+
 export function App() {
   const [route, setRoute] = useState<Route>(() => readRoute("dashboard"));
   const appearance = readAppearance();
@@ -40,20 +53,9 @@ export function App() {
     };
   }, []);
 
-  const page =
-    route === "forms" ? (
-      <FormsPage />
-    ) : route === "tables" ? (
-      <TablesPage />
-    ) : route === "document" ? (
-      <DocumentPage />
-    ) : (
-      <DashboardPage />
-    );
-
   return (
     <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
-      {page}
+      {renderPage(route)}
       <CphToaster />
     </CphProvider>
   );
