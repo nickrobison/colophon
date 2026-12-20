@@ -28,7 +28,7 @@ export const Grid: S = {
         ["Ⅲ", "38,205", "+12.1%", "Relationships"],
         ["Ⅳ", "17", "3 urgent", "Open inquiries"],
       ].map(([m, v, d, l], i) => (
-        <CphSignalTile key={m} mark={m!} value={v!} delta={d!} label={l!} urgent={i === 3} />
+        <CphSignalTile key={m} mark={m!} value={v!} delta={d!} label={l!} urgent={i === 3} bare />
       ))}
     </div>
   ),

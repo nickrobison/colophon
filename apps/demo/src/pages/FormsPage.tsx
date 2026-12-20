@@ -74,9 +74,13 @@ function FieldStatesSpecimens() {
         <span className="demo-forms-state-label">Rest / L0</span>
         <CphField label="Collection" placeholder="e.g. Philosophy of science" />
       </div>
-      <div className="demo-forms-state">
+      <div className="demo-forms-state demo-forms-state--focus">
         <span className="demo-forms-state-label">Focus</span>
-        <CphField label="Researcher" defaultValue="Ada Mercer" />
+        <CphField
+          label="Researcher"
+          defaultValue="Ada Mercer"
+          inputClassName="demo-forms-focus-control"
+        />
       </div>
       <div className="demo-forms-state">
         <span className="demo-forms-state-label">Error</span>

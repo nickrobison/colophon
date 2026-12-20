@@ -131,6 +131,7 @@ function Signals() {
             value={signal.value}
             delta={signal.delta}
             label={signal.label}
+            bare
             {...(signal.urgent === undefined ? {} : { urgent: signal.urgent })}
           />
         ))}
@@ -332,6 +333,7 @@ function InquiryPanel({
               updated={row.updated}
               note={row.note}
               concepts={row.concepts}
+              {...(index === 0 ? { className: "demo-inquiry-card--featured" } : {})}
               featured={index === 0}
               expanded={expandedIds.includes(row.id)}
               onExpandedChange={(expanded) => onToggleRow(row.id, expanded)}

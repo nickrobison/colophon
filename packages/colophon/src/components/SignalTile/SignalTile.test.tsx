@@ -12,4 +12,10 @@ describe("CphSignalTile", () => {
     render(<CphSignalTile label="Open inquiries" value="17" delta="3 urgent" mark="Ⅳ" urgent />);
     expect(screen.getByText("3 urgent")).toHaveClass("cph-badge--orange");
   });
+  it("drops the tile border when bare", () => {
+    const { container } = render(
+      <CphSignalTile label="Sources indexed" value="12,483" delta="+8.4%" mark="Ⅰ" bare />,
+    );
+    expect(container.querySelector(".cph-signal")).toHaveClass("cph-signal--bare");
+  });
 });

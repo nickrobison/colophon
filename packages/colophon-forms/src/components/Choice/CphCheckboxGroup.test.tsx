@@ -135,4 +135,18 @@ describe("CphCheckboxGroup", () => {
     expect(checkbox).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByRole("alert")).toHaveTextContent("Choose an option.");
   });
+
+  it("overrides the invalid fallback label", () => {
+    render(
+      <CphCheckboxGroup
+        legend="Indexing options"
+        isInvalid
+        errorFallbackLabel="Select at least one indexing option."
+      >
+        <CphCheckbox label="Search external archives" name="archives" />
+      </CphCheckboxGroup>,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Select at least one indexing option.");
+  });
 });

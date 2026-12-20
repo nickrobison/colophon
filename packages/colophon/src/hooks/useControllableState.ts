@@ -1,22 +1,30 @@
 import { useState } from "react";
 
+interface UseControllableStateBaseOptions<T> {
+  /** Invoked with the next value on every `setValue`, in both controlled and uncontrolled usage. */
+  readonly onChange?: (next: T) => void;
+}
+
 /**
  * Options for {@link useControllableState}.
  *
  * Convention: pass `undefined` (omit the option) to mean uncontrolled; `null`
- * is a valid value only when the component's cleared state is null.
+ * is a valid value only when the component's cleared state is null. Either
+ * `value` (controlled) or `defaultValue` (uncontrolled) is required.
  */
-export interface UseControllableStateOptions<T> {
-  /**
-   * Controlled value. Omit to manage state internally, seeded from
-   * `defaultValue`.
-   */
-  readonly value?: T;
-  /** Initial value for the internal state; required when `value` is omitted. */
-  readonly defaultValue?: T;
-  /** Invoked with the next value on every `setValue`, in both controlled and uncontrolled usage. */
-  readonly onChange?: (next: T) => void;
-}
+export type UseControllableStateOptions<T> =
+  | (UseControllableStateBaseOptions<T> & {
+      /** Controlled value. When provided, the hook never mutates internal state. */
+      readonly value: T;
+      /** Optional initial value for the internal state; ignored while controlled. */
+      readonly defaultValue?: T;
+    })
+  | (UseControllableStateBaseOptions<T> & {
+      /** Omit to manage state internally, seeded from `defaultValue`. */
+      readonly value?: undefined;
+      /** Required initial value for the internal state when `value` is omitted. */
+      readonly defaultValue: T;
+    });
 
 /**
  * Return type for {@link useControllableState}.
@@ -63,6 +71,11 @@ export function useControllableState<T>(
   const { value, defaultValue, onChange } = options;
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState<T | undefined>(defaultValue);
+  if (!isControlled && defaultValue === undefined) {
+    throw new Error(
+      "useControllableState: pass `defaultValue` when `value` is omitted (uncontrolled mode).",
+    );
+  }
   // Uncontrolled usage must pass `defaultValue`, so the internal state is
   // always defined there.
   const currentValue: T = isControlled ? value : (internalValue as T);

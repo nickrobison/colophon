@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useControllableState } from "./useControllableState";
+import { useControllableState, type UseControllableStateOptions } from "./useControllableState";
 
 describe("useControllableState", () => {
   it("passes the controlled value through and setValue does not change it", () => {
@@ -44,5 +44,15 @@ describe("useControllableState", () => {
     });
     expect(onChange).toHaveBeenCalledWith(2);
     expect(result.current.value).toBe(1);
+  });
+
+  it("rejects uncontrolled usage without defaultValue", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    // @ts-expect-error -- defaultValue is required when value is omitted.
+    const options: UseControllableStateOptions<boolean> = {};
+    expect(() => renderHook(() => useControllableState<boolean>(options))).toThrow(
+      "useControllableState: pass `defaultValue` when `value` is omitted (uncontrolled mode).",
+    );
+    consoleError.mockRestore();
   });
 });

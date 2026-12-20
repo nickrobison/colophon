@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,7 +20,13 @@ const libraryCssFiles = [
 
 const libraryClasses = new Set();
 for (const file of libraryCssFiles) {
-  const css = readFileSync(file, "utf8");
+  if (!existsSync(file)) {
+    throw new Error(
+      `[colophon/no-cross-component-selector] Library stylesheet not found: ${path.relative(repoRoot, file)}`,
+    );
+  }
+  // Strip block comments so class-like tokens in comments are not collected.
+  const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   for (const match of css.matchAll(/\.([A-Za-z_][A-Za-z0-9_-]*)/g)) {
     libraryClasses.add(match[1]);
   }

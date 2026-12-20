@@ -341,6 +341,9 @@
   box-shadow: var(--cph-shadow-l1);
   padding: var(--cph-space-5);
 }
+.cph-signal--bare {
+  border: 0;
+}
 .cph-graph__lines path {
   fill: none;
   stroke: var(--cph-line-dark);

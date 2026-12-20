@@ -45,6 +45,15 @@ describe("CphInquiryCard", () => {
     render(<CphInquiryCard {...props} featured />);
     expect(document.querySelector(".cph-card--featured")).not.toBeNull();
   });
+  it("merges a custom className onto the card root", () => {
+    const { container } = render(
+      <CphInquiryCard {...props} featured className="demo-inquiry-card--featured" />,
+    );
+    expect(container.querySelector(".cph-card")).toHaveClass(
+      "cph-card--featured",
+      "demo-inquiry-card--featured",
+    );
+  });
   it("renders CASE folio, id, stage progress, updated, concepts and note action", async () => {
     const user = userEvent.setup();
     const onOpenInquiry = vi.fn();

@@ -85,6 +85,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--cph-space-8);
 }
+.demo-forms-state--focus .demo-forms-focus-control {
+  border-color: var(--cph-orange);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+}
 .demo-forms-state-label {
   display: block;
   margin-bottom: var(--cph-space-3);

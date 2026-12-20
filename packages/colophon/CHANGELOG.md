@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `CphInquiryCard`: optional `className` merged onto the card root, e.g. for
+  grid-spanning featured cards.
+- `CphSignalTile`: `bare` prop that removes the tile border for tiles placed
+  inside a hairline grid.
 - `CphButton` `row` variant: full-width list-row style (the old
   `secondary` behavior). Used by `CphInsightPanel` and cursor pagination.
 - `CphCollapsibleSidebar`: reusable collapsible sidebar/pane primitive.

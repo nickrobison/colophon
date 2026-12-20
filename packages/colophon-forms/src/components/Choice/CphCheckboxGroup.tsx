@@ -22,6 +22,11 @@ export interface CphCheckboxGroupProps extends Omit<CheckboxGroupProps, "classNa
   help?: ReactNode;
   /** Optional error text; announced as an alert and described by the group. */
   errorMessage?: ReactNode;
+  /**
+   * Fallback alert text when the group is invalid without an `errorMessage`
+   * or a validation error. Defaults to "Choose an option.".
+   */
+  errorFallbackLabel?: string;
   children: ReactNode;
   className?: string;
 }
@@ -31,6 +36,7 @@ export function CphCheckboxGroup({
   legend,
   help,
   errorMessage,
+  errorFallbackLabel = "Choose an option.",
   children,
   className = "",
   ...rest
@@ -53,7 +59,7 @@ export function CphCheckboxGroup({
           {({ validationErrors }) => (
             <span role="alert">
               <TriangleAlert size={14} aria-hidden="true" />{" "}
-              {errorMessage ?? validationErrors[0] ?? "Choose an option."}
+              {errorMessage ?? validationErrors[0] ?? errorFallbackLabel}
             </span>
           )}
         </FieldError>

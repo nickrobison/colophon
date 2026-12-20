@@ -70,6 +70,8 @@ export interface CphInquiryCardProps {
   noteEyebrow?: string;
   /** Label for the "Open full inquiry" action shown with an expanded note. Defaults to "Open full inquiry". */
   openInquiryLabel?: string;
+  /** Merge an additional class onto the card root. */
+  className?: string;
   featured?: boolean;
 }
 
@@ -108,6 +110,7 @@ export function CphInquiryCard({
   revisedLabel = "Revised",
   noteEyebrow = "Research note",
   openInquiryLabel = "Open full inquiry",
+  className = "",
   featured = false,
 }: Readonly<CphInquiryCardProps>) {
   const { value: isExpanded, setValue: setExpanded } = useControllableState<boolean>({
@@ -115,14 +118,14 @@ export function CphInquiryCard({
     ...(onExpandedChange !== undefined ? { onChange: onExpandedChange } : {}),
   });
 
-  const featuredClass = featured ? " cph-card--featured" : "";
+  const modifiers = [featured ? "cph-card--featured" : "", className].filter(Boolean).join(" ");
   const actionText = resolveInquiryCardActionLabel(actionLabel, isExpanded);
   const actionAriaLabel = typeof actionText === "string" ? actionText : undefined;
   const folioLabel =
     folio ?? (index !== undefined ? `CASE ${String(index + 1).padStart(2, "0")}` : undefined);
 
   return (
-    <article className={composeClassName("cph-card", featuredClass)}>
+    <article className={composeClassName("cph-card", modifiers)}>
       <div className="cph-card__folio">
         {folioLabel !== undefined && <span>{folioLabel}</span>}
         <CphBadge tone={resolveStageTone(stageLabel)}>{stageLabel}</CphBadge>
