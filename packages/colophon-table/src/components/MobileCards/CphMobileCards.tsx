@@ -1,9 +1,8 @@
 /** @packageDocumentation Mobile stacked card layout for table rows. */
 
+import { composeClassName } from "@nickrobison/colophon";
 import type { HTMLAttributes, ReactNode } from "react";
 import { CheckboxButton, CheckboxField } from "react-aria-components";
-
-import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphMobileCardProps {
   /** Unique identifier for the row. */
@@ -83,12 +82,7 @@ export function CphMobileCards({
   children,
   ...props
 }: Readonly<CphMobileCardsProps>) {
-  // For native elements, composeClassName may return a function (render-props callback).
-  // We need to resolve it to a string for native DOM elements.
-  const rootClassName = (() => {
-    const composed = composeClassName("cph-table__mobile-cards", className);
-    return typeof composed === "function" ? composed({ defaultClassName: undefined }) : composed;
-  })();
+  const rootClassName = composeClassName("cph-table__mobile-cards", className);
 
   return (
     <ul

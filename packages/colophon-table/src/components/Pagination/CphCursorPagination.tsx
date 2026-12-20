@@ -1,9 +1,7 @@
 /** @packageDocumentation Cursor-based pagination controls for tables. */
 
-import { CphButton } from "@nickrobison/colophon";
+import { CphButton, composeClassName } from "@nickrobison/colophon";
 import type { HTMLAttributes } from "react";
-
-import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphCursorPaginationProps extends HTMLAttributes<HTMLDivElement> {
   /** Whether a next page exists. */
@@ -39,10 +37,7 @@ export function CphCursorPagination({
   className,
   ...props
 }: Readonly<CphCursorPaginationProps>) {
-  const rootClassName = (() => {
-    const composed = composeClassName("cph-table__pagination", className);
-    return typeof composed === "function" ? composed({ defaultClassName: undefined }) : composed;
-  })();
+  const rootClassName = composeClassName("cph-table__pagination", className);
 
   return (
     <div

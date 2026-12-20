@@ -1,3 +1,4 @@
+import { composeClassName } from "@nickrobison/colophon";
 import {
   Slider,
   SliderFill,
@@ -57,7 +58,7 @@ export function CphPdfZoomSlider({
 
   return (
     <Slider
-      className={["cph-pdf-zoom-slider", className].filter(Boolean).join(" ")}
+      className={composeClassName("cph-pdf-zoom-slider", className)}
       aria-label={label}
       minValue={minPercent}
       maxValue={maxPercent}

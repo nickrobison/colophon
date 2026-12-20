@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Renamed the inquiry-specific core components to name their role explicitly:
+  `CphTable` is now `CphInquiryRegister` (row type `CphRow` -> `CphInquiryRow`,
+  props `CphTableProps` -> `CphInquiryRegisterProps`) and `CphCard` is now
+  `CphInquiryCard` (props `CphCardProps` -> `CphInquiryCardProps`). The generic
+  data table remains `CphDataTable` in `@nickrobison/colophon-table`. Update
+  imports to the new names; the exported CSS class names are unchanged.
 - `CphButton`'s `secondary` variant is now the conventional inline outline
   button (auto width, padding like `primary`, hover/press/focus states).
   The previous full-width zero-padding row style moved to the new `row`
@@ -17,11 +23,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `CphInquiryCard`: optional `className` merged onto the card root, e.g. for
+  grid-spanning featured cards.
+- `CphSignalTile`: `bare` prop that removes the tile border for tiles placed
+  inside a hairline grid.
 - `CphButton` `row` variant: full-width list-row style (the old
   `secondary` behavior). Used by `CphInsightPanel` and cursor pagination.
 - `CphCollapsibleSidebar`: reusable collapsible sidebar/pane primitive.
   Collapses to a rail via the `cph-collapsible-sidebar--collapsed` root
   modifier; the trigger keeps the header, actions, and chevron, and panel
   content is hidden while collapsed.
+- `CphTableOfContents`: optional `onSelect` callback, called with the
+  click event and the item when a link is clicked. The anchor keeps its
+  `href`; a consumer can call `event.preventDefault()` to keep the current
+  route and handle the click itself (for example, scrolling to the target
+  section).
 
 [Unreleased]: https://github.com/nickrobison/colophon/compare/master...HEAD

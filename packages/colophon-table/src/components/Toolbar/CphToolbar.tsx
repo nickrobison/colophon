@@ -1,5 +1,6 @@
 /** @packageDocumentation Table toolbar with search and filter controls. */
 
+import { composeClassName } from "@nickrobison/colophon";
 import { Search, Filter, ChevronDown, X } from "lucide-react";
 import type { HTMLAttributes, ReactNode, Key } from "react";
 import {
@@ -11,8 +12,6 @@ import {
   ListBox,
   ListBoxItem,
 } from "react-aria-components";
-
-import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphToolbarProps extends HTMLAttributes<HTMLDivElement> {
   /** Search input value. */
@@ -64,12 +63,7 @@ export function CphToolbar({
     onSearchChange?.(value);
   };
 
-  // For native elements, composeClassName may return a function (render-props callback).
-  // We need to resolve it to a string for native DOM elements.
-  const rootClassName = (() => {
-    const composed = composeClassName("cph-table__toolbar", className);
-    return typeof composed === "function" ? composed({ defaultClassName: undefined }) : composed;
-  })();
+  const rootClassName = composeClassName("cph-table__toolbar", className);
 
   return (
     <div {...props} className={rootClassName} data-cph-table="toolbar" data-testid="toolbar">

@@ -1,3 +1,4 @@
+import { composeClassName } from "@nickrobison/colophon";
 import { ChevronDown, TriangleAlert } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import {
@@ -14,7 +15,6 @@ import {
   type SelectRenderProps,
 } from "react-aria-components";
 
-import { composeClassName } from "../../utils/composeClassName";
 import type { CphFieldMarker } from "../Field/CphField";
 
 export interface CphSelectOption {

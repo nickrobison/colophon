@@ -2,17 +2,29 @@ import type {
   CphEvidenceLedgerItem,
   CphGraphNode,
   CphNavItem,
-  CphRow,
+  CphInquiryRow,
   CphTopicListItem,
 } from "@nickrobison/colophon";
 
+/**
+ * The one navigation model for the demo: one entry per demo route. The ids
+ * double as the hash route ids, so the same array can be passed to every
+ * nav surface (masthead, sidebar, bottom nav).
+ */
 export const navItems: CphNavItem[] = [
-  { id: "overview", label: "Overview", icon: "grid" },
-  { id: "explore", label: "Explore", icon: "compass" },
-  { id: "collections", label: "Collections", icon: "layers", count: 8 },
-  { id: "chronologies", label: "Chronologies", icon: "timeline" },
-  { id: "archive", label: "Archive", icon: "archive" },
+  { id: "dashboard", label: "Dashboard" },
+  { id: "forms", label: "Forms" },
+  { id: "tables", label: "Tables" },
+  { id: "document", label: "Document studio" },
 ];
+
+/**
+ * Shared nav selection handler: navigates via the hash route. The
+ * "dashboard" id maps to the empty hash (back to the dashboard route).
+ */
+export function navigateToNavItem(id: string): void {
+  window.location.hash = id === "dashboard" ? "" : id;
+}
 
 export const signals = [
   { mark: "Ⅰ", value: "12,483", delta: "+8.4%", label: "Sources indexed" },
@@ -53,7 +65,7 @@ export const evidence: CphEvidenceLedgerItem[] = [
   },
 ];
 
-export const rows: CphRow[] = [
+export const rows: CphInquiryRow[] = [
   {
     id: "KPL-041",
     inquiry: "The observable roots of civic order",

@@ -1,4 +1,5 @@
 import { useCphDensity, type CphDensity } from "../../theme/cphContext";
+import { composeClassName } from "../../utils/composeClassName";
 import {
   CphToggleButtonGroup,
   type CphToggleButtonGroupProps,
@@ -43,7 +44,7 @@ export function CphDensitySelection({
     onDensityChange?.(next);
   };
 
-  const groupClassName = ["cph-density", className].filter(Boolean).join(" ");
+  const groupClassName = composeClassName("cph-density", className);
 
   const groupProps: CphToggleButtonGroupProps<CphDensity> = {
     label,

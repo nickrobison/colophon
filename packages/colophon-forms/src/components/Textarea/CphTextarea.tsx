@@ -1,3 +1,4 @@
+import { composeClassName } from "@nickrobison/colophon";
 import { TriangleAlert } from "lucide-react";
 import type { ReactElement } from "react";
 import {
@@ -10,7 +11,6 @@ import {
   type TextFieldRenderProps,
 } from "react-aria-components";
 
-import { composeClassName } from "../../utils/composeClassName";
 import type { CphFieldMarker } from "../Field/CphField";
 
 export interface CphTextareaProps extends Omit<TextFieldProps, "children"> {

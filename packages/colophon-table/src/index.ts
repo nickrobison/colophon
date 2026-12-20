@@ -24,7 +24,6 @@ export {
   type PageSize,
 } from "./table/pageSize";
 
-export { composeClassName } from "./utils/composeClassName";
 export { toCellText } from "./table/text";
 // Registers the table config domain via module augmentation.
 export * from "./config/domains";

@@ -1,8 +1,8 @@
 ---
 name: card
-description: Use CphCard for ledger cards with expandable research notes. L1 depth, hover to L2, no nested shadows.
+description: Use CphInquiryCard for ledger cards with expandable research notes. L1 depth, hover to L2, no nested shadows.
 sources:
-  - ../../src/components/Card/Card.tsx
+  - ../../src/components/Card/CphInquiryCard.tsx
   - ../../src/foundation/tokens.css
 metadata:
   type: skill
@@ -17,8 +17,8 @@ L1 raised (hairline + shadow-l1), hover floats to L2. Detail opens on demand.
 ## Correct pattern
 
 ```tsx
-import { CphCard } from "@nickrobison/colophon";
-<CphCard
+import { CphInquiryCard } from "@nickrobison/colophon";
+<CphInquiryCard
   id="KPL-041"
   title="Civic order"
   owner="Ada Mercer"
@@ -33,3 +33,10 @@ import { CphCard } from "@nickrobison/colophon";
 
 - Do NOT nest shadows or combine heavy border + shadow + bg change (spec §5).
 - Do NOT show full note at rest; expand on toggle.
+
+## Copy overrides
+
+Every hard-coded English string has an optional prop with the current string
+as the default: `actionLabel` (a ReactNode, or a function of the expanded
+state), `metaSeparator`, `sourcesSuffix`, `revisedLabel`, `noteEyebrow`, and
+`openInquiryLabel`. Defaults keep the current output.

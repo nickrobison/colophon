@@ -2,6 +2,12 @@
 // augmentation; a plain side-effect import keeps the registry keys when
 // consumers import the package.
 export * from "./config/domains";
+export { composeClassName } from "./utils/composeClassName";
+export {
+  useControllableState,
+  type UseControllableStateOptions,
+  type UseControllableStateResult,
+} from "./hooks/useControllableState";
 export { CphProvider, type CphProviderProps } from "./theme/CphProvider";
 export { type CphDensity, type CphTheme, useCphDensity, useCphTheme } from "./theme/cphContext";
 export * from "./components/Nav/types";
@@ -30,8 +36,8 @@ export * from "./components/Alert/CphAlert";
 export * from "./components/Button/CphButton";
 export * from "./components/Icon/CphIcon";
 export * from "./components/Tooltip/CphTooltip";
-export * from "./components/Card/Card";
-export * from "./components/Table/CphTable";
+export * from "./components/Card/CphInquiryCard";
+export * from "./components/Table/CphInquiryRegister";
 export * from "./components/Search/CphSearch";
 export * from "./components/Search/CphSearchResults";
 export * from "./components/SignalTile/SignalTile";

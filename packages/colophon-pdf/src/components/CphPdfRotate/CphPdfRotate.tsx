@@ -1,5 +1,5 @@
 import { useStage, useStageState } from "@embedpdf/react";
-import { CphButton } from "@nickrobison/colophon";
+import { CphButton, composeClassName } from "@nickrobison/colophon";
 import { RotateCcw, RotateCw } from "lucide-react";
 import { useCallback, useEffect } from "react";
 
@@ -96,7 +96,7 @@ export function CphPdfRotate({
   }, [rotate, keyboardShortcuts]);
 
   return (
-    <div className={["cph-pdf-rotate", className].filter(Boolean).join(" ")}>
+    <div className={composeClassName("cph-pdf-rotate", className)}>
       <CphButton variant="nav" aria-label="Rotate counter-clockwise" onPress={() => rotate(-1)}>
         <RotateCcw size={16} aria-hidden={true} />
       </CphButton>

@@ -13,6 +13,8 @@ export interface CphSidebarProps {
   navItems: CphNavItem[];
   note?: { index: string; quote: string; caption?: string };
   profile: { initials: string; name: string; role: string };
+  /** Accessible name for the profile account options button. Defaults to "Account options". */
+  accountButtonLabel?: string;
   defaultSelectedId?: string;
   onSelect?: (id: string) => void;
   children?: ReactNode;
@@ -28,6 +30,7 @@ export function CphSidebar({
   navItems,
   note,
   profile,
+  accountButtonLabel = "Account options",
   defaultSelectedId,
   onSelect,
   children,
@@ -76,7 +79,7 @@ export function CphSidebar({
           <strong>{profile.name}</strong>
           <small>{profile.role}</small>
         </div>
-        <Button aria-label="Account options" className="cph-icon-button">
+        <Button aria-label={accountButtonLabel} className="cph-icon-button">
           <CphIcon name="chevron" size={16} />
         </Button>
       </div>

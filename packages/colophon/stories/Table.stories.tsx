@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { CphTable } from "../src/components/Table/CphTable";
-const meta: Meta<typeof CphTable> = { title: "Colophon/Table", component: CphTable };
+import { CphInquiryRegister } from "../src/components/Table/CphInquiryRegister";
+const meta: Meta<typeof CphInquiryRegister> = {
+  title: "Colophon/InquiryRegister",
+  component: CphInquiryRegister,
+};
 export default meta;
-export const Default: StoryObj<typeof CphTable> = {
+export const Default: StoryObj<typeof CphInquiryRegister> = {
   args: {
     rows: [
       {

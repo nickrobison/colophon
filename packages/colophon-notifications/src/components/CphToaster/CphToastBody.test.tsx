@@ -35,6 +35,29 @@ describe("CphToastBody", () => {
     expect(container.querySelector(".cph-toast__timer")).toBeNull();
   });
 
+  it("allows the meta separator and the duration copy to be overridden", () => {
+    const { rerender } = render(
+      <CphToastBody
+        tone="info"
+        title="Auto toast"
+        duration={5000}
+        metaSeparator=" — "
+        formatDuration={(duration) => `dismissed in ${duration}ms`}
+      />,
+    );
+    expect(screen.getByText("info — dismissed in 5000ms")).toBeVisible();
+
+    rerender(
+      <CphToastBody
+        tone="success"
+        title="Timed"
+        duration={Number.POSITIVE_INFINITY}
+        formatDuration={() => "Persistent"}
+      />,
+    );
+    expect(screen.getByText("success · Persistent")).toBeVisible();
+  });
+
   it("uses alert semantics for error toasts", () => {
     render(<CphToastBody tone="error" title="Upload failed" duration={5000} />);
     expect(screen.getByRole("alert")).toHaveTextContent("error · Closes in 5s");

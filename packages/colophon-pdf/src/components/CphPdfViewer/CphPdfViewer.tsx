@@ -15,7 +15,7 @@ import {
   type Engine,
   type EngineFactory,
 } from "@embedpdf/react";
-import { CphButton } from "@nickrobison/colophon";
+import { CphButton, composeClassName } from "@nickrobison/colophon";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { CphPdfAnnotationsProvider } from "../../pdf/annotations";
@@ -287,7 +287,7 @@ function CphPdfDocumentHost({
   );
 
   return (
-    <div ref={viewerHostRef} className={["cph-pdf-viewer", className].filter(Boolean).join(" ")}>
+    <div ref={viewerHostRef} className={composeClassName("cph-pdf-viewer", className)}>
       <p
         className={[
           "cph-pdf-viewer__status",

@@ -1,4 +1,4 @@
-import { CphButton } from "@nickrobison/colophon";
+import { CphButton, composeClassName } from "@nickrobison/colophon";
 import { Maximize, Minimize } from "lucide-react";
 import { type RefObject, useEffect, useState } from "react";
 
@@ -54,7 +54,7 @@ export function CphPdfFullscreen({ className }: Readonly<CphPdfFullscreenProps>)
   return (
     <CphButton
       variant="nav"
-      className={["cph-pdf-fullscreen", className].filter(Boolean).join(" ")}
+      className={composeClassName("cph-pdf-fullscreen", className)}
       aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
       aria-pressed={isFullscreen}
       isDisabled={!supported}

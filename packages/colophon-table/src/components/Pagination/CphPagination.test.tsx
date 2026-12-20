@@ -102,6 +102,32 @@ describe("CphPagination", () => {
     expect(screen.getByText("Page 2 of 5")).toBeVisible();
   });
 
+  it("overrides the pagination copy props", () => {
+    render(
+      <CphPagination
+        {...defaultProps}
+        totalItems={128}
+        navLabel="Pager"
+        previousLabel="Back"
+        nextLabel="Forward"
+        previousPageAriaLabel="Zurück"
+        nextPageAriaLabel="Weiter"
+        pageLabel={(currentPage, totalPages) => `Slide ${currentPage} of ${totalPages}`}
+        rowsPerPageLabel="Entries per page"
+        rowsPerPageAriaLabel="Entries"
+        rangeSeparator=" | "
+        perPageSuffix={(pageSize) => `${pageSize} each`}
+      />,
+    );
+    expect(screen.getByRole("navigation", { name: "Pager" })).toBeInTheDocument();
+    expect(screen.getByText("Back")).toBeVisible();
+    expect(screen.getByText("Forward")).toBeVisible();
+    expect(screen.getByText("Slide 2 of 5")).toBeVisible();
+    expect(screen.getByText("Entries per page:")).toBeVisible();
+    expect(screen.getByRole("button", { name: /Entries/ })).toBeInTheDocument();
+    expect(screen.getByText("13–24 of 128 | 12 each")).toBeVisible();
+  });
+
   it("applies cph-table__pagination class", () => {
     render(<CphPagination {...defaultProps} />);
     expect(screen.getByTestId("pagination")).toHaveClass("cph-table__pagination");

@@ -16,6 +16,10 @@ export interface CphInsightPanelProps {
   children: ReactNode;
   actionLabel?: string;
   brief?: string;
+  /** Label for the action while the evidence brief is open. Defaults to "Close evidence brief". */
+  briefCloseLabel?: string;
+  /** Heading for the evidence brief disclosure. Defaults to "Evidence brief". */
+  briefHeading?: string;
   /** Optional connection row, e.g. Epistemology → Political economy. */
   connection?: CphInsightConnection;
 }
@@ -27,6 +31,8 @@ export function CphInsightPanel({
   children,
   actionLabel = "Examine connections",
   brief,
+  briefCloseLabel = "Close evidence brief",
+  briefHeading = "Evidence brief",
   connection,
 }: Readonly<CphInsightPanelProps>): ReactElement {
   const [open, setOpen] = useState(false);
@@ -53,13 +59,13 @@ export function CphInsightPanel({
           aria-controls={briefId}
           onPress={() => setOpen((value) => !value)}
         >
-          <span>{open ? "Close evidence brief" : actionLabel}</span>
+          <span>{open ? briefCloseLabel : actionLabel}</span>
           <CphIcon name={open ? "chevron" : "arrow"} size={15} />
         </CphButton>
       )}
       {open && brief !== undefined && (
         <div className="cph-insight__disclosure" id={briefId}>
-          <strong>Evidence brief</strong>
+          <strong>{briefHeading}</strong>
           <p>{brief}</p>
         </div>
       )}

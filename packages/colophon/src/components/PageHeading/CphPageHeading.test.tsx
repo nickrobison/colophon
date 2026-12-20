@@ -36,6 +36,16 @@ describe("CphPageHeading", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Anatomy of a field" })).toBeVisible();
   });
 
+  it('adds the hero size modifier when size="hero"', () => {
+    const { container } = render(<CphPageHeading title="Title" size="hero" />);
+    expect(container.firstElementChild?.classList.contains("cph-page-heading--hero")).toBe(true);
+  });
+
+  it("omits the hero size modifier by default", () => {
+    const { container } = render(<CphPageHeading title="Title" />);
+    expect(container.firstElementChild?.classList.contains("cph-page-heading--hero")).toBe(false);
+  });
+
   it("merges a custom className", () => {
     const { container } = render(<CphPageHeading title="Title" className="mt-4" />);
     expect(container.firstElementChild?.classList.contains("cph-page-heading")).toBe(true);

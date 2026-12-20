@@ -142,8 +142,11 @@ from the second render-prop argument:
 label (clickable with the control and included in its accessible description)
 and `help` for a short hint rendered below the control. Both are announced via
 `aria-describedby`; neither becomes part of the checkbox name. Use
-`CphCheckboxGroup` to give related checkboxes a fieldset legend plus shared
-help or error text.
+`CphCheckboxGroup` to group related checkboxes under a group label, with
+shared help or error text and group-level `isDisabled`, `isReadOnly`, and
+invalid state. The group's `help` is its description (announced with the
+group via `aria-describedby`, not part of any checkbox's accessible name);
+use a checkbox's `description` for per-checkbox copy.
 
 ## Storybook
 

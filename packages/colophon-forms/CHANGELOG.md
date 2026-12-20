@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `CphField`: `inputClassName` merges a class onto the underlying input
+  control.
+- `CphCheckboxGroup`: `errorFallbackLabel` prop overrides the fallback alert
+  copy shown when the group is invalid without an error message.
 - `CphNumberField`: numeric input built on the react-aria-components
   `NumberField` primitive, with label/help/error wiring, `min`/`max`/`step`/
   `defaultValue` support, and opt-in custom steppers (`steppers`). Native spin

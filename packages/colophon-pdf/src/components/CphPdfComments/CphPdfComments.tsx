@@ -4,7 +4,7 @@ import {
   useComments,
   type CommentThreadView,
 } from "@embedpdf/react";
-import { CphBadge, CphButton } from "@nickrobison/colophon";
+import { CphBadge, CphButton, composeClassName } from "@nickrobison/colophon";
 import { useId, useState, type ChangeEvent, type KeyboardEvent } from "react";
 
 import { usePdfPageState } from "../../pdf/pageStateContext";
@@ -190,7 +190,7 @@ export function CphPdfComments({ page, className }: Readonly<CphPdfCommentsProps
   };
 
   return (
-    <section className={["cph-pdf-comments", className].filter(Boolean).join(" ")} data-open={open}>
+    <section className={composeClassName("cph-pdf-comments", className)} data-open={open}>
       <div className="cph-pdf-comments__header">
         <h2 className="cph-pdf-comments__title">Comments</h2>
         <CphButton

@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { composeClassName } from "../../utils/composeClassName";
+
 export interface CphPanelProps {
   heading: ReactNode;
   /** Supporting description shown beneath the heading. */
@@ -22,7 +24,7 @@ export function CphPanel({
   className = "",
 }: Readonly<CphPanelProps>): ReactElement {
   return (
-    <section className={["cph-panel", className].filter(Boolean).join(" ")}>
+    <section className={composeClassName("cph-panel", className)}>
       <div className="cph-panel__heading">
         <div className="cph-panel__heading-main">
           {heading}

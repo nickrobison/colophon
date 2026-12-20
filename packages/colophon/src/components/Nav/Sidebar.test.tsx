@@ -21,6 +21,10 @@ describe("CphSidebar", () => {
     expect(screen.getByText("Knowledge is a network.")).toBeVisible();
     expect(screen.getByText("Dr. Ada Mercer")).toBeVisible();
   });
+  it("overrides the account options button label", () => {
+    render(<CphSidebar {...base} accountButtonLabel="Account settings" />);
+    expect(screen.getByRole("button", { name: "Account settings" })).toBeVisible();
+  });
   it("selects a nav item", async () => {
     const onSelect = vi.fn();
     const user = userEvent.setup();

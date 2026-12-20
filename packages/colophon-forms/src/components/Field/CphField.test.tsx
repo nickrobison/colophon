@@ -125,4 +125,13 @@ describe("CphField", () => {
     expect(callback).toHaveBeenCalled();
     expect(container.querySelector(".cph-field")).toHaveClass("is-good");
   });
+
+  it("merges inputClassName onto the input control", () => {
+    render(<CphField label="Test" inputClassName="custom-control" />);
+
+    expect(screen.getByRole("textbox", { name: "Test" })).toHaveClass(
+      "cph-field__control",
+      "custom-control",
+    );
+  });
 });

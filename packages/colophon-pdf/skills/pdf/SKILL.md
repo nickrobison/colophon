@@ -3,6 +3,7 @@ name: pdf
 description: Use CphPdfViewer for PDF documents; compose CphPdfStage, toolbar, outline, thumbnails, comments around it; persist annotations through the adapter.
 sources:
   - ../../src/components/CphPdfViewer/CphPdfViewer.tsx
+  - ../../src/components/CphPdfWorkspace/CphPdfWorkspace.tsx
   - ../../src/components/CphPdfStage/CphPdfStage.tsx
   - ../../src/pdf/annotations.tsx
   - ../../src/pdf/inMemoryAdapter.ts
@@ -17,6 +18,21 @@ metadata:
 
 `CphPdfViewer` owns the EmbedPDF engine, the default plugin set, and document
 state. Consumers compose panels around the stage.
+
+## CphPdfWorkspace placement
+
+`CphPdfWorkspace` is a generic three-pane studio layout that ships in
+`colophon-pdf`. Using it requires the `colophon-pdf` dependency (and
+therefore the PDF viewer). The layout has four labelled regions:
+
+- Rail: `aside` landmark (role `complementary`), default accessible name
+  `Document navigation`.
+- Toolbar: `div` with `role="toolbar"`, default accessible name
+  `Document toolbar`.
+- Stage: `section` landmark (role `region`), default accessible name
+  `Document stage`.
+- Comments: `aside` landmark (role `complementary`), default accessible
+  name `Comments`.
 
 ## Correct pattern
 

@@ -84,6 +84,32 @@ import {
 The reference composition lives in Storybook at
 `Colophon PDF/Kepler` (`@storybook` story `Kepler`).
 
+## CphPdfWorkspace placement
+
+`CphPdfWorkspace` is a generic three-pane studio layout: a masthead slot, a
+rail (thumbnails and/or outline panels), a main column (toolbar above the
+stage), and a comments panel. It is exported from
+`@nickrobison/colophon-pdf`, not from `@nickrobison/colophon`, so using it
+requires the `colophon-pdf` dependency — and therefore the PDF viewer (the
+EmbedPDF engine) — even though the layout itself is viewer-agnostic. Moving
+the layout to core is a possible follow-up.
+
+Each region is labelled; the labels default as follows and can be overridden
+with the `railLabel`, `toolbarLabel`, `stageLabel`, and `commentsLabel` props:
+
+- Rail: `aside` landmark (role `complementary`), default accessible name
+  `Document navigation`.
+- Toolbar: `div` with `role="toolbar"`, default accessible name
+  `Document toolbar`.
+- Stage: `section` landmark (role `region`), default accessible name
+  `Document stage`.
+- Comments: `aside` landmark (role `complementary`), default accessible
+  name `Comments`.
+
+The rail renders when the `thumbnails` or `outline` slot is supplied, the
+toolbar when the `toolbar` slot is supplied, and comments when the `comments`
+slot is supplied.
+
 ## Persistence adapter
 
 Annotations are owned by `CphPdfAnnotationsProvider`, which the viewer mounts
@@ -167,21 +193,22 @@ the stage stays the source of truth. `minZoom`/`maxZoom` (defaults `0.75` and
 
 ## Components
 
-| Component           | Purpose                                           |
-| ------------------- | ------------------------------------------------- |
-| `CphPdfViewer`      | Document shell: engine, plugins, providers.       |
-| `CphPdfStage`       | Page canvas; `annotationLayer`, `search` toggles. |
-| `CphPdfToolGroup`   | Read / Highlight / Comment tool switching.        |
-| `CphPdfSearch`      | Query, debounce, hits → results, jump.            |
-| `CphPdfZoom`        | Out / in / level readout with bounds.             |
-| `CphPdfZoomSlider`  | Discrete slider with a hover/drag level bubble.   |
-| `CphPdfDensity`     | Comfortable / compact / dense.                    |
-| `CphPdfThemeToggle` | Light / dark.                                     |
-| `CphPdfPageNav`     | Previous / next + live indicator.                 |
-| `CphPdfOutline`     | Document outline tree.                            |
-| `CphPdfThumbnails`  | Page-thumbnail rail; click → jump.                |
-| `CphPdfComments`    | Collapsible per-page comment threads.             |
-| `CphPdfSaveState`   | Polite live region: saved / unsaved.              |
+| Component           | Purpose                                                                      |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `CphPdfViewer`      | Document shell: engine, plugins, providers.                                  |
+| `CphPdfStage`       | Page canvas; `annotationLayer`, `search` toggles.                            |
+| `CphPdfToolGroup`   | Read / Highlight / Comment tool switching.                                   |
+| `CphPdfSearch`      | Query, debounce, hits → results, jump.                                       |
+| `CphPdfZoom`        | Out / in / level readout with bounds.                                        |
+| `CphPdfZoomSlider`  | Discrete slider with a hover/drag level bubble.                              |
+| `CphPdfDensity`     | Comfortable / compact / dense.                                               |
+| `CphPdfThemeToggle` | Light / dark.                                                                |
+| `CphPdfPageNav`     | Previous / next + live indicator.                                            |
+| `CphPdfOutline`     | Document outline tree.                                                       |
+| `CphPdfThumbnails`  | Page-thumbnail rail; click → jump.                                           |
+| `CphPdfComments`    | Collapsible per-page comment threads.                                        |
+| `CphPdfWorkspace`   | Generic three-pane studio layout (masthead, rail, toolbar, stage, comments). |
+| `CphPdfSaveState`   | Polite live region: saved / unsaved.                                         |
 
 ## Scripts
 

@@ -1,3 +1,4 @@
+import { composeClassName } from "@nickrobison/colophon";
 import type { ReactElement, ReactNode } from "react";
 import {
   Tab,
@@ -8,8 +9,6 @@ import {
   type Key,
   type TabsRenderProps,
 } from "react-aria-components";
-
-import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphTabItem {
   /** Stable identifier shared by the tab and its panel. */
