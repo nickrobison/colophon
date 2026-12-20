@@ -21,6 +21,13 @@ export default defineConfig(({ command }) => ({
         replacement: path.join(pkg, "src/components.css"),
       },
       {
+        find: "@nickrobison/colophon-forms/components.css",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "../../packages/colophon-forms/src/components.css",
+        ),
+      },
+      {
         find: "@nickrobison/colophon-forms",
         replacement: path.resolve(
           import.meta.dirname,

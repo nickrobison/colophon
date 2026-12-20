@@ -1,15 +1,20 @@
 import { CphProvider } from "@nickrobison/colophon";
+import type { Preview } from "@storybook/react";
 
 // oxlint-disable-next-line import/no-unassigned-import
 import "../src/styles";
-import type { Preview } from "@storybook/react";
+import { readAppearance } from "../src/appearance";
+
 const preview: Preview = {
   decorators: [
-    (Story) => (
-      <CphProvider>
-        <Story />
-      </CphProvider>
-    ),
+    (Story) => {
+      const appearance = readAppearance();
+      return (
+        <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
+          <Story />
+        </CphProvider>
+      );
+    },
   ],
   parameters: {
     layout: "fullscreen",

@@ -1,6 +1,6 @@
 /** @packageDocumentation Demo document studio page matching the Figma document specimen. */
 
-import { CphButton, CphMasthead, CphProvider } from "@nickrobison/colophon";
+import { CphButton, CphMasthead } from "@nickrobison/colophon";
 import {
   CphPdfComments,
   CphPdfDensity,
@@ -19,7 +19,7 @@ import {
 } from "@nickrobison/colophon-pdf";
 import type { ReactElement } from "react";
 
-import { readAppearance } from "../appearance";
+import { navItems, navigateToNavItem } from "../data";
 
 const SAMPLE_PDF = "/the-shape-of-knowledge.pdf";
 
@@ -34,11 +34,11 @@ function DocumentStudio(): ReactElement {
           mark: "K",
           name: "Kepler",
           subtitle: "Document studio",
-          onPress: () => {
-            window.location.hash = "";
-          },
+          onPress: () => navigateToNavItem("dashboard"),
         }}
-        navItems={[]}
+        navItems={navItems}
+        selectedId="document"
+        onSelect={navigateToNavItem}
         actions={
           <>
             <div className="demo-document-title">
@@ -79,15 +79,11 @@ function DocumentStudio(): ReactElement {
 }
 
 export function DocumentPage(): ReactElement {
-  const appearance = readAppearance();
-
   return (
-    <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
-      <div className="demo-document-page">
-        <CphPdfViewer source={SAMPLE_PDF} className="demo-document-viewer">
-          <DocumentStudio />
-        </CphPdfViewer>
-      </div>
-    </CphProvider>
+    <div className="demo-document-page">
+      <CphPdfViewer source={SAMPLE_PDF} className="demo-document-viewer">
+        <DocumentStudio />
+      </CphPdfViewer>
+    </div>
   );
 }

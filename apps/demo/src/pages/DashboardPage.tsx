@@ -11,7 +11,6 @@ import {
   CphLegend,
   CphPageHeading,
   CphPanel,
-  CphProvider,
   CphSearch,
   CphSignalTile,
   CphSyncStatus,
@@ -21,7 +20,6 @@ import {
 } from "@nickrobison/colophon";
 import {
   CphNotificationCenter,
-  CphToaster,
   CphToastBody,
   notify,
   recordNotification,
@@ -29,8 +27,16 @@ import {
 } from "@nickrobison/colophon-notifications";
 import { useEffect, useState } from "react";
 
-import { readAppearance } from "../appearance";
-import { evidence, graphEdges, graphNodes, navItems, rows, signals, topics } from "../data";
+import {
+  evidence,
+  graphEdges,
+  graphNodes,
+  navItems,
+  navigateToNavItem,
+  rows,
+  signals,
+  topics,
+} from "../data";
 
 const PERIODS = ["30 days", "Quarter", "All time"] as const;
 type Period = (typeof PERIODS)[number];
@@ -411,7 +417,6 @@ function NotificationLab({
 }
 
 export function DashboardPage() {
-  const appearance = readAppearance();
   const [period, setPeriod] = useState<Period>("All time");
   const [expandedIds, setExpandedIds] = useState<string[]>(["KPL-041"]);
   const [inquiryView, setInquiryView] = useState<"cards" | "table">(readInquiryView);
@@ -436,113 +441,91 @@ export function DashboardPage() {
   };
 
   return (
-    <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
-      <CphAppShell
-        sidebar={{
-          brand: { mark: "K", name: "Kepler", subtitle: "Knowledge Systems" },
-          sectionTitle: "Workspace",
-          navItems,
-          note: {
-            index: "Nº 04",
-            quote: "Knowledge is a network, not a filing cabinet.",
-            caption: "Current research principle",
-          },
-          profile: { initials: "AM", name: "Dr. Ada Mercer", role: "Research Fellow" },
-          defaultSelectedId: "overview",
-        }}
-        bottomNav={{ items: navItems }}
-        topBarLeading={
-          <CphSearch
-            variant="trigger"
-            triggerLabel="Search concepts, sources, and people"
-            shortcut="⌘ K"
-            onSubmit={(value) => {
-              const query = value.trim();
-              notify.info(query === "" ? "Enter a search query" : `Searching for “${query}”`, {
-                description:
-                  query === ""
-                    ? "Search concepts, sources, or people in the research corpus."
-                    : "Searching the research corpus.",
-                body: CphToastBody,
-              });
-            }}
-          />
-        }
-        topBarActions={
-          <>
-            <CphSyncStatus className="demo-dashboard-sync" tone="positive">
-              Index synced 4m ago
-            </CphSyncStatus>
-            <CphDensityToggle />
-            <CphThemeToggle />
-            <CphNotificationCenter>
-              <NotificationLab mode={notificationMode} onModeChange={setNotificationMode} />
-            </CphNotificationCenter>
-            <CphToaster />
-            <CphButton
-              variant="secondary"
-              onPress={() => {
-                window.location.hash = "forms";
-              }}
-            >
-              <CphIcon name="book" size={16} />
-              <span>Form system</span>
-            </CphButton>
-            <CphButton
-              variant="secondary"
-              onPress={() => {
-                window.location.hash = "tables";
-              }}
-            >
-              <CphIcon name="list" size={16} />
-              <span>Data tables</span>
-            </CphButton>
-            <CphButton
-              variant="secondary"
-              onPress={() => {
-                window.location.hash = "document";
-              }}
-            >
-              <CphIcon name="book" size={16} />
-              <span>Document studio</span>
-            </CphButton>
-            <CphButton
-              variant="primary"
-              onPress={() => {
-                window.location.hash = "forms";
-              }}
-            >
-              <span className="demo-btn__full">New inquiry</span>
-              <CphIcon name="arrow" size={16} />
-            </CphButton>
-          </>
-        }
-      >
-        <PageHeading period={period} onPeriodChange={setPeriod} />
-        <Signals />
-        <div className="cph-dashboard-grid">
-          <GraphPanel />
-          <CphInsightPanel
-            title="An emerging connection"
-            actionLabel="Examine 24 connections"
-            brief="16 citations share vocabulary around order, utility, and observable cause."
-            connection={{ from: "Epistemology", to: "Political economy" }}
-          >
-            <p>
-              References to <em>natural order</em> increasingly bridge your work on Enlightenment
-              epistemology and early political economy.
-            </p>
-          </CphInsightPanel>
-          <TopicsPanel />
-          <EvidencePanel />
-          <InquiryPanel
-            expandedIds={expandedIds}
-            onToggleRow={handleToggleRow}
-            view={inquiryView}
-            onViewChange={setInquiryView}
-          />
-        </div>
-      </CphAppShell>
-    </CphProvider>
+    <CphAppShell
+      sidebar={{
+        brand: { mark: "K", name: "Kepler", subtitle: "Knowledge Systems" },
+        sectionTitle: "Workspace",
+        navItems,
+        note: {
+          index: "Nº 04",
+          quote: "Knowledge is a network, not a filing cabinet.",
+          caption: "Current research principle",
+        },
+        profile: { initials: "AM", name: "Dr. Ada Mercer", role: "Research Fellow" },
+        defaultSelectedId: "dashboard",
+        onSelect: navigateToNavItem,
+      }}
+      bottomNav={{ items: navItems, selectedId: "dashboard", onSelect: navigateToNavItem }}
+      topBarLeading={
+        <CphSearch
+          variant="trigger"
+          triggerLabel="Search concepts, sources, and people"
+          shortcut="⌘ K"
+          onSubmit={(value) => {
+            const query = value.trim();
+            notify.info(query === "" ? "Enter a search query" : `Searching for “${query}”`, {
+              description:
+                query === ""
+                  ? "Search concepts, sources, or people in the research corpus."
+                  : "Searching the research corpus.",
+              body: CphToastBody,
+            });
+          }}
+        />
+      }
+      topBarActions={
+        <>
+          <CphSyncStatus className="demo-dashboard-sync" tone="positive">
+            Index synced 4m ago
+          </CphSyncStatus>
+          <CphDensityToggle />
+          <CphThemeToggle />
+          <CphNotificationCenter>
+            <NotificationLab mode={notificationMode} onModeChange={setNotificationMode} />
+          </CphNotificationCenter>
+          <CphButton variant="secondary" onPress={() => navigateToNavItem("forms")}>
+            <CphIcon name="book" size={16} />
+            <span>Form system</span>
+          </CphButton>
+          <CphButton variant="secondary" onPress={() => navigateToNavItem("tables")}>
+            <CphIcon name="list" size={16} />
+            <span>Data tables</span>
+          </CphButton>
+          <CphButton variant="secondary" onPress={() => navigateToNavItem("document")}>
+            <CphIcon name="book" size={16} />
+            <span>Document studio</span>
+          </CphButton>
+          <CphButton variant="primary" onPress={() => navigateToNavItem("forms")}>
+            <span className="demo-btn__full">New inquiry</span>
+            <CphIcon name="arrow" size={16} />
+          </CphButton>
+        </>
+      }
+    >
+      <PageHeading period={period} onPeriodChange={setPeriod} />
+      <Signals />
+      <div className="cph-dashboard-grid">
+        <GraphPanel />
+        <CphInsightPanel
+          title="An emerging connection"
+          actionLabel="Examine 24 connections"
+          brief="16 citations share vocabulary around order, utility, and observable cause."
+          connection={{ from: "Epistemology", to: "Political economy" }}
+        >
+          <p>
+            References to <em>natural order</em> increasingly bridge your work on Enlightenment
+            epistemology and early political economy.
+          </p>
+        </CphInsightPanel>
+        <TopicsPanel />
+        <EvidencePanel />
+        <InquiryPanel
+          expandedIds={expandedIds}
+          onToggleRow={handleToggleRow}
+          view={inquiryView}
+          onViewChange={setInquiryView}
+        />
+      </div>
+    </CphAppShell>
   );
 }

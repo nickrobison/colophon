@@ -7,7 +7,6 @@ import {
   CphIcon,
   CphMasthead,
   CphPageHeading,
-  CphProvider,
   CphSectionHeading,
   CphThemeToggle,
   CphToggleButtonGroup,
@@ -46,7 +45,7 @@ import {
 } from "@tanstack/react-table";
 import { Fragment, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
-import { readAppearance } from "../appearance";
+import { navItems, navigateToNavItem } from "../data";
 import { collections, sources, type Source, type SourceStatus } from "../tablesData";
 
 const PAGE_SIZE_BY_DENSITY: Record<CphDensity, PageSize> = {
@@ -230,7 +229,6 @@ function SourceDetails({ source }: Readonly<{ source: Source }>): ReactElement {
 }
 
 export function TablesPage(): ReactElement {
-  const [appearance] = useState(readAppearance);
   const [density, setDensity] = useState<CphDensity>("compact");
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([{ id: "title", desc: false }]);
@@ -537,268 +535,259 @@ export function TablesPage(): ReactElement {
   const statusHint = isMobile ? {} : { hint: "Click a heading to sort · a source to unfold" };
 
   return (
-    <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
-      <CphTableDensityProvider density={density}>
-        <div className="demo-tables-page">
-          <CphMasthead
-            brand={{ mark: "K", name: "Kepler", subtitle: "Knowledge Systems", href: "#" }}
-            navItems={[
-              { id: "dashboard", label: "Dashboard" },
-              { id: "forms", label: "Forms" },
-              { id: "tables", label: "Data tables" },
-            ]}
-            navLabel="Design system pages"
-            selectedId="tables"
-            onSelect={(id) => {
-              if (id === "dashboard") window.location.hash = "";
-              else if (id === "forms") window.location.hash = "forms";
-            }}
+    <CphTableDensityProvider density={density}>
+      <div className="demo-tables-page">
+        <CphMasthead
+          brand={{ mark: "K", name: "Kepler", subtitle: "Knowledge Systems", href: "#" }}
+          navItems={navItems}
+          navLabel="Design system pages"
+          selectedId="tables"
+          onSelect={navigateToNavItem}
+          actions={
+            <>
+              <span className="demo-tables-meta">
+                Colophon <span className="demo-tables-version">v.1.0</span>
+              </span>
+              <CphThemeToggle />
+            </>
+          }
+        />
+
+        <main className="demo-tables-main">
+          <CphPageHeading
+            className="demo-tables-hero"
+            size="hero"
+            eyebrow="Colophon / Component library 03"
+            title="A closer reading."
+            description="Many sources. One considered view. A table system for finding the signal between the lines."
             actions={
-              <>
-                <span className="demo-tables-meta">
-                  Colophon <span className="demo-tables-version">v.1.0</span>
-                </span>
-                <CphThemeToggle />
-              </>
+              <div className="demo-tables-hero-note">
+                <span className="demo-tables-meta">The data table</span>
+                <p>
+                  Built for comparison,
+                  <br />
+                  <em>not decoration.</em>
+                </p>
+                <span className="demo-tables-meta">L0 surface · 200ms motion</span>
+              </div>
             }
           />
 
-          <main className="demo-tables-main">
-            <CphPageHeading
-              className="demo-tables-hero"
-              size="hero"
-              eyebrow="Colophon / Component library 03"
-              title="A closer reading."
-              description="Many sources. One considered view. A table system for finding the signal between the lines."
-              actions={
-                <div className="demo-tables-hero-note">
-                  <span className="demo-tables-meta">The data table</span>
-                  <p>
-                    Built for comparison,
-                    <br />
-                    <em>not decoration.</em>
-                  </p>
-                  <span className="demo-tables-meta">L0 surface · 200ms motion</span>
+          <section aria-labelledby="register-heading" className="demo-tables-register">
+            <CphSectionHeading
+              index="01 / Interactive specimen"
+              title={
+                <span id="register-heading">
+                  Source register <span className="demo-tables-count">128</span>
+                </span>
+              }
+              description="A working index of the ideas behind your knowledge graph."
+              meta={
+                <div className="demo-tables-density">
+                  <span className="demo-tables-meta">Row density</span>
+                  <CphToggleButtonGroup<CphDensity>
+                    label="Table row density"
+                    value={density}
+                    onChange={handleDensityChange}
+                    className="demo-tables-density__group"
+                    options={[
+                      {
+                        value: "comfortable",
+                        label: "Comfortable",
+                        className: "demo-tables-density__option",
+                      },
+                      {
+                        value: "compact",
+                        label: "Compact",
+                        className: "demo-tables-density__option",
+                      },
+                      {
+                        value: "dense",
+                        label: "Dense",
+                        className: "demo-tables-density__option",
+                      },
+                    ]}
+                  />
                 </div>
               }
             />
 
-            <section aria-labelledby="register-heading" className="demo-tables-register">
-              <CphSectionHeading
-                index="01 / Interactive specimen"
-                title={
-                  <span id="register-heading">
-                    Source register <span className="demo-tables-count">128</span>
-                  </span>
-                }
-                description="A working index of the ideas behind your knowledge graph."
-                meta={
-                  <div className="demo-tables-density">
-                    <span className="demo-tables-meta">Row density</span>
-                    <CphToggleButtonGroup<CphDensity>
-                      label="Table row density"
-                      value={density}
-                      onChange={handleDensityChange}
-                      className="demo-tables-density__group"
-                      options={[
-                        {
-                          value: "comfortable",
-                          label: "Comfortable",
-                          className: "demo-tables-density__option",
-                        },
-                        {
-                          value: "compact",
-                          label: "Compact",
-                          className: "demo-tables-density__option",
-                        },
-                        {
-                          value: "dense",
-                          label: "Dense",
-                          className: "demo-tables-density__option",
-                        },
-                      ]}
-                    />
-                  </div>
-                }
-              />
+            <CphToolbar
+              className="demo-tables-toolbar"
+              searchValue={search}
+              onSearchChange={(value) => updateFilters(value, statusFilter, collectionFilter)}
+              searchPlaceholder="Search title, author, or source ID…"
+              filters={isMobile ? [] : toolbarFilters}
+              actions={
+                <>
+                  <CphButton
+                    variant="text"
+                    aria-pressed={showTotals}
+                    onPress={() => setShowTotals((value) => !value)}
+                  >
+                    <span aria-hidden="true">∑</span> Summary
+                  </CphButton>
+                  <CphButton variant="text" onPress={reload} isDisabled={loading}>
+                    <CphIcon name="arrow" size={14} />
+                    <span>Reload</span>
+                  </CphButton>
+                </>
+              }
+            />
 
-              <CphToolbar
-                className="demo-tables-toolbar"
-                searchValue={search}
-                onSearchChange={(value) => updateFilters(value, statusFilter, collectionFilter)}
-                searchPlaceholder="Search title, author, or source ID…"
-                filters={isMobile ? [] : toolbarFilters}
-                actions={
-                  <>
-                    <CphButton
-                      variant="text"
-                      aria-pressed={showTotals}
-                      onPress={() => setShowTotals((value) => !value)}
-                    >
-                      <span aria-hidden="true">∑</span> Summary
-                    </CphButton>
-                    <CphButton variant="text" onPress={reload} isDisabled={loading}>
-                      <CphIcon name="arrow" size={14} />
-                      <span>Reload</span>
-                    </CphButton>
-                  </>
-                }
-              />
+            <CphTableStatus
+              count={filteredCount}
+              total={sources.length}
+              selectedCount={selectedCount}
+              hasFilters={hasFilter}
+              isLoading={loading}
+              itemSingular="source"
+              itemPlural="sources"
+              loadingLabel="Loading sources…"
+              onClearFilters={clearFilters}
+              onClearSelection={() => setRowSelection({})}
+              {...statusHint}
+            />
 
-              <CphTableStatus
-                count={filteredCount}
-                total={sources.length}
-                selectedCount={selectedCount}
-                hasFilters={hasFilter}
-                isLoading={loading}
-                itemSingular="source"
-                itemPlural="sources"
-                loadingLabel="Loading sources…"
-                onClearFilters={clearFilters}
-                onClearSelection={() => setRowSelection({})}
-                {...statusHint}
-              />
-
-              {!isMobile && (
-                <CphDataTable
-                  table={table}
-                  tableLabel="Research source register"
-                  showSummary={showTotals}
-                  summaryLabel={({ filteredCount: count }) => `Total ${count} sources`}
-                  className="demo-tables-data-table"
-                >
-                  <CphTableHead
-                    table={table}
-                    selectAll={{
-                      columnId: "title",
-                      checked: allSelected,
-                      indeterminate: someSelected,
-                      onChange: toggleSelectAll,
-                    }}
-                  />
-                  {tableBody}
-                </CphDataTable>
-              )}
-
-              {isMobile && (
-                <CphMobileCards
-                  className="demo-tables-mobile-cards"
-                  rows={visibleRows.map((row) => ({
-                    id: row.original.id,
-                    isSelected: row.getIsSelected(),
-                    content: <SourceDetails source={row.original} />,
-                  }))}
-                  onSelectionChange={(id, selected) => {
-                    setRowSelection((current) => {
-                      const next = { ...current };
-                      if (selected) next[id] = true;
-                      else delete next[id];
-                      return next;
-                    });
-                  }}
-                />
-              )}
-
-              {paginationControl}
-            </section>
-
-            <section className="demo-tables-principles" aria-label="Table design principles">
-              <div>
-                <span className="demo-tables-meta">I / Rhythm</span>
-                <h3>Density, without noise.</h3>
-                <p>44, 36, or 28px rows. The type stays legible; the space does the work.</p>
-              </div>
-              <div>
-                <span className="demo-tables-meta">II / Orientation</span>
-                <h3>Keep the subject in view.</h3>
-                <p>The source stays pinned. Hairline rules carry the eye across the ledger.</p>
-              </div>
-              <div>
-                <span className="demo-tables-meta">III / Context</span>
-                <h3>Detail, on your terms.</h3>
-                <p>Unfold one source at a time. Totals appear only when you ask for them.</p>
-              </div>
-            </section>
-            <footer className="demo-tables-footer">
-              <span>Kepler Knowledge Systems</span>
-              <span>Colophon · Data tables / 03</span>
-              <span>Sample research corpus · June 2025</span>
-            </footer>
-          </main>
-
-          {isMobile && (
-            <div className="demo-tables-mobile-controls">
-              <CphSortFilterSheet
-                trigger={
-                  <button type="button" className="demo-tables-mobile-trigger">
-                    Sort &amp; filter{hasFilter ? " · Active" : ""}
-                  </button>
-                }
-                title="Refine the register"
-                actions={
-                  <>
-                    <CphButton variant="text" onPress={clearFilters}>
-                      Reset filters
-                    </CphButton>
-                    <CphButton variant="primary" slot="close">
-                      Show {filteredCount} sources
-                    </CphButton>
-                  </>
-                }
+            {!isMobile && (
+              <CphDataTable
+                table={table}
+                tableLabel="Research source register"
+                showSummary={showTotals}
+                summaryLabel={({ filteredCount: count }) => `Total ${count} sources`}
+                className="demo-tables-data-table"
               >
-                <CphSelect
-                  label="Sort by"
-                  options={columnLabels.map((column) => ({
-                    value: column.id,
-                    label: column.label,
-                  }))}
-                  value={sortKey}
-                  onChange={(key) => {
-                    if (typeof key === "string") {
-                      handleSortingChange([{ id: key, desc: sortDirection === "desc" }]);
-                    }
+                <CphTableHead
+                  table={table}
+                  selectAll={{
+                    columnId: "title",
+                    checked: allSelected,
+                    indeterminate: someSelected,
+                    onChange: toggleSelectAll,
                   }}
                 />
-                <CphSelect
-                  label="Direction"
-                  options={[
-                    { value: "asc", label: "Ascending" },
-                    { value: "desc", label: "Descending" },
-                  ]}
-                  value={sortDirection}
-                  onChange={(key) => {
-                    if (typeof key === "string") {
-                      handleSortingChange([{ id: sortKey, desc: key === "desc" }]);
-                    }
-                  }}
-                />
-                <CphSelect
-                  label="Status"
-                  options={[
-                    { value: ALL_FILTERS, label: "All statuses" },
-                    ...STATUS_VALUES.map((item) => ({ value: item, label: item })),
-                  ]}
-                  value={statusFilter}
-                  onChange={(key) => {
-                    if (typeof key === "string") updateFilters(search, key, collectionFilter);
-                  }}
-                />
-                <CphSelect
-                  label="Collection"
-                  options={[
-                    { value: ALL_FILTERS, label: "All collections" },
-                    ...collections.map((item) => ({ value: item, label: item })),
-                  ]}
-                  value={collectionFilter}
-                  onChange={(key) => {
-                    if (typeof key === "string") updateFilters(search, statusFilter, key);
-                  }}
-                />
-              </CphSortFilterSheet>
+                {tableBody}
+              </CphDataTable>
+            )}
+
+            {isMobile && (
+              <CphMobileCards
+                className="demo-tables-mobile-cards"
+                rows={visibleRows.map((row) => ({
+                  id: row.original.id,
+                  isSelected: row.getIsSelected(),
+                  content: <SourceDetails source={row.original} />,
+                }))}
+                onSelectionChange={(id, selected) => {
+                  setRowSelection((current) => {
+                    const next = { ...current };
+                    if (selected) next[id] = true;
+                    else delete next[id];
+                    return next;
+                  });
+                }}
+              />
+            )}
+
+            {paginationControl}
+          </section>
+
+          <section className="demo-tables-principles" aria-label="Table design principles">
+            <div>
+              <span className="demo-tables-meta">I / Rhythm</span>
+              <h3>Density, without noise.</h3>
+              <p>44, 36, or 28px rows. The type stays legible; the space does the work.</p>
             </div>
-          )}
-        </div>
-      </CphTableDensityProvider>
-    </CphProvider>
+            <div>
+              <span className="demo-tables-meta">II / Orientation</span>
+              <h3>Keep the subject in view.</h3>
+              <p>The source stays pinned. Hairline rules carry the eye across the ledger.</p>
+            </div>
+            <div>
+              <span className="demo-tables-meta">III / Context</span>
+              <h3>Detail, on your terms.</h3>
+              <p>Unfold one source at a time. Totals appear only when you ask for them.</p>
+            </div>
+          </section>
+          <footer className="demo-tables-footer">
+            <span>Kepler Knowledge Systems</span>
+            <span>Colophon · Data tables / 03</span>
+            <span>Sample research corpus · June 2025</span>
+          </footer>
+        </main>
+
+        {isMobile && (
+          <div className="demo-tables-mobile-controls">
+            <CphSortFilterSheet
+              trigger={
+                <button type="button" className="demo-tables-mobile-trigger">
+                  Sort &amp; filter{hasFilter ? " · Active" : ""}
+                </button>
+              }
+              title="Refine the register"
+              actions={
+                <>
+                  <CphButton variant="text" onPress={clearFilters}>
+                    Reset filters
+                  </CphButton>
+                  <CphButton variant="primary" slot="close">
+                    Show {filteredCount} sources
+                  </CphButton>
+                </>
+              }
+            >
+              <CphSelect
+                label="Sort by"
+                options={columnLabels.map((column) => ({
+                  value: column.id,
+                  label: column.label,
+                }))}
+                value={sortKey}
+                onChange={(key) => {
+                  if (typeof key === "string") {
+                    handleSortingChange([{ id: key, desc: sortDirection === "desc" }]);
+                  }
+                }}
+              />
+              <CphSelect
+                label="Direction"
+                options={[
+                  { value: "asc", label: "Ascending" },
+                  { value: "desc", label: "Descending" },
+                ]}
+                value={sortDirection}
+                onChange={(key) => {
+                  if (typeof key === "string") {
+                    handleSortingChange([{ id: sortKey, desc: key === "desc" }]);
+                  }
+                }}
+              />
+              <CphSelect
+                label="Status"
+                options={[
+                  { value: ALL_FILTERS, label: "All statuses" },
+                  ...STATUS_VALUES.map((item) => ({ value: item, label: item })),
+                ]}
+                value={statusFilter}
+                onChange={(key) => {
+                  if (typeof key === "string") updateFilters(search, key, collectionFilter);
+                }}
+              />
+              <CphSelect
+                label="Collection"
+                options={[
+                  { value: ALL_FILTERS, label: "All collections" },
+                  ...collections.map((item) => ({ value: item, label: item })),
+                ]}
+                value={collectionFilter}
+                onChange={(key) => {
+                  if (typeof key === "string") updateFilters(search, statusFilter, key);
+                }}
+              />
+            </CphSortFilterSheet>
+          </div>
+        )}
+      </div>
+    </CphTableDensityProvider>
   );
 }

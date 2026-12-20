@@ -4,7 +4,6 @@ import {
   CphDensityToggle,
   CphMasthead,
   CphPageHeading,
-  CphProvider,
   CphSectionHeading,
   CphTableOfContents,
   CphThemeToggle,
@@ -30,7 +29,7 @@ import {
 import { Check } from "lucide-react";
 import { useState, type ReactElement } from "react";
 
-import { readAppearance } from "../appearance";
+import { navItems, navigateToNavItem } from "../data";
 import {
   inquiryDefaults,
   inquirySteps,
@@ -42,13 +41,6 @@ import {
   type InquiryValues,
   type Preferences,
 } from "../formFixtures";
-
-const navItems = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "forms", label: "Forms" },
-  { id: "tables", label: "Tables" },
-  { id: "document", label: "Document studio" },
-];
 
 const tocItems = [
   { id: "field-anatomy", label: "01 · Field anatomy" },
@@ -333,9 +325,7 @@ function ExplicitSaveForm(): ReactElement {
           setSubmitted(true);
         }}
         submitLabel="Save & continue"
-        onDiscard={() => {
-          window.location.hash = "";
-        }}
+        onDiscard={() => navigateToNavItem("dashboard")}
         confirmDiscard
         className="demo-forms-long-form"
         validators={{
@@ -377,112 +367,106 @@ function ExplicitSaveForm(): ReactElement {
 }
 
 export function FormsPage(): ReactElement {
-  const appearance = readAppearance();
-
   return (
-    <CphProvider defaultTheme={appearance.theme} defaultDensity={appearance.density}>
-      <div className="demo-forms-page">
-        <CphMasthead
-          brand={{
-            mark: "K",
-            name: "Kepler",
-            subtitle: "Knowledge Systems",
-            href: "#",
-          }}
-          navItems={navItems}
-          navLabel="Demo sections"
-          selectedId="forms"
-          onSelect={(id) => {
-            window.location.hash = id === "dashboard" ? "" : id;
-          }}
+    <div className="demo-forms-page">
+      <CphMasthead
+        brand={{
+          mark: "K",
+          name: "Kepler",
+          subtitle: "Knowledge Systems",
+          href: "#",
+        }}
+        navItems={navItems}
+        navLabel="Demo sections"
+        selectedId="forms"
+        onSelect={navigateToNavItem}
+        actions={
+          <>
+            <CphDensityToggle />
+            <CphThemeToggle />
+          </>
+        }
+      />
+
+      <main className="demo-forms-main">
+        <CphPageHeading
+          className="demo-forms-hero"
+          size="hero"
+          eyebrow="Colophon / Component library 02"
+          title="Forms for thoughtful work."
+          description="A field system for gathering research without interrupting it. Calm at rest, precise in response, and explicit about what has—or has not—been saved."
           actions={
-            <>
-              <CphDensityToggle />
-              <CphThemeToggle />
-            </>
+            <dl className="demo-forms-index">
+              <div>
+                <dt>Depth</dt>
+                <dd>L0—L2</dd>
+              </div>
+              <div>
+                <dt>Touch</dt>
+                <dd>44 min</dd>
+              </div>
+              <div>
+                <dt>Motion</dt>
+                <dd>120—300</dd>
+              </div>
+            </dl>
           }
         />
 
-        <main className="demo-forms-main">
-          <CphPageHeading
-            className="demo-forms-hero"
-            size="hero"
-            eyebrow="Colophon / Component library 02"
-            title="Forms for thoughtful work."
-            description="A field system for gathering research without interrupting it. Calm at rest, precise in response, and explicit about what has—or has not—been saved."
-            actions={
-              <dl className="demo-forms-index">
-                <div>
-                  <dt>Depth</dt>
-                  <dd>L0—L2</dd>
-                </div>
-                <div>
-                  <dt>Touch</dt>
-                  <dd>44 min</dd>
-                </div>
-                <div>
-                  <dt>Motion</dt>
-                  <dd>120—300</dd>
-                </div>
-              </dl>
-            }
+        <div className="demo-forms-layout">
+          <CphTableOfContents
+            className="demo-forms-toc"
+            items={tocItems}
+            onSelect={(event, item) => {
+              // Keep the current route; scroll to the target section instead
+              // of letting the anchor navigation change the hash.
+              event.preventDefault();
+              document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
+            }}
           />
+          <div className="demo-forms-specimens">
+            <section className="demo-forms-specimen" id="field-anatomy">
+              <CphSectionHeading
+                index="01 / Field anatomy"
+                title="The field, composed"
+                description="Labels remain visible. Help precedes the control; examples belong in placeholders."
+              />
+              <SourceTitleSpecimen />
+            </section>
 
-          <div className="demo-forms-layout">
-            <CphTableOfContents
-              className="demo-forms-toc"
-              items={tocItems}
-              onSelect={(event, item) => {
-                // Keep the current route; scroll to the target section instead
-                // of letting the anchor navigation change the hash.
-                event.preventDefault();
-                document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
-              }}
-            />
-            <div className="demo-forms-specimens">
-              <section className="demo-forms-specimen" id="field-anatomy">
-                <CphSectionHeading
-                  index="01 / Field anatomy"
-                  title="The field, composed"
-                  description="Labels remain visible. Help precedes the control; examples belong in placeholders."
-                />
-                <SourceTitleSpecimen />
-              </section>
+            <section className="demo-forms-specimen" id="field-states">
+              <CphSectionHeading
+                index="02 / Input states"
+                title="Quiet until needed"
+                description="Color carries urgency, while text and icons carry meaning."
+              />
+              <FieldStatesSpecimens />
+            </section>
 
-              <section className="demo-forms-specimen" id="field-states">
-                <CphSectionHeading
-                  index="02 / Input states"
-                  title="Quiet until needed"
-                  description="Color carries urgency, while text and icons carry meaning."
-                />
-                <FieldStatesSpecimens />
-              </section>
+            <section className="demo-forms-specimen" id="autosave">
+              <CphSectionHeading
+                index="03 / Saving pattern"
+                title="Autosave"
+                description="For reversible, low-stakes changes. Feedback stays close to the edited field."
+              />
+              <InlinePreferencesForm />
+            </section>
 
-              <section className="demo-forms-specimen" id="autosave">
-                <CphSectionHeading
-                  index="03 / Saving pattern"
-                  title="Autosave"
-                  description="For reversible, low-stakes changes. Feedback stays close to the edited field."
-                />
-                <InlinePreferencesForm />
-              </section>
-
-              <section className="demo-forms-specimen" id="explicit-save">
-                <CphSectionHeading
-                  index="04 / Saving pattern"
-                  title="Explicit save"
-                  description="Consequential work remains a draft until explicitly saved."
-                />
-                <ExplicitSaveForm />
-              </section>
-            </div>
+            <section className="demo-forms-specimen" id="explicit-save">
+              <CphSectionHeading
+                index="04 / Saving pattern"
+                title="Explicit save"
+                description="Consequential work remains a draft until explicitly saved."
+              />
+              <ExplicitSaveForm />
+            </section>
           </div>
-        </main>
-        <footer className="demo-forms-footer">
-          <span>Colophon forms · v1.4</span>
-          <span>Kepler Knowledge Systems</span>
-        </footer>
-      </div>
-    </CphProvider>
+        </div>
+      </main>
+      <footer className="demo-forms-footer">
+        <span>Colophon forms · v1.4</span>
+        <span>Kepler Knowledge Systems</span>
+      </footer>
+    </div>
   );
 }
