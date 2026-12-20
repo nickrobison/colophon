@@ -21,9 +21,9 @@ function resolveStageTone(stageLabel: string): "sage" | "orange" | "neutral" {
  * Label for the card toggle. A ReactNode is used for both expansion states;
  * a function receives the expanded state to vary the label per state.
  */
-export type CphCardActionLabel = ReactNode | ((expanded: boolean) => ReactNode);
+export type CphInquiryCardActionLabel = ReactNode | ((expanded: boolean) => ReactNode);
 
-export interface CphCardProps {
+export interface CphInquiryCardProps {
   /** Archival identifier shown beneath the title, e.g. "KPL-041". */
   id: string;
   title: string;
@@ -59,7 +59,7 @@ export interface CphCardProps {
    * that receives the expanded state to vary the label per state.
    * Defaults to "Read note" when collapsed and "Close note" when expanded.
    */
-  actionLabel?: CphCardActionLabel;
+  actionLabel?: CphInquiryCardActionLabel;
   /** Separator between the owner and the source count in the heading meta line. Defaults to " · ". */
   metaSeparator?: string;
   /** Trailing phrase after the source count in the heading meta line. Defaults to "indexed sources". */
@@ -73,20 +73,20 @@ export interface CphCardProps {
   featured?: boolean;
 }
 
-const defaultCardActionLabel = (expanded: boolean): ReactNode =>
+const defaultInquiryCardActionLabel = (expanded: boolean): ReactNode =>
   expanded ? "Close note" : "Read note";
 
-function resolveCardActionLabel(
-  actionLabel: CphCardActionLabel | undefined,
+function resolveInquiryCardActionLabel(
+  actionLabel: CphInquiryCardActionLabel | undefined,
   expanded: boolean,
 ): ReactNode {
   if (actionLabel === undefined) {
-    return defaultCardActionLabel(expanded);
+    return defaultInquiryCardActionLabel(expanded);
   }
   return typeof actionLabel === "function" ? actionLabel(expanded) : actionLabel;
 }
 
-export function CphCard({
+export function CphInquiryCard({
   id,
   title,
   owner,
@@ -109,14 +109,14 @@ export function CphCard({
   noteEyebrow = "Research note",
   openInquiryLabel = "Open full inquiry",
   featured = false,
-}: Readonly<CphCardProps>) {
+}: Readonly<CphInquiryCardProps>) {
   const { value: isExpanded, setValue: setExpanded } = useControllableState<boolean>({
     ...(expanded !== undefined ? { value: expanded } : { defaultValue: defaultExpanded }),
     ...(onExpandedChange !== undefined ? { onChange: onExpandedChange } : {}),
   });
 
   const featuredClass = featured ? " cph-card--featured" : "";
-  const actionText = resolveCardActionLabel(actionLabel, isExpanded);
+  const actionText = resolveInquiryCardActionLabel(actionLabel, isExpanded);
   const actionAriaLabel = typeof actionText === "string" ? actionText : undefined;
   const folioLabel =
     folio ?? (index !== undefined ? `CASE ${String(index + 1).padStart(2, "0")}` : undefined);

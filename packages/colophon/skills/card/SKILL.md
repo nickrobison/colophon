@@ -1,8 +1,8 @@
 ---
 name: card
-description: Use CphCard for ledger cards with expandable research notes. L1 depth, hover to L2, no nested shadows.
+description: Use CphInquiryCard for ledger cards with expandable research notes. L1 depth, hover to L2, no nested shadows.
 sources:
-  - ../../src/components/Card/Card.tsx
+  - ../../src/components/Card/CphInquiryCard.tsx
   - ../../src/foundation/tokens.css
 metadata:
   type: skill
@@ -17,8 +17,8 @@ L1 raised (hairline + shadow-l1), hover floats to L2. Detail opens on demand.
 ## Correct pattern
 
 ```tsx
-import { CphCard } from "@nickrobison/colophon";
-<CphCard
+import { CphInquiryCard } from "@nickrobison/colophon";
+<CphInquiryCard
   id="KPL-041"
   title="Civic order"
   owner="Ada Mercer"

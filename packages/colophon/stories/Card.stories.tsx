@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, userEvent, within } from "storybook/test";
 
-import { CphCard } from "../src/components/Card/Card";
-const meta: Meta<typeof CphCard> = { title: "Colophon/Card", component: CphCard };
+import { CphInquiryCard } from "../src/components/Card/CphInquiryCard";
+const meta: Meta<typeof CphInquiryCard> = {
+  title: "Colophon/InquiryCard",
+  component: CphInquiryCard,
+};
 export default meta;
-export const Default: StoryObj<typeof CphCard> = {
+export const Default: StoryObj<typeof CphInquiryCard> = {
   args: {
     id: "KPL-041",
     title: "The observable roots of civic order",
@@ -23,7 +26,7 @@ export const Default: StoryObj<typeof CphCard> = {
     await expect(c.getByText("Corpus supports comparison.")).toBeVisible();
   },
 };
-export const Featured: StoryObj<typeof CphCard> = {
+export const Featured: StoryObj<typeof CphInquiryCard> = {
   args: {
     ...Default.args,
     featured: true,

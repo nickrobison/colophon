@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { CphTable } from "./CphTable";
+import { CphInquiryRegister } from "./CphInquiryRegister";
 const rows = [
   {
     id: "KPL-041",
@@ -29,10 +29,10 @@ const multipleRows = [
     concepts: [],
   },
 ];
-describe("CphTable", () => {
+describe("CphInquiryRegister", () => {
   it("expands detail row on toggle", async () => {
     const user = userEvent.setup();
-    render(<CphTable rows={rows} />);
+    render(<CphInquiryRegister rows={rows} />);
     expect(screen.queryByText("Comparison ready.")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
     expect(screen.getByText("Comparison ready.")).toBeVisible();
@@ -40,7 +40,7 @@ describe("CphTable", () => {
   it("collapses a row toggled open in uncontrolled mode", async () => {
     const user = userEvent.setup();
     const onExpandedIdsChange = vi.fn();
-    render(<CphTable rows={rows} onExpandedIdsChange={onExpandedIdsChange} />);
+    render(<CphInquiryRegister rows={rows} onExpandedIdsChange={onExpandedIdsChange} />);
     await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
     expect(screen.getByText("Comparison ready.")).toBeVisible();
     expect(onExpandedIdsChange).toHaveBeenCalledWith(["KPL-041"]);
@@ -51,7 +51,7 @@ describe("CphTable", () => {
   it("keeps expansion attached to the right row without missing-key warnings", async () => {
     const user = userEvent.setup();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    render(<CphTable rows={multipleRows} />);
+    render(<CphInquiryRegister rows={multipleRows} />);
     await user.click(screen.getByRole("button", { name: "Expand Natural citizen" }));
     expect(screen.getByText("Annotations contested.")).toBeVisible();
     expect(screen.queryByText("Comparison ready.")).toBeNull();
@@ -65,7 +65,7 @@ describe("CphTable", () => {
   it("renders stages, linked concepts and the open-inquiry action", async () => {
     const user = userEvent.setup();
     const onOpenInquiry = vi.fn();
-    const { container } = render(<CphTable rows={rows} onOpenInquiry={onOpenInquiry} />);
+    const { container } = render(<CphInquiryRegister rows={rows} onOpenInquiry={onOpenInquiry} />);
     expect(container.querySelector(".cph-metro-progress")).not.toBeNull();
     await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
     expect(screen.getByText("Empiricism")).toBeVisible();
@@ -77,13 +77,17 @@ describe("CphTable", () => {
     const user = userEvent.setup();
     const onExpandedIdsChange = vi.fn();
     const { rerender } = render(
-      <CphTable rows={multipleRows} expandedIds={[]} onExpandedIdsChange={onExpandedIdsChange} />,
+      <CphInquiryRegister
+        rows={multipleRows}
+        expandedIds={[]}
+        onExpandedIdsChange={onExpandedIdsChange}
+      />,
     );
     await user.click(screen.getByRole("button", { name: "Expand Natural citizen" }));
     expect(onExpandedIdsChange).toHaveBeenCalledWith(["KPL-038"]);
     expect(screen.queryByText("Annotations contested.")).toBeNull();
     rerender(
-      <CphTable
+      <CphInquiryRegister
         rows={multipleRows}
         expandedIds={["KPL-038"]}
         onExpandedIdsChange={onExpandedIdsChange}
@@ -93,7 +97,7 @@ describe("CphTable", () => {
   });
 
   it("renders the default column headers and sr-only expand label", () => {
-    const { container } = render(<CphTable rows={rows} />);
+    const { container } = render(<CphInquiryRegister rows={rows} />);
     expect(screen.getByText("Inquiry")).toBeVisible();
     expect(screen.getByText("Researcher")).toBeVisible();
     expect(screen.getByText("Sources")).toBeVisible();
@@ -106,7 +110,7 @@ describe("CphTable", () => {
     const user = userEvent.setup();
     const onOpenInquiry = vi.fn();
     render(
-      <CphTable
+      <CphInquiryRegister
         rows={rows}
         expandLabel="Reveal"
         collapseLabel="Conceal"

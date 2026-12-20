@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { CphProvider } from "../../theme/CphProvider";
-import { CphCard } from "./Card";
+import { CphInquiryCard } from "./CphInquiryCard";
 const props = {
   id: "KPL-041",
   title: "The observable roots of civic order",
@@ -13,12 +13,12 @@ const props = {
   note: "Corpus supports comparison.",
   concepts: ["Empiricism"],
 };
-describe("CphCard", () => {
+describe("CphInquiryCard", () => {
   it("expands research note on toggle", async () => {
     const user = userEvent.setup();
     render(
       <CphProvider>
-        <CphCard {...props} />
+        <CphInquiryCard {...props} />
       </CphProvider>,
     );
     expect(screen.queryByText("Corpus supports comparison.")).toBeNull();
@@ -26,7 +26,7 @@ describe("CphCard", () => {
     expect(screen.getByText("Corpus supports comparison.")).toBeVisible();
   });
   it("starts expanded from defaultExpanded", () => {
-    render(<CphCard {...props} defaultExpanded />);
+    render(<CphInquiryCard {...props} defaultExpanded />);
     expect(screen.getByText("Corpus supports comparison.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Close note" })).toHaveAttribute(
       "aria-expanded",
@@ -36,20 +36,20 @@ describe("CphCard", () => {
   it("reports expansion changes through onExpandedChange in uncontrolled mode", async () => {
     const user = userEvent.setup();
     const onExpandedChange = vi.fn();
-    render(<CphCard {...props} onExpandedChange={onExpandedChange} />);
+    render(<CphInquiryCard {...props} onExpandedChange={onExpandedChange} />);
     await user.click(screen.getByRole("button", { name: "Read note" }));
     expect(onExpandedChange).toHaveBeenCalledWith(true);
     expect(screen.getByText("Corpus supports comparison.")).toBeVisible();
   });
   it("marks featured card", () => {
-    render(<CphCard {...props} featured />);
+    render(<CphInquiryCard {...props} featured />);
     expect(document.querySelector(".cph-card--featured")).not.toBeNull();
   });
   it("renders CASE folio, id, stage progress, updated, concepts and note action", async () => {
     const user = userEvent.setup();
     const onOpenInquiry = vi.fn();
     const { container } = render(
-      <CphCard
+      <CphInquiryCard
         {...props}
         index={0}
         stages={["done", "done", "done", "progress", "todo"]}
@@ -68,17 +68,19 @@ describe("CphCard", () => {
     expect(onOpenInquiry).toHaveBeenCalledTimes(1);
   });
   it("lets a custom folio override the CASE index label", () => {
-    const { rerender } = render(<CphCard {...props} index={2} folio="Draft 04" />);
+    const { rerender } = render(<CphInquiryCard {...props} index={2} folio="Draft 04" />);
     expect(screen.getByText("Draft 04")).toBeVisible();
     expect(screen.queryByText("CASE 03")).toBeNull();
-    rerender(<CphCard {...props} index={2} />);
+    rerender(<CphInquiryCard {...props} index={2} />);
     expect(screen.getByText("CASE 03")).toBeVisible();
-    rerender(<CphCard {...props} />);
+    rerender(<CphInquiryCard {...props} />);
     expect(screen.queryByText(/CASE/)).toBeNull();
   });
 
   it("animates the stage progress track inside cards", () => {
-    const { container } = render(<CphCard {...props} stages={["done", "progress", "todo"]} />);
+    const { container } = render(
+      <CphInquiryCard {...props} stages={["done", "progress", "todo"]} />,
+    );
     expect(container.querySelector(".cph-metro-progress--animated")).not.toBeNull();
   });
 
@@ -86,12 +88,12 @@ describe("CphCard", () => {
     const user = userEvent.setup();
     const onExpandedChange = vi.fn();
     const { rerender } = render(
-      <CphCard {...props} expanded={false} onExpandedChange={onExpandedChange} />,
+      <CphInquiryCard {...props} expanded={false} onExpandedChange={onExpandedChange} />,
     );
     await user.click(screen.getByRole("button", { name: "Read note" }));
     expect(onExpandedChange).toHaveBeenCalledWith(true);
     expect(screen.queryByText("Corpus supports comparison.")).toBeNull();
-    rerender(<CphCard {...props} expanded onExpandedChange={onExpandedChange} />);
+    rerender(<CphInquiryCard {...props} expanded onExpandedChange={onExpandedChange} />);
     expect(screen.getByText("Corpus supports comparison.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Close note" })).toHaveAttribute(
       "aria-expanded",
@@ -100,13 +102,13 @@ describe("CphCard", () => {
   });
 
   it("uses the default copy strings", () => {
-    render(<CphCard {...props} updated="12 min ago" onOpenInquiry={vi.fn()} />);
+    render(<CphInquiryCard {...props} updated="12 min ago" onOpenInquiry={vi.fn()} />);
     expect(screen.getByText("Ada Mercer · 128 indexed sources")).toBeVisible();
     expect(screen.getByText("Revised 12 min ago")).toBeVisible();
   });
 
   it("overrides the heading meta separator", () => {
-    render(<CphCard {...props} metaSeparator=" | " sourcesSuffix="scholar reports" />);
+    render(<CphInquiryCard {...props} metaSeparator=" | " sourcesSuffix="scholar reports" />);
     expect(screen.getByText("Ada Mercer | 128 scholar reports")).toBeVisible();
   });
 
@@ -114,7 +116,7 @@ describe("CphCard", () => {
     const user = userEvent.setup();
     const onOpenInquiry = vi.fn();
     render(
-      <CphCard
+      <CphInquiryCard
         {...props}
         updated="12 min ago"
         sourcesSuffix="scholar reports"
@@ -132,13 +134,13 @@ describe("CphCard", () => {
   });
 
   it("overrides the note eyebrow", () => {
-    render(<CphCard {...props} defaultExpanded noteEyebrow="Research notes" />);
+    render(<CphInquiryCard {...props} defaultExpanded noteEyebrow="Research notes" />);
     expect(screen.getByText("Research notes")).toBeVisible();
     expect(screen.queryByText("Research note")).toBeNull();
   });
 
   it("overrides the action label with a string", () => {
-    render(<CphCard {...props} actionLabel="Review note" />);
+    render(<CphInquiryCard {...props} actionLabel="Review note" />);
     expect(screen.getByRole("button", { name: "Review note" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Read note" })).toBeNull();
   });
@@ -146,7 +148,10 @@ describe("CphCard", () => {
   it("supports a state-dependent actionLabel function", async () => {
     const user = userEvent.setup();
     render(
-      <CphCard {...props} actionLabel={(expanded) => (expanded ? "Hide note" : "Read note")} />,
+      <CphInquiryCard
+        {...props}
+        actionLabel={(expanded) => (expanded ? "Hide note" : "Read note")}
+      />,
     );
     expect(screen.getByRole("button", { name: "Read note" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Read note" }));
@@ -154,7 +159,7 @@ describe("CphCard", () => {
   });
 
   it("supports a single ReactNode actionLabel", () => {
-    render(<CphCard {...props} actionLabel={<span>Review note</span>} />);
+    render(<CphInquiryCard {...props} actionLabel={<span>Review note</span>} />);
     expect(screen.getByText("Review note")).toBeVisible();
     expect(screen.getByRole("button", { name: "Review note" })).not.toHaveAttribute("aria-label");
   });

@@ -2,7 +2,7 @@ import type {
   CphEvidenceLedgerItem,
   CphGraphNode,
   CphNavItem,
-  CphRow,
+  CphInquiryRow,
   CphTopicListItem,
 } from "@nickrobison/colophon";
 
@@ -65,7 +65,7 @@ export const evidence: CphEvidenceLedgerItem[] = [
   },
 ];
 
-export const rows: CphRow[] = [
+export const rows: CphInquiryRow[] = [
   {
     id: "KPL-041",
     inquiry: "The observable roots of civic order",

@@ -7,7 +7,7 @@ import { CphButton } from "../Button/CphButton";
 import { CphIcon } from "../Icon/CphIcon";
 import { CphMetroProgress, type CphMetroProgressStage } from "../MetroProgress/CphMetroProgress";
 
-export interface CphRow {
+export interface CphInquiryRow {
   id: string;
   inquiry: string;
   owner: string;
@@ -20,8 +20,8 @@ export interface CphRow {
   concepts: string[];
 }
 
-export interface CphTableProps {
-  rows: readonly CphRow[];
+export interface CphInquiryRegisterProps {
+  rows: readonly CphInquiryRow[];
   /**
    * Controlled expanded row ids; pair with onExpandedIdsChange. Omit (or
    * pass `undefined`) to manage expansion internally.
@@ -33,7 +33,7 @@ export interface CphTableProps {
    */
   onExpandedIdsChange?: (ids: string[]) => void;
   /** Renders an "Open inquiry" action in the expanded detail row. */
-  onOpenInquiry?: (row: CphRow) => void;
+  onOpenInquiry?: (row: CphInquiryRow) => void;
   /**
    * Accessible word for the sr-only expand column header and for row toggles
    * of collapsed rows. Defaults to "Expand".
@@ -61,7 +61,7 @@ export interface CphTableProps {
   openInquiryLabel?: string;
 }
 
-export function CphTable({
+export function CphInquiryRegister({
   rows,
   expandedIds,
   onExpandedIdsChange,
@@ -76,7 +76,7 @@ export function CphTable({
   noteEyebrow = "Research note",
   conceptsEyebrow = "Linked concepts",
   openInquiryLabel = "Open inquiry",
-}: Readonly<CphTableProps>): ReactElement {
+}: Readonly<CphInquiryRegisterProps>): ReactElement {
   const { value: expanded, setValue: setExpandedIds } = useControllableState<readonly string[]>({
     ...(expandedIds !== undefined ? { value: expandedIds } : { defaultValue: [] }),
     // The hook reports ids as `readonly string[]`; the table's change

@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Renamed the inquiry-specific core components to name their role explicitly:
+  `CphTable` is now `CphInquiryRegister` (row type `CphRow` -> `CphInquiryRow`,
+  props `CphTableProps` -> `CphInquiryRegisterProps`) and `CphCard` is now
+  `CphInquiryCard` (props `CphCardProps` -> `CphInquiryCardProps`). The generic
+  data table remains `CphDataTable` in `@nickrobison/colophon-table`. Update
+  imports to the new names; the exported CSS class names are unchanged.
 - `CphButton`'s `secondary` variant is now the conventional inline outline
   button (auto width, padding like `primary`, hover/press/focus states).
   The previous full-width zero-padding row style moved to the new `row`

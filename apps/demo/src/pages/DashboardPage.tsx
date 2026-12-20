@@ -2,7 +2,7 @@ import {
   CphAppShell,
   CphBadge,
   CphButton,
-  CphCard,
+  CphInquiryCard,
   CphDensityToggle,
   CphEvidenceLedger,
   CphIcon,
@@ -14,7 +14,7 @@ import {
   CphSearch,
   CphSignalTile,
   CphSyncStatus,
-  CphTable,
+  CphInquiryRegister,
   CphThemeToggle,
   CphTopicList,
 } from "@nickrobison/colophon";
@@ -320,7 +320,7 @@ function InquiryPanel({
       {view === "cards" ? (
         <div className="demo-inquiry-grid">
           {rows.map((row, index) => (
-            <CphCard
+            <CphInquiryCard
               key={row.id}
               id={row.id}
               index={index}
@@ -342,7 +342,7 @@ function InquiryPanel({
           ))}
         </div>
       ) : (
-        <CphTable
+        <CphInquiryRegister
           rows={rows}
           expandedIds={expandedIds}
           onExpandedIdsChange={(ids) => {
