@@ -1,9 +1,19 @@
 import type { FormValidateOrFn } from "@tanstack/react-form";
-import { useId, type ReactElement, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { CphErrorSummary, type CphErrorSummaryEntry } from "../ErrorSummary/CphErrorSummary";
 import { CphFormActions, type CphFormActionsProps } from "../FormActions/CphFormActions";
 import { CphSaveIndicator } from "../SaveIndicator/CphSaveIndicator";
+import type { CphAutosaveResult } from "./useCphAutosave";
 import { cphFieldId } from "./useCphField";
 import {
   useCphForm,
@@ -11,6 +21,11 @@ import {
   type CphFormAutosave,
   type CphFormValidators,
 } from "./useCphForm";
+
+/** Live autosave state passed as the second render-prop argument to `CphForm` children. */
+export interface CphFormRenderState {
+  readonly autosave: CphAutosaveResult;
+}
 
 export interface CphFormProps<TValues> {
   /** Seed values for the form. Also fixes the shape of every field name. */
@@ -34,10 +49,12 @@ export interface CphFormProps<TValues> {
   /** Set true to suppress autosave even when `autosave` is supplied. */
   explicitSave?: boolean;
   /**
-   * Render prop receiving the form instance. Use `form.Field` to bind inputs
-   * and `form.Subscribe` to read `canSubmit` / `isSubmitting` / `isDirty`.
+   * Render prop receiving the form instance and live autosave state. Use
+   * `form.Field` to bind inputs and `form.Subscribe` to read `canSubmit` /
+   * `isSubmitting` / `isDirty`; use `state.autosave` to render a custom
+   * `CphSaveIndicator` in a card header when the footer indicator is hidden.
    */
-  children: (form: CphFormApi<TValues>) => ReactNode;
+  children: (form: CphFormApi<TValues>, state: CphFormRenderState) => ReactNode;
   /** Submit button label. */
   submitLabel?: string;
   /** Rendered as the footer's Back affordance when provided. Unless `confirmDiscard`
@@ -48,6 +65,10 @@ export interface CphFormProps<TValues> {
   confirmDiscard?: CphFormActionsProps["confirmDiscard"];
   /** Hide the error summary, e.g. for inline-only forms. */
   hideErrorSummary?: boolean;
+  /** Suppress the `CphFormActions` footer for inline save patterns. */
+  hideActions?: boolean;
+  /** Suppress the automatic footer `CphSaveIndicator` so callers can place one in a header. */
+  hideSaveIndicator?: boolean;
   /**
    * Maps a TanStack field name to the DOM id its error link should target.
    *
@@ -63,6 +84,43 @@ export interface CphFormProps<TValues> {
 interface ErrorCarrier {
   form?: unknown;
   fields?: unknown;
+}
+
+interface CphFormErrorSummaryRegionProps {
+  entries: readonly CphErrorSummaryEntry[];
+  errorSummaryId: string;
+  focusRequest: number;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  onFocusRequestReset: () => void;
+}
+
+function CphFormErrorSummaryRegion({
+  entries,
+  errorSummaryId,
+  focusRequest,
+  headingRef,
+  onFocusRequestReset,
+}: Readonly<CphFormErrorSummaryRegionProps>): ReactElement {
+  const handledFocusRequest = useRef(0);
+  useEffect(() => {
+    if (entries.length === 0) {
+      handledFocusRequest.current = 0;
+      if (focusRequest !== 0) {
+        onFocusRequestReset();
+      }
+      return;
+    }
+    if (focusRequest > 0 && focusRequest !== handledFocusRequest.current) {
+      handledFocusRequest.current = focusRequest;
+      headingRef.current?.focus();
+    }
+  }, [entries.length, focusRequest, headingRef, onFocusRequestReset]);
+
+  return (
+    <div id={errorSummaryId} tabIndex={-1}>
+      <CphErrorSummary errors={entries} headingRef={headingRef} />
+    </div>
+  );
 }
 
 /**
@@ -240,11 +298,16 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
     onDiscard,
     confirmDiscard = false,
     hideErrorSummary = false,
+    hideActions = false,
+    hideSaveIndicator = false,
     getFieldId = cphFieldId,
     className = "",
   } = props;
 
   const errorSummaryId = useId();
+  const errorSummaryHeadingRef = useRef<HTMLHeadingElement>(null);
+  const [errorFocusRequest, setErrorFocusRequest] = useState(0);
+  const resetErrorFocusRequest = useCallback(() => setErrorFocusRequest(0), []);
   const { form, autosave: autosaveResult } = useCphForm<TValues>({
     defaultValues,
     onSubmit,
@@ -252,6 +315,7 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
     ...(schema ? { schema } : {}),
     ...(autosave ? { autosave } : {}),
     ...(explicitSave ? { explicitSave } : {}),
+    onSubmitInvalid: () => setErrorFocusRequest((request) => request + 1),
   });
 
   return (
@@ -264,44 +328,50 @@ export function CphForm<TValues>(props: Readonly<CphFormProps<TValues>>): ReactE
         void form.handleSubmit();
       }}
     >
-      {children(form as unknown as CphFormApi<TValues>)}
-
       {!hideErrorSummary && (
         <CphFormSubscribe
           form={form}
           selector={(state) => [state.errorMap, state.fieldMeta] as const}
         >
           {([errorMap, fieldMeta]) => (
-            <div id={errorSummaryId} tabIndex={-1}>
-              <CphErrorSummary
-                errors={collectErrors({ errorMap, fieldMeta }, getFieldId, errorSummaryId)}
-              />
-            </div>
+            <CphFormErrorSummaryRegion
+              entries={collectErrors({ errorMap, fieldMeta }, getFieldId, errorSummaryId)}
+              errorSummaryId={errorSummaryId}
+              focusRequest={errorFocusRequest}
+              headingRef={errorSummaryHeadingRef}
+              onFocusRequestReset={resetErrorFocusRequest}
+            />
           )}
         </CphFormSubscribe>
       )}
 
-      <CphSaveIndicator
-        state={autosaveResult.state}
-        {...(autosaveResult.errorMessage === undefined
-          ? {}
-          : { errorMessage: autosaveResult.errorMessage })}
-      />
+      {children(form as unknown as CphFormApi<TValues>, { autosave: autosaveResult })}
 
-      <CphFormSubscribe
-        form={form}
-        selector={(state) => [state.isSubmitting, state.isDirty] as const}
-      >
-        {([isSubmitting, isDirty]) => (
-          <CphFormActions
-            isDirty={isDirty}
-            isSubmitting={isSubmitting}
-            {...(onDiscard === undefined ? {} : { onDiscard })}
-            confirmDiscard={confirmDiscard}
-            submitLabel={submitLabel}
-          />
-        )}
-      </CphFormSubscribe>
+      {!hideSaveIndicator && (
+        <CphSaveIndicator
+          state={autosaveResult.state}
+          {...(autosaveResult.errorMessage === undefined
+            ? {}
+            : { errorMessage: autosaveResult.errorMessage })}
+        />
+      )}
+
+      {!hideActions && (
+        <CphFormSubscribe
+          form={form}
+          selector={(state) => [state.isSubmitting, state.isDirty] as const}
+        >
+          {([isSubmitting, isDirty]) => (
+            <CphFormActions
+              isDirty={isDirty}
+              isSubmitting={isSubmitting}
+              {...(onDiscard === undefined ? {} : { onDiscard })}
+              confirmDiscard={confirmDiscard}
+              submitLabel={submitLabel}
+            />
+          )}
+        </CphFormSubscribe>
+      )}
     </form>
   );
 }

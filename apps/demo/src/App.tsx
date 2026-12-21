@@ -1,7 +1,7 @@
 import {
   CphAppShell,
   CphButton,
-  CphCard,
+  CphInquiryCard,
   CphIcon,
   CphInsightPanel,
   CphKnowledgeGraph,
@@ -9,7 +9,7 @@ import {
   CphProvider,
   CphSearch,
   CphSignalTile,
-  CphTable,
+  CphInquiryRegister,
   type CphDensity,
   type CphTheme,
 } from "@nickrobison/colophon";
@@ -129,7 +129,7 @@ function TopicsPanel() {
     >
       <div className="cph-topic-list">
         {topics.map((t, i) => (
-          <div key={t.name} className="cph-topic-row">
+          <div key={t.id} className="cph-topic-row">
             <span aria-hidden="true" className="cph-topic-row__rank">
               0{i + 1}
             </span>
@@ -186,7 +186,7 @@ function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards
       {view === "cards" ? (
         <div className="cph-inquiry-grid">
           {rows.map((r, i) => (
-            <CphCard
+            <CphInquiryCard
               key={r.id}
               id={r.id}
               title={r.inquiry}
@@ -200,7 +200,7 @@ function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards
           ))}
         </div>
       ) : (
-        <CphTable rows={rows} />
+        <CphInquiryRegister rows={rows} />
       )}
     </CphPanel>
   );
