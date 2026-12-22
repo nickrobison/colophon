@@ -148,11 +148,11 @@ This has silently produced false "LINT=0" readings more than once in this repo.
 others are package-scoped via `pnpm --filter`, so **check which package a job
 actually covers** before assuming a change is exercised:
 
-| Job                     | Scope                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lint`, `test`, `build` | Whole workspace (recursive scripts)                                                                                                                                                                                                                                                                                                                                                                      |
-| `consumer-typecheck`    | Packs every publishable package and typechecks the tarballs together in a standalone npm consumer project, covering installed-layout type resolution and merged config domains                                                                                                                                                                                                                           |
-| `ui-tests`              | Matrix: `ubuntu-latest`, `macos-latest`. Runs Storybook tests for `colophon`, `colophon-forms`, `colophon-table`, `colophon-pdf`, and the demo app (Firefox + WebKit), plus Playwright e2e tests for `colophon-forms`, `colophon-table`, and `colophon-pdf` on Linux. macOS legs are skipped unless the diff touches stories, component/foundation CSS, `.storybook` config, build tooling, or CI itself |
+| Job                     | Scope                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lint`, `test`, `build` | Whole workspace (recursive scripts)                                                                                                                                                                                                                                                                                                                                                        |
+| `consumer-typecheck`    | Packs every publishable package and typechecks the tarballs together in a standalone npm consumer project, covering installed-layout type resolution and merged config domains                                                                                                                                                                                                             |
+| `ui-tests`              | Matrix: `ubuntu-latest`, `macos-latest`. Runs Storybook tests for `colophon`, `colophon-forms`, `colophon-table`, and `colophon-pdf` (Firefox + WebKit), plus Playwright e2e tests for `colophon-forms`, `colophon-table`, and `colophon-pdf` on Linux. macOS legs are skipped unless the diff touches stories, component/foundation CSS, `.storybook` config, build tooling, or CI itself |
 
 All jobs share the `.github/actions/setup` composite action (checkout, pnpm,
 Node 22, `pnpm install --frozen-lockfile`) — update action versions there, not
@@ -175,7 +175,7 @@ you touch E2E specs or the stories they drive.
   pattern like `pkill -f http-server`.
 - React Aria's `className` accepts a string **or** a render-props callback.
   Interpolating it into a template literal stringifies the function source.
-  `composeClassName` in `@nickrobison/colophon` handles this.
+  `composeClassName` in `colophon-forms` handles this.
 - `FieldError` renders only while React Aria considers the field invalid, and
   only the **first** `slot="description"` in a component is registered.
 - **Storybook 8.6 always runs a story's `play` in the iframe** — `autoplay` is

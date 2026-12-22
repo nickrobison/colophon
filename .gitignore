@@ -1,6 +1,7 @@
 figma/
 node_modules/
 dist/
+.colophon-build/
 *.tsbuildinfo
 storybook-static/
 coverage/

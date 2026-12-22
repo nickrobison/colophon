@@ -3,6 +3,16 @@ import type { z } from "zod";
 import type { CphConfigRegistry } from "./registry";
 
 /**
+ * Whitelist of build-lockable fields for a domain: a subset of the schema's
+ * output fields, each mapped to its Zod schema. The build-time generator
+ * validates configuration against these schemas only; any other field is
+ * a hard error.
+ */
+export type CphConfigDomainBuild<TSchema extends z.ZodType = z.ZodType> = {
+  readonly [K in keyof z.output<TSchema>]?: z.ZodType;
+};
+
+/**
  * Structural shape of a domain descriptor. `schema` is generic so the
  * concrete Zod schema type flows into registry-derived types.
  * `preferences` is generic so domains without preferences can be
@@ -15,6 +25,7 @@ export interface CphConfigDomain<
   readonly name: string;
   readonly schema: TSchema;
   readonly preferences?: TPrefs;
+  readonly build?: CphConfigDomainBuild<TSchema>;
 }
 
 /**
