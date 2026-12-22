@@ -75,4 +75,24 @@ describe("CphAppShell", () => {
     await user.click(within(nav).getByRole("option", { name: /Sources/ }));
     expect(onSelect).toHaveBeenCalledWith("sources");
   });
+
+  it("applies topBarHeight override to the shell root", () => {
+    render(
+      <CphAppShell topBarHeight="4rem">
+        <p>Body</p>
+      </CphAppShell>,
+    );
+    const root = document.querySelector(".cph-app-shell") as HTMLElement;
+    expect(root.style.getPropertyValue("--cph-topbar-h")).toBe("4rem");
+  });
+
+  it("applies full content max-width", () => {
+    render(
+      <CphAppShell contentMaxWidth="full">
+        <p>Body</p>
+      </CphAppShell>,
+    );
+    const content = document.querySelector(".cph-content") as HTMLElement;
+    expect(content).toHaveClass("cph-content--full");
+  });
 });

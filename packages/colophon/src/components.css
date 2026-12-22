@@ -467,7 +467,7 @@
 }
 .cph-topbar {
   display: flex;
-  height: 5.25rem;
+  height: var(--cph-topbar-h);
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
@@ -860,6 +860,10 @@
 }
 .cph-content--wide {
   max-width: 100rem;
+}
+.cph-content--full {
+  max-width: none;
+  padding: 0;
 }
 /* ─── Legend ─── */
 .cph-legend {

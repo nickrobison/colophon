@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+
+export type CphContentMaxWidth = "default" | "wide" | "full";
 export interface CphContentProps {
   children: ReactNode;
-  maxWidth?: "default" | "wide";
+  maxWidth?: CphContentMaxWidth;
 }
 /** Content column inside the shell. Nothing may exceed the viewport width. */
 export function CphContent({ children, maxWidth = "default" }: Readonly<CphContentProps>) {
