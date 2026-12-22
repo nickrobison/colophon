@@ -454,14 +454,11 @@ fieldset.cph-pdf-zoom {
 }
 
 .cph-pdf-outline__list {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.cph-pdf-outline__list[role="tree"] {
-  display: flex;
-  flex-direction: column;
 }
 
 .cph-pdf-outline__entry {

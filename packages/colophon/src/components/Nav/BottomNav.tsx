@@ -25,6 +25,7 @@ export function CphBottomNav({
     <ListBox
       aria-label={ariaLabel}
       className="cph-bottom-nav"
+      items={items}
       orientation="horizontal"
       selectionMode="single"
       {...(selectedId !== undefined ? { selectedKeys: [selectedId] } : {})}
@@ -33,17 +34,12 @@ export function CphBottomNav({
         if (typeof first === "string") onSelect?.(first);
       }}
     >
-      {items.map((item) => (
-        <ListBoxItem
-          key={item.id}
-          id={item.id}
-          textValue={item.label}
-          className="cph-bottom-nav__item"
-        >
+      {(item) => (
+        <ListBoxItem id={item.id} textValue={item.label} className="cph-bottom-nav__item">
           {item.icon ? <CphIcon name={item.icon} size={20} /> : null}
           <span className="cph-bottom-nav__label">{item.label}</span>
         </ListBoxItem>
-      ))}
+      )}
     </ListBox>
   );
 }

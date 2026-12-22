@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { ReactNode } from "react";
+import { GridList, GridListItem } from "react-aria-components";
 
 import { CphButton } from "../Button/CphButton";
 
@@ -110,8 +111,14 @@ function SearchResultItem({
   onResultSelect?: (result: CphSearchResult) => void;
 }>) {
   const disabled = result.disabled === true;
+  const textValue = typeof result.label === "string" ? result.label : result.id;
   return (
-    <li>
+    <GridListItem
+      id={result.id}
+      textValue={textValue}
+      isDisabled={disabled}
+      className="cph-search__item"
+    >
       <button
         type="button"
         disabled={disabled}
@@ -127,7 +134,7 @@ function SearchResultItem({
         {renderExcerpt(result.excerpt)}
         {result.meta ? <span className="cph-search__result-meta">{result.meta}</span> : null}
       </button>
-    </li>
+    </GridListItem>
   );
 }
 
@@ -146,16 +153,21 @@ function SearchResultList({
   onResultSelect?: (result: CphSearchResult) => void;
 }>) {
   return (
-    <ul className="cph-search__list" aria-label={resultsLabel}>
-      {shown.map((result) => (
+    <GridList
+      className="cph-search__list"
+      aria-label={resultsLabel}
+      items={shown}
+      selectionMode="none"
+      dependencies={[results, activeResultIndex]}
+    >
+      {(result) => (
         <SearchResultItem
-          key={result.id}
           result={result}
           selected={results.indexOf(result) === activeResultIndex}
           {...(onResultSelect === undefined ? {} : { onResultSelect })}
         />
-      ))}
-    </ul>
+      )}
+    </GridList>
   );
 }
 

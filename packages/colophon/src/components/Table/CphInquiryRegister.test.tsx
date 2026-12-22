@@ -73,6 +73,18 @@ describe("CphInquiryRegister", () => {
     await user.click(screen.getByRole("button", { name: "Open inquiry" }));
     expect(onOpenInquiry).toHaveBeenCalledWith(rows[0]);
   });
+  it("uses the latest onOpenInquiry after the parent re-renders", async () => {
+    const user = userEvent.setup();
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(<CphInquiryRegister rows={rows} onOpenInquiry={first} />);
+    await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
+    rerender(<CphInquiryRegister rows={rows} onOpenInquiry={second} />);
+    await user.click(screen.getByRole("button", { name: "Open inquiry" }));
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledWith(rows[0]);
+  });
+
   it("supports controlled expansion ids", async () => {
     const user = userEvent.setup();
     const onExpandedIdsChange = vi.fn();

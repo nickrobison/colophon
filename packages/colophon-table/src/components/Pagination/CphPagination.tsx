@@ -138,12 +138,12 @@ export function CphPagination({
                   {({ selectedText, defaultChildren }) => selectedText ?? defaultChildren}
                 </SelectValue>
               </Button>
-              <ListBox>
-                {PAGE_SIZES.map((size) => (
-                  <ListBoxItem key={size} id={String(size)} textValue={String(size)}>
+              <ListBox items={PAGE_SIZES}>
+                {(size) => (
+                  <ListBoxItem id={String(size)} textValue={String(size)}>
                     {size}
                   </ListBoxItem>
-                ))}
+                )}
               </ListBox>
             </Select>
           </div>

@@ -89,14 +89,14 @@ export function CphTableFilterMultiSelect({
         <Popover className="cph-table__filter-multi__popover">
           <ListBox
             aria-label={ariaLabel}
+            items={options}
             selectionMode="multiple"
             selectedKeys={value}
             onSelectionChange={handleSelectionChange}
             className="cph-table__filter-multi__list"
           >
-            {options.map((option) => (
+            {(option) => (
               <ListBoxItem
-                key={option.value}
                 id={option.value}
                 textValue={option.label}
                 className="cph-table__filter-multi__option"
@@ -115,7 +115,7 @@ export function CphTableFilterMultiSelect({
                   </>
                 )}
               </ListBoxItem>
-            ))}
+            )}
           </ListBox>
         </Popover>
       </DialogTrigger>
