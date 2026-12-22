@@ -66,4 +66,49 @@ describe("colophonBuildConfigPlugin", () => {
     const buildStart = (plugin as unknown as { buildStart: () => Promise<void> }).buildStart;
     await expect(buildStart.call(plugin)).rejects.toThrow(/build: density/);
   });
+  it("skips descriptor exports that are not domains", async () => {
+    const { configFile, outputDir } = await setup({ build: { density: "b" } });
+    const dir = path.dirname(configFile);
+    await writeFile(path.join(dir, "notADomain.ts"), "export const notADomain = 1;\n");
+    await regenerateBuildConfig({
+      configFile,
+      outputDir,
+      descriptorModules: [fixturePath, path.join(dir, "notADomain.ts")],
+    });
+    const text = await readFile(path.join(outputDir, "colophon.build.config.ts"), "utf8");
+    expect(text).toContain("export const buildConfig = {");
+  });
+
+  it("throws when a descriptor export has no string name", async () => {
+    const { configFile, outputDir } = await setup({ build: { density: "b" } });
+    const dir = path.dirname(configFile);
+    await writeFile(path.join(dir, "badName.ts"), "export const badName = { schema: {} };\n");
+    await expect(
+      regenerateBuildConfig({
+        configFile,
+        outputDir,
+        descriptorModules: [fixturePath, path.join(dir, "badName.ts")],
+      }),
+    ).rejects.toThrow(/Domain descriptor must have a string name/);
+  });
+
+  it("throws on duplicate domain names", async () => {
+    const { configFile, outputDir } = await setup({ build: { density: "b" } });
+    const dir = path.dirname(configFile);
+    await writeFile(
+      path.join(dir, "dup1.ts"),
+      "export const dup1 = { name: 'build', schema: {}, build: {} };\n",
+    );
+    await writeFile(
+      path.join(dir, "dup2.ts"),
+      "export const dup2 = { name: 'build', schema: {}, build: {} };\n",
+    );
+    await expect(
+      regenerateBuildConfig({
+        configFile,
+        outputDir,
+        descriptorModules: [fixturePath, path.join(dir, "dup1.ts"), path.join(dir, "dup2.ts")],
+      }),
+    ).rejects.toThrow(/Duplicate domain "build"/);
+  });
 });

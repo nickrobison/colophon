@@ -74,6 +74,54 @@ describe("generateBuildConfig", () => {
       /Domain "table" declares no build schema/,
     );
   });
+
+  it("throws when a domain config is not a JSON object", () => {
+    expect(() => generateBuildConfig({ table: "oops" }, domains)).toThrow(
+      /table" config must be a JSON object/,
+    );
+  });
+
+  it("throws when input is not a JSON object", () => {
+    expect(() => generateBuildConfig(null as unknown as never, domains)).toThrow(
+      /Build config must be a JSON object/,
+    );
+  });
+
+  it("throws when the domain schema fails on defaults", () => {
+    const strictTableDomain = defineConfigDomain({
+      name: "table",
+      schema: z.object({ density: z.enum(["compact", "comfortable"]) }),
+      build: { density: z.enum(["compact", "comfortable"]) },
+    });
+    const strictDomains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      table: strictTableDomain,
+    };
+    expect(() => generateBuildConfig({ table: { density: "compact" } }, strictDomains)).toThrow(
+      /table: /,
+    );
+  });
+
+  it("throws when cross-field refinement rejects merged values", () => {
+    const zoomTableDomain = defineConfigDomain({
+      name: "table",
+      schema: z
+        .object({
+          minZoom: z.number().default(1),
+          maxZoom: z.number().default(2),
+        })
+        .refine((value) => value.minZoom <= value.maxZoom, {
+          message: "minZoom must be less than or equal to maxZoom",
+          path: ["minZoom"],
+        }),
+      build: { minZoom: z.number(), maxZoom: z.number() },
+    });
+    const zoomDomains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      table: zoomTableDomain,
+    };
+    expect(() => generateBuildConfig({ table: { minZoom: 5, maxZoom: 1 } }, zoomDomains)).toThrow(
+      /table: minZoom: minZoom must be less than or equal to maxZoom/,
+    );
+  });
 });
 
 describe("generateBuildConfigModuleText", () => {

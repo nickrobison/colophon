@@ -10,7 +10,30 @@ import { formatZodError } from "./resolve";
 export type CphBuildConfig = Record<string, Record<string, unknown>>;
 
 function hasKey(record: object, key: string): boolean {
-  return Object.prototype.hasOwnProperty.call(record, key);
+  return Object.hasOwn(record, key);
+}
+
+function assertBuildInput(
+  domainName: string,
+  domainInput: Record<string, unknown>,
+  build: Record<string, unknown>,
+): Record<string, unknown> {
+  for (const field of Object.keys(domainInput)) {
+    if (!hasKey(build, field)) {
+      throw new Error(`Unknown field "${field}" for domain "${domainName}".`);
+    }
+  }
+  for (const field of Object.keys(build)) {
+    if (!hasKey(domainInput, field)) {
+      throw new Error(`Missing field "${field}" for domain "${domainName}".`);
+    }
+  }
+  const buildSchema = z.object(Object.fromEntries(Object.entries(build)));
+  const parsed = buildSchema.safeParse(domainInput);
+  if (!parsed.success) {
+    throw new Error(formatZodError(domainName, parsed.error));
+  }
+  return parsed.data;
 }
 
 /**
@@ -39,39 +62,22 @@ export function generateBuildConfig(
     if (!isRecord(domainInput)) {
       throw new Error(`Domain "${domainName}" config must be a JSON object.`);
     }
-    for (const field of Object.keys(domainInput)) {
-      if (!hasKey(build, field)) {
-        throw new Error(`Unknown field "${field}" for domain "${domainName}".`);
-      }
-    }
-    for (const field of Object.keys(build)) {
-      if (!hasKey(domainInput, field)) {
-        throw new Error(`Missing field "${field}" for domain "${domainName}".`);
-      }
-    }
-    // Validate the domain input as a whole so diagnostics carry the
-    // property path (e.g. "pdf: minZoom").
-    const buildSchema = z.object(Object.fromEntries(Object.entries(build)));
-    const parsed = buildSchema.safeParse(domainInput);
-    if (!parsed.success) {
-      throw new Error(formatZodError(domainName, parsed.error));
-    }
-    // Re-validate the merged value (schema defaults + locked values) so
-    // cross-field refinements on the domain schema (e.g. the pdf zoom
-    // ordering constraints) also apply to build-locked values.
+    const locked = assertBuildInput(domainName, domainInput, build);
     const baseResult = domainDef.schema.safeParse({});
     if (!baseResult.success) {
       throw new Error(formatZodError(domainName, baseResult.error));
     }
-    if (!isRecord(baseResult.data)) {
+    const baseData: unknown = baseResult.data;
+    if (!isRecord(baseData)) {
       throw new Error(`Domain "${domainName}" schema must produce a record.`);
     }
-    const mergedInput: Record<string, unknown> = { ...baseResult.data, ...domainInput };
+    const baseRecord: Record<string, unknown> = baseData;
+    const mergedInput: Record<string, unknown> = { ...baseRecord, ...domainInput };
     const domainParsed = domainDef.schema.safeParse(mergedInput);
     if (!domainParsed.success) {
       throw new Error(formatZodError(domainName, domainParsed.error));
     }
-    result[domainName] = parsed.data;
+    result[domainName] = locked;
   }
   return result;
 }
@@ -94,8 +100,7 @@ export function generateBuildConfigModuleText(
     "",
   ];
   const domainNames = Object.keys(config);
-  // eslint-disable-next-line unicorn/no-array-sort -- target is ES2022, toSorted is ES2023
-  domainNames.sort();
+  domainNames.sort((a, b) => a.localeCompare(b));
   for (const domainName of domainNames) {
     const domainDef = domains[domainName] as CphConfigDomain;
     const build = domainDef.build;

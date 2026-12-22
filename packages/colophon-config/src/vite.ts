@@ -28,11 +28,11 @@ async function loadDomainDescriptors(
     const domains: Record<string, CphConfigDomain> = {};
     for (const mod of modules) {
       for (const value of Object.values(mod)) {
-        if (!isRecord(value) || typeof value.schema === "undefined") {
+        if (!isRecord(value) || value.schema === undefined) {
           continue;
         }
         if (typeof value.name !== "string") {
-          throw new Error("Domain descriptor must have a string name.");
+          throw new TypeError("Domain descriptor must have a string name.");
         }
         if (domains[value.name] !== undefined) {
           throw new Error(`Duplicate domain "${value.name}" in descriptor modules.`);
