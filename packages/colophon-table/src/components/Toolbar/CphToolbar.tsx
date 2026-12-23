@@ -106,12 +106,12 @@ export function CphToolbar({
                 </SelectValue>
                 <ChevronDown size={14} aria-hidden="true" />
               </Button>
-              <ListBox>
-                {filter.options.map((option) => (
-                  <ListBoxItem key={option.value} id={option.value} textValue={option.label}>
+              <ListBox items={filter.options}>
+                {(option) => (
+                  <ListBoxItem id={option.value} textValue={option.label}>
                     {option.label}
                   </ListBoxItem>
-                ))}
+                )}
               </ListBox>
             </Select>
           ))}

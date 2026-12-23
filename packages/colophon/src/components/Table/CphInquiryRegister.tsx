@@ -1,5 +1,5 @@
-import { Fragment, type ReactElement } from "react";
-import { Button } from "react-aria-components";
+import type { ReactElement } from "react";
+import { Button, Cell, Column, Row, Table, TableBody, TableHeader } from "react-aria-components";
 
 import { useControllableState } from "../../hooks/useControllableState";
 import { CphBadge } from "../Badge/Badge";
@@ -94,34 +94,29 @@ export function CphInquiryRegister({
 
   return (
     <div className="cph-table-wrap">
-      <table className="cph-table">
-        <colgroup>
-          <col className="cph-table__col-expand" />
-          <col />
-          <col />
-          <col />
-          <col />
-          <col />
-        </colgroup>
-        <thead>
-          <tr>
-            <th>
-              <span className="cph-sr-only">{expandLabel}</span>
-            </th>
-            <th>{inquiryColumnLabel}</th>
-            <th>{researcherColumnLabel}</th>
-            <th>{sourcesColumnLabel}</th>
-            <th>{stageColumnLabel}</th>
-            <th>{updatedColumnLabel}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
+      <Table aria-label="Inquiries" className="cph-table">
+        <TableHeader>
+          <Column id="expand" className="cph-table__col-expand">
+            <span className="cph-sr-only">{expandLabel}</span>
+          </Column>
+          <Column id="inquiry" isRowHeader>
+            {inquiryColumnLabel}
+          </Column>
+          <Column id="researcher">{researcherColumnLabel}</Column>
+          <Column id="sources">{sourcesColumnLabel}</Column>
+          <Column id="stage">{stageColumnLabel}</Column>
+          <Column id="updated">{updatedColumnLabel}</Column>
+        </TableHeader>
+        <TableBody
+          items={rows}
+          dependencies={[expanded, expandedIds, onOpenInquiry, onExpandedIdsChange]}
+        >
+          {(row) => {
             const open = expanded.includes(row.id);
             return (
-              <Fragment key={row.id}>
-                <tr className={open ? "cph-table__row--expanded" : ""}>
-                  <td>
+              <>
+                <Row id={row.id} {...(open ? { className: "cph-table__row--expanded" } : {})}>
+                  <Cell>
                     <Button
                       aria-expanded={open}
                       aria-label={`${open ? collapseLabel : expandLabel} ${row.inquiry}`}
@@ -130,30 +125,30 @@ export function CphInquiryRegister({
                     >
                       <CphIcon name="chevron" size={16} />
                     </Button>
-                  </td>
-                  <td>
+                  </Cell>
+                  <Cell>
                     <div className="cph-table__inquiry-title">
                       <strong>{row.inquiry}</strong>
                       <span>{row.id}</span>
                     </div>
-                  </td>
-                  <td>{row.owner}</td>
-                  <td>
+                  </Cell>
+                  <Cell>{row.owner}</Cell>
+                  <Cell>
                     <span className="cph-table__source-count">{row.sources}</span>
-                  </td>
-                  <td>
+                  </Cell>
+                  <Cell>
                     {row.stages !== undefined ? (
                       <CphMetroProgress stages={row.stages} label={row.stageLabel} />
                     ) : (
                       row.stageLabel
                     )}
-                  </td>
-                  <td className="cph-table__updated">{row.updated}</td>
-                </tr>
-                {open && (
-                  <tr className="cph-table__detail-row">
-                    <td />
-                    <td colSpan={5}>
+                  </Cell>
+                  <Cell className="cph-table__updated">{row.updated}</Cell>
+                </Row>
+                {open ? (
+                  <Row id={`${row.id}-detail`} className="cph-table__detail-row">
+                    <Cell />
+                    <Cell colSpan={5}>
                       <div className="cph-table__detail">
                         <div>
                           <span className="cph-eyebrow">{noteEyebrow}</span>
@@ -180,14 +175,14 @@ export function CphInquiryRegister({
                           </CphButton>
                         )}
                       </div>
-                    </td>
-                  </tr>
-                )}
-              </Fragment>
+                    </Cell>
+                  </Row>
+                ) : null}
+              </>
             );
-          })}
-        </tbody>
-      </table>
+          }}
+        </TableBody>
+      </Table>
     </div>
   );
 }

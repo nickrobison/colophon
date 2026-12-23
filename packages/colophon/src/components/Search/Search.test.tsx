@@ -201,9 +201,9 @@ describe("CphSearch", () => {
     await user.click(screen.getByRole("button", { name: "Search everything" }));
     const input = screen.getByPlaceholderText("Search concepts, sources, people…");
     await user.type(input, "invoice");
-    expect(screen.getByRole("list", { name: "Search results" })).toBeVisible();
+    expect(screen.getByRole("grid", { name: "Search results" })).toBeVisible();
     await user.keyboard("{Escape}");
-    expect(screen.queryByRole("list", { name: "Search results" })).toBeNull();
+    expect(screen.queryByRole("grid", { name: "Search results" })).toBeNull();
     expect(screen.getByPlaceholderText("Search concepts, sources, people…")).toBeVisible();
     await user.keyboard("{Escape}");
     expect(screen.queryByPlaceholderText("Search concepts, sources, people…")).toBeNull();
@@ -240,6 +240,39 @@ describe("CphSearchResults", () => {
     render(<CphSearchResults query="invoice" status="complete" results={many} maxResults={2} />);
     expect(screen.getByText("5 results")).toBeVisible();
     expect(screen.getAllByRole("button")).toHaveLength(2);
+  });
+
+  it("moves aria-current when the active result changes over a stable results array", () => {
+    const many: CphSearchResult[] = [
+      { id: "hit-0", label: "Page 1" },
+      { id: "hit-1", label: "Page 2" },
+    ];
+    const { rerender } = render(
+      <CphSearchResults query="invoice" status="complete" results={many} activeResultIndex={0} />,
+    );
+    expect(screen.getAllByRole("button")[0]).toHaveAttribute("aria-current", "true");
+    expect(screen.getAllByRole("button")[1]).not.toHaveAttribute("aria-current");
+
+    rerender(
+      <CphSearchResults query="invoice" status="complete" results={many} activeResultIndex={1} />,
+    );
+    expect(screen.getAllByRole("button")[0]).not.toHaveAttribute("aria-current");
+    expect(screen.getAllByRole("button")[1]).toHaveAttribute("aria-current", "true");
+  });
+
+  it("selects a result when its result button is activated", async () => {
+    const onResultSelect = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <CphSearchResults
+        query="invoice"
+        status="complete"
+        results={[result]}
+        onResultSelect={onResultSelect}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /Page 2/ }));
+    expect(onResultSelect).toHaveBeenCalledWith(result);
   });
 
   it("navigates matches through the next/previous handlers", async () => {

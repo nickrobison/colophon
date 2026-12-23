@@ -36,6 +36,21 @@ new package under either directory is picked up automatically.
   directly from `react-aria` or `react-stately`, and do not hand-roll focus
   management, keyboard interaction, or ARIA when a React Aria component already
   provides it.
+- Pass dynamic lists to React Aria collection components (`ListBox`, `Menu`,
+  `Select`'s inner `ListBox`, `TabList`/`TabPanels`, `Table`, `Tree`,
+  `GridList`, `TagGroup`) through their `items` prop and a render function
+  child. Do not render a manual `.map` inside those components. Use
+  `dependencies` when a render function depends on external state so the
+  collection cache invalidates. Do not put interactive controls inside a
+  `ListBoxItem`/`option` (it has presentational children and triggers the
+  `nested-interactive` a11y failure); when an item needs its own buttons or
+  links, render it through `GridList`/`GridListItem`, whose rows contain grid
+  cells that permit interactive descendants. The colophon-table TanStack
+  components (`SimpleTable`, `DataTable`, `TableHead`, `Summary`,
+  `MobileCards`) are the deliberate exception. Presentational/non-interactive
+  semantic lists (`nav`, `ol`/`ul` anchors, badge lists, static `<li>` rows)
+  stay plain markup, as do `RadioGroup`/`ToggleButtonGroup` options because
+  those RAC components do not accept `items`.
 - Declare component props as read-only: `Readonly<Props>` on the component
   signature or `readonly` members in the interface. Props are inputs, never
   mutation targets.
@@ -148,11 +163,11 @@ This has silently produced false "LINT=0" readings more than once in this repo.
 others are package-scoped via `pnpm --filter`, so **check which package a job
 actually covers** before assuming a change is exercised:
 
-| Job                     | Scope                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lint`, `test`, `build` | Whole workspace (recursive scripts)                                                                                                                                                                                                                                                                                                                                                                      |
-| `consumer-typecheck`    | Packs every publishable package and typechecks the tarballs together in a standalone npm consumer project, covering installed-layout type resolution and merged config domains                                                                                                                                                                                                                           |
-| `ui-tests`              | Matrix: `ubuntu-latest`, `macos-latest`. Runs Storybook tests for `colophon`, `colophon-forms`, `colophon-table`, `colophon-pdf`, and the demo app (Firefox + WebKit), plus Playwright e2e tests for `colophon-forms`, `colophon-table`, and `colophon-pdf` on Linux. macOS legs are skipped unless the diff touches stories, component/foundation CSS, `.storybook` config, build tooling, or CI itself |
+| Job                     | Scope                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lint`, `test`, `build` | Whole workspace (recursive scripts)                                                                                                                                                                                                                                                                                                                                                        |
+| `consumer-typecheck`    | Packs every publishable package and typechecks the tarballs together in a standalone npm consumer project, covering installed-layout type resolution and merged config domains                                                                                                                                                                                                             |
+| `ui-tests`              | Matrix: `ubuntu-latest`, `macos-latest`. Runs Storybook tests for `colophon`, `colophon-forms`, `colophon-table`, and `colophon-pdf` (Firefox + WebKit), plus Playwright e2e tests for `colophon-forms`, `colophon-table`, and `colophon-pdf` on Linux. macOS legs are skipped unless the diff touches stories, component/foundation CSS, `.storybook` config, build tooling, or CI itself |
 
 All jobs share the `.github/actions/setup` composite action (checkout, pnpm,
 Node 22, `pnpm install --frozen-lockfile`) — update action versions there, not
@@ -175,7 +190,7 @@ you touch E2E specs or the stories they drive.
   pattern like `pkill -f http-server`.
 - React Aria's `className` accepts a string **or** a render-props callback.
   Interpolating it into a template literal stringifies the function source.
-  `composeClassName` in `@nickrobison/colophon` handles this.
+  `composeClassName` in `colophon-forms` handles this.
 - `FieldError` renders only while React Aria considers the field invalid, and
   only the **first** `slot="description"` in a component is registered.
 - **Storybook 8.6 always runs a story's `play` in the iframe** — `autoplay` is

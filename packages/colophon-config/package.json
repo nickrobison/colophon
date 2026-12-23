@@ -20,6 +20,10 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts"
     },
+    "./vite": {
+      "types": "./src/vite.ts",
+      "import": "./src/vite.ts"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -45,6 +49,7 @@
     "jsdom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {

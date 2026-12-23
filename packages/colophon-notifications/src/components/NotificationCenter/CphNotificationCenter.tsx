@@ -1,7 +1,7 @@
 import { CphButton, CphCountBadge, CphSheet } from "@nickrobison/colophon";
 import { Bell, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button } from "react-aria-components";
+import { Button, GridList, GridListItem } from "react-aria-components";
 
 import {
   clearNotifications,
@@ -77,18 +77,28 @@ export function CphNotificationCenter({ children }: Readonly<CphNotificationCent
               </CphButton>
             </div>
           </div>
-          <div className="cph-notification-history">
-            {notifications.length ? (
-              notifications.map((notification) => (
-                <NotificationItem key={notification.id} notification={notification} />
-              ))
-            ) : (
+          <GridList
+            aria-label="Notification history"
+            className="cph-notification-history"
+            items={notifications}
+            selectionMode="none"
+            renderEmptyState={() => (
               <div className="cph-notification-empty">
                 <strong>The ledger is clear.</strong>
                 <p>New activity will be kept here for later review.</p>
               </div>
             )}
-          </div>
+          >
+            {(notification) => (
+              <GridListItem
+                id={notification.id}
+                textValue={notification.title}
+                className="cph-notification-list-item"
+              >
+                <NotificationItem notification={notification} />
+              </GridListItem>
+            )}
+          </GridList>
         </div>
       </CphSheet>
     </>

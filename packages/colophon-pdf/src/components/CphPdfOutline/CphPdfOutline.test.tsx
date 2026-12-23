@@ -68,7 +68,7 @@ describe("CphPdfOutline", () => {
     mocks.state.rows = [outlineRow()];
     render(<CphPdfOutline />);
     expect(screen.getByText("Knowledge does not arrive alone.")).toBeInTheDocument();
-    expect(screen.getByRole("tree", { name: "Table of contents" })).toBeInTheDocument();
+    expect(screen.getByRole("treegrid", { name: "Table of contents" })).toBeInTheDocument();
   });
 
   it("marks the current item with aria-current", () => {
@@ -76,10 +76,9 @@ describe("CphPdfOutline", () => {
     mocks.state.rows = [outlineRow()];
     mocks.state.current = { kind: "objectNumber", objectNumber: 1 };
     render(<CphPdfOutline />);
-    const current = screen
-      .getByText("Knowledge does not arrive alone.")
-      .closest("[role='treeitem']");
-    expect(current).toHaveAttribute("aria-current", "page");
+    expect(
+      screen.getByRole("button", { name: "Knowledge does not arrive alone." }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   it("toggles a collapsible section", async () => {
@@ -92,7 +91,11 @@ describe("CphPdfOutline", () => {
         expanded: true,
       }),
       outlineRow({
-        item: { ...outlineRow().item, title: "Evidence and interpretation" },
+        item: {
+          ...outlineRow().item,
+          ref: { kind: "objectNumber", objectNumber: 2 },
+          title: "Evidence and interpretation",
+        },
         depth: 1,
         hasChildren: false,
         expanded: false,
@@ -100,7 +103,9 @@ describe("CphPdfOutline", () => {
     ];
     render(<CphPdfOutline />);
     await user.click(
-      screen.getByRole("button", { name: "Toggle I · On the architecture of inquiry" }),
+      screen.getByRole("button", {
+        name: /(Expand|Collapse) I · On the architecture of inquiry/,
+      }),
     );
     expect(mocks.capability.toggle).toHaveBeenCalled();
   });
