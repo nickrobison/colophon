@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { CphBottomNav, type CphBottomNavProps } from "../Nav/BottomNav";
 import { CphSidebar, type CphSidebarProps } from "../Nav/Sidebar";
 import { CphTopBar } from "../Nav/TopBar";
+import type { CphContentMaxWidth } from "./Content";
 
 export interface CphAppShellProps {
   /** Accessible name for the sidebar rail. Defaults to "Sidebar". */
@@ -16,6 +17,10 @@ export interface CphAppShellProps {
   header?: ReactNode;
   topBarLeading?: ReactNode;
   topBarActions?: ReactNode;
+  /** Overrides --cph-topbar-h on the shell root. */
+  topBarHeight?: string;
+  /** Content column max-width modifier. Defaults to "default". */
+  contentMaxWidth?: CphContentMaxWidth;
   children: ReactNode;
 }
 
@@ -31,6 +36,8 @@ export function CphAppShell({
   header,
   topBarLeading,
   topBarActions,
+  topBarHeight,
+  contentMaxWidth = "default",
   children,
 }: Readonly<CphAppShellProps>) {
   const navItems = bottomNav?.items ?? sidebar?.navItems;
@@ -43,8 +50,14 @@ export function CphAppShell({
     bottomNavExtras.onSelect = bottomNav.onSelect;
   }
 
+  const shellStyle: CSSProperties | undefined =
+    topBarHeight === undefined ? undefined : ({ "--cph-topbar-h": topBarHeight } as CSSProperties);
+
   return (
-    <div className={sidebar ? "cph-app-shell" : "cph-app-shell cph-app-shell--no-sidebar"}>
+    <div
+      className={sidebar ? "cph-app-shell" : "cph-app-shell cph-app-shell--no-sidebar"}
+      style={shellStyle}
+    >
       {sidebar ? (
         <aside aria-label={sidebarLabel} className="cph-sidebar">
           <CphSidebar {...sidebar} />
@@ -58,7 +71,7 @@ export function CphAppShell({
         >
           {header}
         </CphTopBar>
-        <div className="cph-content">{children}</div>
+        <div className={`cph-content cph-content--${contentMaxWidth}`}>{children}</div>
       </main>
 
       {navItems ? (
