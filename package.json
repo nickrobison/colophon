@@ -29,7 +29,7 @@
     "@vitest/browser-playwright": "catalog:",
     "eslint-plugin-better-tailwindcss": "^4.12.0",
     "http-server": "catalog:",
-    "oxc-transform-react": "^0.158.0",
+    "oxc-transform-react": "^0.164.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "playwright": "catalog:",
