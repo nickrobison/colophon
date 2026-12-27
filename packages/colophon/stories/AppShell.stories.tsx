@@ -96,3 +96,19 @@ export const WithDashboard: S = {
     </div>
   ),
 };
+
+export const CustomTopBarHeight: S = {
+  render: (a) => (
+    <div style={{ height: "40rem", overflow: "hidden" }}>
+      <CphAppShell {...a} topBarHeight="4rem" />
+    </div>
+  ),
+};
+
+export const FullBleed: S = {
+  render: (a) => (
+    <div style={{ height: "40rem", overflow: "hidden" }}>
+      <CphAppShell {...a} contentMaxWidth="full" />
+    </div>
+  ),
+};
