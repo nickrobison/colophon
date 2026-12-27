@@ -30,6 +30,12 @@ new package under either directory is picked up automatically.
 
 ## Implementation practices
 
+- Before building or modifying any component, read
+  [`docs/design-principles.md`](docs/design-principles.md). It condenses the
+  design specs into agent-facing guidelines: core principles, tokens, depth
+  and layering, motion, accessibility, and the forms, table, and chart rules,
+  ending with a per-component checklist. Each package's own `AGENTS.md` points
+  to the sections that matter most for that package.
 - Follow the existing component patterns in `packages/colophon/src/components`
   and colocate component tests and Storybook stories with the component.
 - Build interactive UI with `react-aria-components` primitives. Do not import
