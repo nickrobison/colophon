@@ -30,7 +30,7 @@ describe("CphEvidenceLedger", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("1687")).toBeVisible();
     expect(screen.getByText("Isaac Newton · Primary text")).toBeVisible();
-    expect(screen.getByText("FOUNDATIONAL")).toHaveClass("cph-badge--orange");
+    expect(screen.getByText("FOUNDATIONAL")).toHaveAttribute("data-tone", "orange");
     expect(container.querySelector(".cph-evidence-ledger__row--without-tag")).not.toBeNull();
   });
 

@@ -11,6 +11,10 @@
 @import "@fontsource/newsreader/600.css";
 @import "tailwindcss";
 
+/* Scan this package's own source so utilities survive published builds where
+   node_modules is ignored by Tailwind's automatic content detection. */
+@source "../**/*.{ts,tsx}";
+
 @theme inline {
   --color-cph-paper: var(--cph-paper);
   --color-cph-paper-raised: var(--cph-paper-raised);
@@ -23,13 +27,27 @@
   --color-cph-accent: var(--cph-orange);
   --color-cph-accent-soft: var(--cph-orange-soft);
   --color-cph-accent-dark: var(--cph-orange-dark);
+  --color-cph-accent-whisper: var(--cph-orange-whisper);
+  --color-cph-accent-bright: var(--cph-orange-bright);
+  --color-cph-accent-deep: var(--cph-orange-deep);
+  --color-cph-destructive-hover: var(--cph-destructive-hover);
   --color-cph-done: var(--cph-sage);
   --color-cph-done-soft: var(--cph-sage-soft);
   --color-cph-error: var(--cph-error);
   --color-cph-error-soft: var(--cph-error-soft);
+  --color-cph-error-dark: var(--cph-error-dark);
   --color-cph-warning: var(--cph-warning);
   --color-cph-warning-soft: var(--cph-warning-soft);
   --color-cph-warning-dark: var(--cph-warning-dark);
+  --color-cph-graphite: var(--cph-graphite);
+  --color-cph-white: var(--cph-white);
+  --color-cph-on-accent: var(--cph-on-accent);
+  --color-cph-on-accent-line: var(--cph-on-accent-line);
+  --color-cph-sidebar-fg: var(--cph-sidebar-fg);
+  --color-cph-sidebar-text: var(--cph-sidebar-text);
+  --color-cph-sidebar-text-soft: var(--cph-sidebar-text-soft);
+  --color-cph-sidebar-text-faint: var(--cph-sidebar-text-faint);
+  --color-cph-sidebar-quote: var(--cph-sidebar-quote);
   --font-cph-serif: var(--cph-font-serif);
   --font-cph-mono: var(--cph-font-mono);
   --font-cph-sans: var(--cph-font-sans);
@@ -185,16 +203,18 @@
   --cph-space-10: 1.75rem;
 }
 
-.cph-root {
-  color: var(--cph-ink);
-  background: var(--cph-paper);
-  font-family: var(--cph-font-serif);
-  -webkit-font-smoothing: antialiased;
-}
-.cph-root :focus-visible {
-  outline: 2px solid var(--cph-orange);
-  outline-offset: 2px;
-  border-radius: 2px;
+@layer base {
+  .cph-root {
+    color: var(--cph-ink);
+    background: var(--cph-paper);
+    font-family: var(--cph-font-serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .cph-root :focus-visible {
+    outline: 2px solid var(--cph-orange);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

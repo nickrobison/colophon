@@ -1,310 +1,312 @@
-/* @nickrobison/colophon-notifications — component layer.
+@layer components {
+  /* @nickrobison/colophon-notifications — component layer.
    Every colour, space, and radius resolves to a --cph-* token. */
 
-/* 1. Toast card: sonner renders the unstyled structure (icon, content,
+  /* 1. Toast card: sonner renders the unstyled structure (icon, content,
    title, description, action, close button); the classNames wiring in
    CphToaster assigns .cph-toast* here. */
-.cph-toast {
-  display: flex;
-  align-items: center;
-  gap: var(--cph-space-3);
-  width: var(--cph-toast-width);
-  box-sizing: border-box;
-  padding: var(--cph-space-4);
-  background: var(--cph-paper-raised);
-  border: 1px solid var(--cph-line-dark);
-  border-left: 3px solid var(--cph-line);
-  border-radius: var(--cph-radius-md);
-  box-shadow: var(--cph-shadow-l2);
-}
-.cph-toast--info {
-  border-left-color: var(--cph-orange);
-}
-.cph-toast--success {
-  border-left-color: var(--cph-sage);
-}
-.cph-toast--warning {
-  border-left-color: var(--cph-orange-dark);
-}
-.cph-toast--error {
-  border-left-color: var(--cph-error);
-}
+  .cph-toast {
+    display: flex;
+    align-items: center;
+    gap: var(--cph-space-3);
+    width: var(--cph-toast-width);
+    box-sizing: border-box;
+    padding: var(--cph-space-4);
+    background: var(--cph-paper-raised);
+    border: 1px solid var(--cph-line-dark);
+    border-left: 3px solid var(--cph-line);
+    border-radius: var(--cph-radius-md);
+    box-shadow: var(--cph-shadow-l2);
+  }
+  .cph-toast--info {
+    border-left-color: var(--cph-orange);
+  }
+  .cph-toast--success {
+    border-left-color: var(--cph-sage);
+  }
+  .cph-toast--warning {
+    border-left-color: var(--cph-orange-dark);
+  }
+  .cph-toast--error {
+    border-left-color: var(--cph-error);
+  }
 
-/* 2. Toast icon chip: tone-tinted soft circle around the lucide icon. */
-.cph-toast__icon {
-  display: grid;
-  flex: 0 0 auto;
-  width: 1.8rem;
-  height: 1.8rem;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--cph-paper-deep);
-}
-.cph-toast--info .cph-toast__icon {
-  background: var(--cph-orange-soft);
-}
-.cph-toast--success .cph-toast__icon {
-  background: var(--cph-sage-soft);
-}
-.cph-toast--warning .cph-toast__icon {
-  background: var(--cph-orange-whisper);
-}
-.cph-toast--error .cph-toast__icon {
-  background: var(--cph-error-soft);
-}
+  /* 2. Toast icon chip: tone-tinted soft circle around the lucide icon. */
+  .cph-toast__icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--cph-paper-deep);
+  }
+  .cph-toast--info .cph-toast__icon {
+    background: var(--cph-orange-soft);
+  }
+  .cph-toast--success .cph-toast__icon {
+    background: var(--cph-sage-soft);
+  }
+  .cph-toast--warning .cph-toast__icon {
+    background: var(--cph-orange-whisper);
+  }
+  .cph-toast--error .cph-toast__icon {
+    background: var(--cph-error-soft);
+  }
 
-/* 3. Toast copy: title, message, and (via the action option) actions. */
-.cph-toast__content {
-  display: grid;
-  gap: var(--cph-space-1);
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.cph-toast__title {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--cph-ink);
-}
-.cph-toast__description {
-  margin: 0;
-  color: var(--cph-ink-soft);
-  font-size: 0.84rem;
-  line-height: 1.4;
-}
+  /* 3. Toast copy: title, message, and (via the action option) actions. */
+  .cph-toast__content {
+    display: grid;
+    gap: var(--cph-space-1);
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .cph-toast__title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--cph-ink);
+  }
+  .cph-toast__description {
+    margin: 0;
+    color: var(--cph-ink-soft);
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
 
-/* 4. Toast action and close buttons. Action buttons are text buttons;
+  /* 4. Toast action and close buttons. Action buttons are text buttons;
    the close button is an icon-only control. */
-.cph-toast__action {
-  flex: 0 0 auto;
-  min-width: 4rem;
-  max-width: 6rem;
-  padding: var(--cph-space-1) var(--cph-space-2);
-  border: 1px solid var(--cph-line-dark);
-  background: var(--cph-paper-deep);
-  color: var(--cph-ink);
-  font-family: var(--cph-font-mono);
-  font-size: 0.52rem;
-  line-height: 1;
-}
-.cph-toast__close {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--cph-ink-faint);
-  cursor: pointer;
-}
-.cph-toast__close:hover {
-  background: var(--cph-paper-deep);
-  color: var(--cph-ink);
-}
+  .cph-toast__action {
+    flex: 0 0 auto;
+    min-width: 4rem;
+    max-width: 6rem;
+    padding: var(--cph-space-1) var(--cph-space-2);
+    border: 1px solid var(--cph-line-dark);
+    background: var(--cph-paper-deep);
+    color: var(--cph-ink);
+    font-family: var(--cph-font-mono);
+    font-size: 0.52rem;
+    line-height: 1;
+  }
+  .cph-toast__close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cph-ink-faint);
+    cursor: pointer;
+  }
+  .cph-toast__close:hover {
+    background: var(--cph-paper-deep);
+    color: var(--cph-ink);
+  }
 
-/* 5. Notification pane: fills the CphSheet slide-over panel. */
-.cph-notification-pane {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-}
-.cph-notification-pane__header {
-  display: flex;
-  min-height: 5.25rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cph-space-4);
-  border-bottom: 1px solid var(--cph-line);
-  padding: 0 var(--cph-space-6);
-}
-.cph-notification-pane__eyebrow {
-  color: var(--cph-ink-faint);
-  font-family: var(--cph-font-mono);
-  font-size: 0.52rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.cph-notification-pane__header h2 {
-  margin: var(--cph-space-1) 0 0;
-  font-size: 1.7rem;
-  font-weight: 400;
-}
+  /* 5. Notification pane: fills the CphSheet slide-over panel. */
+  .cph-notification-pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .cph-notification-pane__header {
+    display: flex;
+    min-height: 5.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cph-space-4);
+    border-bottom: 1px solid var(--cph-line);
+    padding: 0 var(--cph-space-6);
+  }
+  .cph-notification-pane__eyebrow {
+    color: var(--cph-ink-faint);
+    font-family: var(--cph-font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .cph-notification-pane__header h2 {
+    margin: var(--cph-space-1) 0 0;
+    font-size: 1.7rem;
+    font-weight: 400;
+  }
 
-/* 6. History heading with count and the read/clear actions. */
-.cph-notification-history-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cph-space-3);
-  border-bottom: 1px solid var(--cph-line-dark);
-  padding: var(--cph-space-3) var(--cph-space-4);
-}
-.cph-notification-history-heading > span {
-  display: flex;
-  align-items: center;
-  gap: var(--cph-space-2);
-}
-.cph-notification-history-heading > div {
-  display: flex;
-  align-items: center;
-  gap: var(--cph-space-2);
-}
-.cph-notification-history-heading strong {
-  display: grid;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  place-items: center;
-  border-radius: 1rem;
-  background: var(--cph-paper-deep);
-  color: var(--cph-ink);
-  font-size: 0.52rem;
-}
+  /* 6. History heading with count and the read/clear actions. */
+  .cph-notification-history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cph-space-3);
+    border-bottom: 1px solid var(--cph-line-dark);
+    padding: var(--cph-space-3) var(--cph-space-4);
+  }
+  .cph-notification-history-heading > span {
+    display: flex;
+    align-items: center;
+    gap: var(--cph-space-2);
+  }
+  .cph-notification-history-heading > div {
+    display: flex;
+    align-items: center;
+    gap: var(--cph-space-2);
+  }
+  .cph-notification-history-heading strong {
+    display: grid;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    place-items: center;
+    border-radius: 1rem;
+    background: var(--cph-paper-deep);
+    color: var(--cph-ink);
+    font-size: 0.52rem;
+  }
 
-/* 7. Notification history cards. */
-.cph-notification-history {
-  flex: 1;
-  overflow-y: auto;
-  scrollbar-color: var(--cph-line-dark) transparent;
-}
-.cph-notification-item {
-  display: flex;
-  gap: var(--cph-space-3);
-  padding: var(--cph-space-3) var(--cph-space-4);
-  border-bottom: 1px solid var(--cph-line);
-}
-.cph-notification-item--unread {
-  background: color-mix(in srgb, var(--cph-orange) 4%, var(--cph-paper-raised));
-}
-.cph-notification-item__mark {
-  width: 0.5rem;
-  height: 0.5rem;
-  flex: 0 0 auto;
-  margin-top: 0.3rem;
-  border: 1px solid var(--cph-orange);
-  border-radius: 50%;
-}
-.cph-notification-item--success .cph-notification-item__mark {
-  border-color: var(--cph-sage);
-  background: var(--cph-sage);
-}
-.cph-notification-item--warning .cph-notification-item__mark {
-  border-color: var(--cph-orange-dark);
-  background: var(--cph-orange-dark);
-}
-.cph-notification-item--error .cph-notification-item__mark {
-  border-color: var(--cph-error);
-  background: var(--cph-error);
-}
-.cph-notification-item > div {
-  display: grid;
-  gap: var(--cph-space-1);
-  min-width: 0;
-}
-.cph-notification-item__meta {
-  color: var(--cph-ink-faint);
-  font-family: var(--cph-font-mono);
-  font-size: 0.52rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.cph-notification-item strong {
-  font-size: 0.94rem;
-  font-weight: 500;
-}
-.cph-notification-item p {
-  margin: 0;
-  color: var(--cph-ink-soft);
-  font-size: 0.86rem;
-  line-height: 1.42;
-}
+  /* 7. Notification history cards. */
+  .cph-notification-history {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-color: var(--cph-line-dark) transparent;
+  }
+  .cph-notification-item {
+    display: flex;
+    gap: var(--cph-space-3);
+    padding: var(--cph-space-3) var(--cph-space-4);
+    border-bottom: 1px solid var(--cph-line);
+  }
+  .cph-notification-item--unread {
+    background: color-mix(in srgb, var(--cph-orange) 4%, var(--cph-paper-raised));
+  }
+  .cph-notification-item__mark {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: 0 0 auto;
+    margin-top: 0.3rem;
+    border: 1px solid var(--cph-orange);
+    border-radius: 50%;
+  }
+  .cph-notification-item--success .cph-notification-item__mark {
+    border-color: var(--cph-sage);
+    background: var(--cph-sage);
+  }
+  .cph-notification-item--warning .cph-notification-item__mark {
+    border-color: var(--cph-orange-dark);
+    background: var(--cph-orange-dark);
+  }
+  .cph-notification-item--error .cph-notification-item__mark {
+    border-color: var(--cph-error);
+    background: var(--cph-error);
+  }
+  .cph-notification-item > div {
+    display: grid;
+    gap: var(--cph-space-1);
+    min-width: 0;
+  }
+  .cph-notification-item__meta {
+    color: var(--cph-ink-faint);
+    font-family: var(--cph-font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .cph-notification-item strong {
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+  .cph-notification-item p {
+    margin: 0;
+    color: var(--cph-ink-soft);
+    font-size: 0.86rem;
+    line-height: 1.42;
+  }
 
-/* 8. Empty state. */
-.cph-notification-empty {
-  display: grid;
-  min-height: 18rem;
-  place-items: center;
-  align-content: center;
-  gap: var(--cph-space-3);
-  padding: var(--cph-space-8);
-  color: var(--cph-ink-soft);
-  text-align: center;
-}
-.cph-notification-empty strong {
-  color: var(--cph-ink);
-  font-size: 1.1rem;
-  font-weight: 400;
-}
-.cph-notification-empty p {
-  max-width: 15rem;
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
+  /* 8. Empty state. */
+  .cph-notification-empty {
+    display: grid;
+    min-height: 18rem;
+    place-items: center;
+    align-content: center;
+    gap: var(--cph-space-3);
+    padding: var(--cph-space-8);
+    color: var(--cph-ink-soft);
+    text-align: center;
+  }
+  .cph-notification-empty strong {
+    color: var(--cph-ink);
+    font-size: 1.1rem;
+    font-weight: 400;
+  }
+  .cph-notification-empty p {
+    max-width: 15rem;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
 
-/* 9. Opt-in toast meta line and auto-dismiss timer bar. The extra bottom
+  /* 9. Opt-in toast meta line and auto-dismiss timer bar. The extra bottom
    padding and timer only apply to toasts rendered with a custom meta body. */
-.cph-toast--meta {
-  position: relative;
-  overflow: hidden;
-  padding-bottom: calc(var(--cph-space-4) + var(--cph-space-1));
-}
-.cph-toast__body {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--cph-space-1);
-}
-.cph-toast__meta {
-  color: var(--cph-ink-faint);
-  font-family: var(--cph-font-mono);
-  font-size: 0.52rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.cph-toast__heading {
-  color: var(--cph-ink);
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-.cph-toast__message {
-  color: var(--cph-ink-soft);
-  font-size: 0.84rem;
-  line-height: 1.4;
-}
-.cph-toast__timer {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  background: var(--cph-orange);
-  transform-origin: left;
-  animation-name: cph-toast-timer;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-  animation-play-state: running;
-}
-.cph-toast--meta[data-paused="true"] .cph-toast__timer,
-.cph-toast--meta[data-expanded="true"] .cph-toast__timer,
-.cph-toast--meta[data-swiping="true"] .cph-toast__timer,
-.cph-toast--meta:focus-within .cph-toast__timer,
-.cph-toast--meta:active .cph-toast__timer {
-  animation-play-state: paused;
-}
-@keyframes cph-toast-timer {
-  from {
-    transform: scaleX(1);
+  .cph-toast--meta {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: calc(var(--cph-space-4) + var(--cph-space-1));
   }
-  to {
-    transform: scaleX(0);
+  .cph-toast__body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cph-space-1);
   }
-}
-@media (prefers-reduced-motion: reduce) {
+  .cph-toast__meta {
+    color: var(--cph-ink-faint);
+    font-family: var(--cph-font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .cph-toast__heading {
+    color: var(--cph-ink);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .cph-toast__message {
+    color: var(--cph-ink-soft);
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
   .cph-toast__timer {
-    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--cph-orange);
+    transform-origin: left;
+    animation-name: cph-toast-timer;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+    animation-play-state: running;
+  }
+  .cph-toast--meta[data-paused="true"] .cph-toast__timer,
+  .cph-toast--meta[data-expanded="true"] .cph-toast__timer,
+  .cph-toast--meta[data-swiping="true"] .cph-toast__timer,
+  .cph-toast--meta:focus-within .cph-toast__timer,
+  .cph-toast--meta:active .cph-toast__timer {
+    animation-play-state: paused;
+  }
+  @keyframes cph-toast-timer {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cph-toast__timer {
+      display: none;
+    }
   }
 }

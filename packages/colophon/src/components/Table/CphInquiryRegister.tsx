@@ -93,10 +93,10 @@ export function CphInquiryRegister({
   };
 
   return (
-    <div className="cph-table-wrap">
-      <Table aria-label="Inquiries" className="cph-table">
+    <div className="cph-inquiry-table-wrap">
+      <Table aria-label="Inquiries" className="cph-inquiry-table">
         <TableHeader>
-          <Column id="expand" className="cph-table__col-expand">
+          <Column id="expand" className="cph-inquiry-table__col-expand">
             <span className="cph-sr-only">{expandLabel}</span>
           </Column>
           <Column id="inquiry" isRowHeader>
@@ -115,26 +115,29 @@ export function CphInquiryRegister({
             const open = expanded.includes(row.id);
             return (
               <>
-                <Row id={row.id} {...(open ? { className: "cph-table__row--expanded" } : {})}>
+                <Row
+                  id={row.id}
+                  {...(open ? { className: "cph-inquiry-table__row--expanded" } : {})}
+                >
                   <Cell>
                     <Button
                       aria-expanded={open}
                       aria-label={`${open ? collapseLabel : expandLabel} ${row.inquiry}`}
-                      className="cph-table__row-toggle"
+                      className="cph-inquiry-table__row-toggle"
                       onPress={() => toggle(row.id)}
                     >
                       <CphIcon name="chevron" size={16} />
                     </Button>
                   </Cell>
                   <Cell>
-                    <div className="cph-table__inquiry-title">
+                    <div className="cph-inquiry-table__inquiry-title">
                       <strong>{row.inquiry}</strong>
                       <span>{row.id}</span>
                     </div>
                   </Cell>
                   <Cell>{row.owner}</Cell>
                   <Cell>
-                    <span className="cph-table__source-count">{row.sources}</span>
+                    <span className="cph-inquiry-table__source-count">{row.sources}</span>
                   </Cell>
                   <Cell>
                     {row.stages !== undefined ? (
@@ -143,19 +146,19 @@ export function CphInquiryRegister({
                       row.stageLabel
                     )}
                   </Cell>
-                  <Cell className="cph-table__updated">{row.updated}</Cell>
+                  <Cell className="cph-inquiry-table__updated">{row.updated}</Cell>
                 </Row>
                 {open ? (
-                  <Row id={`${row.id}-detail`} className="cph-table__detail-row">
+                  <Row id={`${row.id}-detail`} className="cph-inquiry-table__detail-row">
                     <Cell />
                     <Cell colSpan={5}>
-                      <div className="cph-table__detail">
+                      <div className="cph-inquiry-table__detail">
                         <div>
                           <span className="cph-eyebrow">{noteEyebrow}</span>
                           <p>{row.note}</p>
                         </div>
                         {row.concepts.length > 0 && (
-                          <div className="cph-table__detail-concepts">
+                          <div className="cph-inquiry-table__detail-concepts">
                             <span className="cph-eyebrow">{conceptsEyebrow}</span>
                             <div>
                               {row.concepts.map((concept) => (
@@ -167,7 +170,7 @@ export function CphInquiryRegister({
                         {onOpenInquiry !== undefined && (
                           <CphButton
                             variant="text"
-                            className="cph-table__detail-action"
+                            className="cph-inquiry-table__detail-action"
                             onPress={() => onOpenInquiry(row)}
                           >
                             <span>{openInquiryLabel}</span>

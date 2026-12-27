@@ -51,17 +51,19 @@ const tocItems = [
 
 function SourceTitleSpecimen() {
   return (
-    <div className="demo-forms-surface">
+    <div className="max-w-176 border border-cph-line bg-cph-paper-raised p-cph-8">
       <CphField
         label="Source title"
         help="Use the title as it appears in the source catalogue."
         marker="optional"
         placeholder="e.g. The Structure of Scientific Revolutions"
       />
-      <p className="demo-forms-anatomy-note">
-        <span>01</span> Label &amp; marker <i />
-        <span>02</span> Help text <i />
-        <span>03</span> L0 control
+      <p className="mt-cph-6 flex flex-wrap items-center gap-cph-2 font-cph-mono text-[0.56rem] tracking-wider text-cph-ink-faint uppercase">
+        <span className="text-cph-accent-dark">01</span> Label &amp; marker{" "}
+        <i className="inline-block h-px w-5 bg-cph-line-dark" />
+        <span className="text-cph-accent-dark">02</span> Help text{" "}
+        <i className="inline-block h-px w-5 bg-cph-line-dark" />
+        <span className="text-cph-accent-dark">03</span> L0 control
       </p>
     </div>
   );
@@ -69,21 +71,27 @@ function SourceTitleSpecimen() {
 
 function FieldStatesSpecimens() {
   return (
-    <div className="demo-forms-state-grid">
-      <div className="demo-forms-state">
-        <span className="demo-forms-state-label">Rest / L0</span>
+    <div className="grid grid-cols-2 gap-cph-8 max-[600px]:grid-cols-1">
+      <div>
+        <span className="mb-cph-3 block font-cph-mono text-[0.56rem] tracking-[0.06em] text-cph-ink-faint uppercase">
+          Rest / L0
+        </span>
         <CphField label="Collection" placeholder="e.g. Philosophy of science" />
       </div>
-      <div className="demo-forms-state demo-forms-state--focus">
-        <span className="demo-forms-state-label">Focus</span>
+      <div>
+        <span className="mb-cph-3 block font-cph-mono text-[0.56rem] tracking-[0.06em] text-cph-ink-faint uppercase">
+          Focus
+        </span>
         <CphField
           label="Researcher"
           defaultValue="Ada Mercer"
-          inputClassName="demo-forms-focus-control"
+          inputClassName="border-cph-accent ring-4 ring-cph-accent/20"
         />
       </div>
-      <div className="demo-forms-state">
-        <span className="demo-forms-state-label">Error</span>
+      <div>
+        <span className="mb-cph-3 block font-cph-mono text-[0.56rem] tracking-[0.06em] text-cph-ink-faint uppercase">
+          Error
+        </span>
         <CphField
           label="Publication year"
           defaultValue="20"
@@ -94,8 +102,10 @@ function FieldStatesSpecimens() {
           }
         />
       </div>
-      <div className="demo-forms-state">
-        <span className="demo-forms-state-label">Disabled</span>
+      <div>
+        <span className="mb-cph-3 block font-cph-mono text-[0.56rem] tracking-[0.06em] text-cph-ink-faint uppercase">
+          Disabled
+        </span>
         <CphField
           label="Accession number"
           defaultValue="Assigned after save"
@@ -147,11 +157,11 @@ function InlinePreferencesForm(): ReactElement {
       hideSaveIndicator
     >
       {(form, { autosave }) => (
-        <div className="demo-forms-autosave-card">
-          <div className="demo-forms-autosave-heading">
+        <div className="max-w-176 border border-cph-line bg-cph-paper-raised p-cph-6 shadow-cph-l1">
+          <div className="mb-cph-5 flex items-start justify-between gap-cph-4">
             <div>
               <span className="cph-eyebrow">Quick edit</span>
-              <h3>Index preferences</h3>
+              <h3 className="mt-cph-1 text-[1.5rem] font-medium">Index preferences</h3>
             </div>
             <CphSaveIndicator
               state={autosave.state}
@@ -316,10 +326,12 @@ function ExplicitSaveForm(): ReactElement {
 
   return (
     <>
-      <div className="demo-forms-step-header">
+      <div className="flex flex-wrap items-start justify-between gap-cph-6">
         <div>
           <span className="cph-eyebrow">Inquiry draft</span>
-          <h2>Describe the inquiry</h2>
+          <h2 className="mt-cph-2 text-[2rem] font-medium tracking-[-0.02em]">
+            Describe the inquiry
+          </h2>
         </div>
         <CphStepIndicator steps={inquirySteps} current={1} hideCount />
       </div>
@@ -331,7 +343,7 @@ function ExplicitSaveForm(): ReactElement {
         submitLabel="Save & continue"
         onDiscard={() => navigateToNavItem("dashboard")}
         confirmDiscard
-        className="demo-forms-long-form"
+        className="max-w-232"
         validators={{
           onSubmit: ({ value }) => {
             if (isEndBeforeStart(value.start, value.end)) {
@@ -346,7 +358,7 @@ function ExplicitSaveForm(): ReactElement {
         {(form) => (
           <>
             <CphFormSection eyebrow="Inquiry record">
-              <div className="demo-forms-field-stack">
+              <div className="flex flex-col gap-(--cph-field-gap)">
                 <InquiryTitleField form={form} />
                 <InquiryEmailField form={form} />
                 <InquiryDatesField form={form} />
@@ -356,7 +368,7 @@ function ExplicitSaveForm(): ReactElement {
             </CphFormSection>
             <InquiryAccessFields form={form} />
             {submitted && (
-              <output className="demo-forms-submit-message demo-forms-submit-message--success">
+              <output className="my-cph-4 flex items-center gap-cph-3 border border-cph-done bg-cph-done-soft px-cph-4 py-cph-3 font-cph-sans text-[0.86rem] text-cph-done">
                 <Check size={16} aria-hidden="true" />
                 <span>
                   <strong>Inquiry saved.</strong> Your draft is ready for review.
@@ -372,7 +384,7 @@ function ExplicitSaveForm(): ReactElement {
 
 export function FormsPage(): ReactElement {
   return (
-    <div className="demo-forms-page">
+    <div className="min-h-screen bg-cph-paper">
       <CphMasthead
         brand={{
           mark: "K",
@@ -392,34 +404,40 @@ export function FormsPage(): ReactElement {
         }
       />
 
-      <main className="demo-forms-main">
+      <main className="mx-auto w-full max-w-376 px-cph-10 pb-cph-10 max-[900px]:px-cph-5 max-[900px]:pb-cph-8 max-[600px]:px-cph-4 max-[600px]:pb-cph-6">
         <CphPageHeading
-          className="demo-forms-hero"
+          className="items-end border-b border-cph-line-dark pt-cph-10 pb-cph-8"
           size="hero"
           eyebrow="Colophon / Component library 02"
           title="Forms for thoughtful work."
           description="A field system for gathering research without interrupting it. Calm at rest, precise in response, and explicit about what has—or has not—been saved."
           actions={
-            <dl className="demo-forms-index">
-              <div>
-                <dt>Depth</dt>
-                <dd>L0—L2</dd>
+            <dl className="m-0 grid grid-cols-[repeat(3,auto)] border-t border-cph-line max-[900px]:w-fit">
+              <div className="min-w-26 border-b border-cph-line px-cph-4 py-cph-3">
+                <dt className="font-cph-mono text-[0.54rem] tracking-[0.08em] text-cph-ink-faint uppercase">
+                  Depth
+                </dt>
+                <dd className="mx-0 mt-cph-1 mb-0 font-cph-mono text-[0.72rem]">L0—L2</dd>
               </div>
-              <div>
-                <dt>Touch</dt>
-                <dd>44 min</dd>
+              <div className="min-w-26 border-b border-cph-line px-cph-4 py-cph-3">
+                <dt className="font-cph-mono text-[0.54rem] tracking-[0.08em] text-cph-ink-faint uppercase">
+                  Touch
+                </dt>
+                <dd className="mx-0 mt-cph-1 mb-0 font-cph-mono text-[0.72rem]">44 min</dd>
               </div>
-              <div>
-                <dt>Motion</dt>
-                <dd>120—300</dd>
+              <div className="min-w-26 border-b border-cph-line px-cph-4 py-cph-3">
+                <dt className="font-cph-mono text-[0.54rem] tracking-[0.08em] text-cph-ink-faint uppercase">
+                  Motion
+                </dt>
+                <dd className="mx-0 mt-cph-1 mb-0 font-cph-mono text-[0.72rem]">120—300</dd>
               </div>
             </dl>
           }
         />
 
-        <div className="demo-forms-layout">
+        <div className="grid grid-cols-[12rem_minmax(0,1fr)] gap-[clamp(3rem,8vw,8rem)] pt-cph-8 pb-cph-10 max-[900px]:grid-cols-1">
           <CphTableOfContents
-            className="demo-forms-toc"
+            className="max-[900px]:hidden"
             items={tocItems}
             onSelect={(event, item) => {
               // Keep the current route; scroll to the target section instead
@@ -428,8 +446,8 @@ export function FormsPage(): ReactElement {
               document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
             }}
           />
-          <div className="demo-forms-specimens">
-            <section className="demo-forms-specimen" id="field-anatomy">
+          <div className="min-w-0">
+            <section className="scroll-mt-26 pb-cph-10" id="field-anatomy">
               <CphSectionHeading
                 index="01 / Field anatomy"
                 title="The field, composed"
@@ -438,7 +456,10 @@ export function FormsPage(): ReactElement {
               <SourceTitleSpecimen />
             </section>
 
-            <section className="demo-forms-specimen" id="field-states">
+            <section
+              className="scroll-mt-26 border-t border-cph-line pt-cph-8 pb-cph-10"
+              id="field-states"
+            >
               <CphSectionHeading
                 index="02 / Input states"
                 title="Quiet until needed"
@@ -447,7 +468,10 @@ export function FormsPage(): ReactElement {
               <FieldStatesSpecimens />
             </section>
 
-            <section className="demo-forms-specimen" id="autosave">
+            <section
+              className="scroll-mt-26 border-t border-cph-line pt-cph-8 pb-cph-10"
+              id="autosave"
+            >
               <CphSectionHeading
                 index="03 / Saving pattern"
                 title="Autosave"
@@ -456,7 +480,10 @@ export function FormsPage(): ReactElement {
               <InlinePreferencesForm />
             </section>
 
-            <section className="demo-forms-specimen" id="explicit-save">
+            <section
+              className="scroll-mt-26 border-t border-cph-line pt-cph-8 pb-cph-10"
+              id="explicit-save"
+            >
               <CphSectionHeading
                 index="04 / Saving pattern"
                 title="Explicit save"
@@ -467,7 +494,7 @@ export function FormsPage(): ReactElement {
           </div>
         </div>
       </main>
-      <footer className="demo-forms-footer">
+      <footer className="flex items-center justify-between gap-cph-4 border-t border-cph-line px-cph-10 py-cph-6 font-cph-mono text-[0.58rem] tracking-[0.06em] text-cph-ink-faint uppercase max-[600px]:flex-col max-[600px]:items-start max-[600px]:p-cph-4">
         <span>Colophon forms · v1.4</span>
         <span>Kepler Knowledge Systems</span>
       </footer>

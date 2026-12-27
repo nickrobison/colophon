@@ -8,31 +8,32 @@ describe("CphProcessingBadge", () => {
   it("renders a pending chip with spinner and label", () => {
     render(<CphProcessingBadge status="pending" label="KPL-041" />);
     const badge = screen.getByRole("status");
-    expect(badge).toHaveClass("cph-processing-badge", "cph-processing-badge--pending");
+    expect(badge).toHaveAttribute("data-status", "pending");
+    expect(badge).toHaveAttribute("data-tone", "neutral");
     expect(badge).toHaveAttribute("aria-live", "polite");
     expect(screen.getByText("KPL-041")).toBeVisible();
-    expect(badge.querySelector(".cph-processing-badge__spinner")).not.toBeNull();
-    expect(badge.querySelector(".cph-processing-badge__spinner svg")).toHaveClass("cph-spin");
+    expect(badge.querySelector("span[aria-hidden='true'] svg")).toHaveClass("cph-spin");
     expect(screen.queryByRole("button")).toBeNull();
   });
   it("renders a neutral chip without spinner while available", () => {
     render(<CphProcessingBadge status="available" label="KPL-041" />);
     const badge = screen.getByRole("status");
-    expect(badge).toHaveClass("cph-processing-badge", "cph-processing-badge--available");
+    expect(badge).toHaveAttribute("data-status", "available");
+    expect(badge).toHaveAttribute("data-tone", "sage");
     expect(screen.getByText("KPL-041")).toBeVisible();
-    expect(badge.querySelector(".cph-processing-badge__spinner")).toBeNull();
+    expect(badge.querySelector(".cph-spin")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
   });
   it("renders a success checkmark while available", () => {
     render(<CphProcessingBadge status="available" label="KPL-041" />);
     const badge = screen.getByRole("status");
-    expect(badge).toHaveClass("cph-processing-badge--available");
-    expect(badge.querySelector(".cph-processing-badge__success svg")).not.toBeNull();
+    expect(badge.querySelector("span[aria-hidden='true'] svg")).not.toBeNull();
   });
   it("renders an alert chip with the error message when failed", () => {
     render(<CphProcessingBadge status="failed" label="KPL-041" message="Ingest timed out" />);
     const badge = screen.getByRole("alert");
-    expect(badge).toHaveClass("cph-processing-badge", "cph-processing-badge--failed");
+    expect(badge).toHaveAttribute("data-status", "failed");
+    expect(badge).toHaveAttribute("data-tone", "error");
     expect(badge).toHaveAttribute("aria-live", "assertive");
     expect(screen.getByText("Ingest timed out")).toBeVisible();
   });

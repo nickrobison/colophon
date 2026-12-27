@@ -10,7 +10,7 @@ describe("CphSignalTile", () => {
   });
   it("uses orange tone when urgent", () => {
     render(<CphSignalTile label="Open inquiries" value="17" delta="3 urgent" mark="Ⅳ" urgent />);
-    expect(screen.getByText("3 urgent")).toHaveClass("cph-badge--orange");
+    expect(screen.getByText("3 urgent")).toHaveAttribute("data-tone", "orange");
   });
   it("drops the tile border when bare", () => {
     const { container } = render(

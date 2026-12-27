@@ -60,6 +60,13 @@ const NOTIFICATION_COPY: Record<CphNotificationTone, { title: string; message: s
   },
 };
 
+const NOTIFICATION_DOT_CLASS: Record<CphNotificationTone, string> = {
+  info: "bg-cph-ink-soft",
+  success: "bg-cph-done",
+  warning: "bg-cph-warning",
+  error: "bg-cph-error",
+};
+
 const INITIAL_NOTIFICATIONS = [
   {
     id: "demo-101",
@@ -101,13 +108,13 @@ function PageHeading({
       title="The shape of your knowledge."
       description="Trace the ideas, people, and evidence moving through your research corpus."
       actions={
-        <fieldset className="demo-period">
+        <fieldset className="flex border-b border-cph-line-dark">
           <legend className="cph-sr-only">Select time period</legend>
           {PERIODS.map((item) => (
             <CphButton
               key={item}
               aria-pressed={period === item}
-              className={`demo-period__btn${period === item ? " demo-period__btn--active" : ""}`}
+              className="min-h-9 px-cph-3 py-cph-2 font-cph-mono text-[0.58rem] text-cph-ink-faint uppercase aria-pressed:relative aria-pressed:text-cph-ink aria-pressed:after:absolute aria-pressed:after:inset-x-0 aria-pressed:after:-bottom-px aria-pressed:after:h-0.5 aria-pressed:after:bg-cph-accent aria-pressed:after:content-['']"
               onPress={() => onPeriodChange(item)}
               variant="text"
             >
@@ -123,7 +130,7 @@ function PageHeading({
 function Signals() {
   return (
     <section aria-label="Key research metrics">
-      <div className="demo-signal-grid">
+      <div className="mt-cph-10 grid grid-cols-4 gap-px bg-cph-line max-[820px]:grid-cols-2">
         {signals.map((signal) => (
           <CphSignalTile
             key={signal.mark}
@@ -143,7 +150,6 @@ function Signals() {
 function GraphPanel() {
   return (
     <CphPanel
-      className="demo-graph-panel"
       heading={
         <div>
           <span className="cph-eyebrow">Concept topology</span>
@@ -183,10 +189,12 @@ function GraphPanel() {
           edges={graphEdges}
           label="Knowledge graph: intellectual lineages connecting Empiricism, Bacon, Rationalism, Enlightenment, Hume, Skepticism, Rousseau, Social Contract, Deism, and Kant"
         />
-        <div className="demo-graph-annotation">
-          <CphIcon name="spark" size={15} />
+        <div className="absolute top-cph-5 right-cph-5 flex items-center gap-cph-2 border border-cph-line bg-cph-paper-raised px-cph-3 py-cph-2 text-[0.72rem] text-cph-ink-soft italic">
+          <span className="text-cph-accent-dark">
+            <CphIcon name="spark" size={15} />
+          </span>
           <span>
-            <strong>12 new links</strong> inferred this week
+            <strong className="font-medium text-cph-ink">12 new links</strong> inferred this week
           </span>
         </div>
       </div>
@@ -262,7 +270,7 @@ function InquiryPanel({
       }
       description="A working ledger of research moving from collection to publication."
       actions={
-        <div className="demo-inquiry-toolbar">
+        <div className="flex flex-wrap items-end gap-cph-6">
           <CphLegend
             ariaLabel="Progress legend"
             items={[
@@ -271,14 +279,12 @@ function InquiryPanel({
               { id: "todo", label: "To do", marker: "stop", tone: "todo" },
             ]}
           />
-          <fieldset className="demo-view-switcher">
+          <fieldset className="flex gap-cph-2 border border-cph-line bg-cph-paper p-cph-1">
             <legend className="cph-sr-only">Choose inquiry layout</legend>
             <CphButton
               aria-label="Cards view"
               aria-pressed={view === "cards"}
-              className={`demo-view-switcher__btn${
-                view === "cards" ? " demo-view-switcher__btn--active" : ""
-              }`}
+              className="min-h-9 px-[0.62rem] py-[0.42rem] text-[0.52rem] text-cph-ink-faint aria-pressed:bg-cph-paper-raised aria-pressed:text-cph-accent-dark aria-pressed:shadow-cph-l1"
               onPress={() => onViewChange("cards")}
               variant="text"
             >
@@ -288,9 +294,7 @@ function InquiryPanel({
             <CphButton
               aria-label="Table view"
               aria-pressed={view === "table"}
-              className={`demo-view-switcher__btn${
-                view === "table" ? " demo-view-switcher__btn--active" : ""
-              }`}
+              className="min-h-9 px-[0.62rem] py-[0.42rem] text-[0.52rem] text-cph-ink-faint aria-pressed:bg-cph-paper-raised aria-pressed:text-cph-accent-dark aria-pressed:shadow-cph-l1"
               onPress={() => onViewChange("table")}
               variant="text"
             >
@@ -319,7 +323,7 @@ function InquiryPanel({
       }
     >
       {view === "cards" ? (
-        <div className="demo-inquiry-grid">
+        <div className="grid grid-cols-2 gap-cph-4 max-[1100px]:grid-cols-1">
           {rows.map((row, index) => (
             <CphInquiryCard
               key={row.id}
@@ -333,7 +337,7 @@ function InquiryPanel({
               updated={row.updated}
               note={row.note}
               concepts={row.concepts}
-              {...(index === 0 ? { className: "demo-inquiry-card--featured" } : {})}
+              {...(index === 0 ? { className: "col-span-full" } : {})}
               featured={index === 0}
               expanded={expandedIds.includes(row.id)}
               onExpandedChange={(expanded) => onToggleRow(row.id, expanded)}
@@ -373,20 +377,23 @@ function NotificationLab({
   onModeChange: (mode: "auto" | "manual") => void;
 }>) {
   return (
-    <section aria-labelledby="toast-lab-title" className="demo-notification-lab">
+    <section
+      aria-labelledby="toast-lab-title"
+      className="mb-cph-4 grid gap-cph-3 border border-cph-line p-cph-4"
+    >
       <div>
         <span className="cph-eyebrow">Toast controls</span>
-        <h3 id="toast-lab-title">Preview a notification</h3>
+        <h3 id="toast-lab-title" className="mt-cph-1 text-[1.1rem] font-medium">
+          Preview a notification
+        </h3>
       </div>
-      <fieldset className="demo-notification-mode">
+      <fieldset className="flex flex-wrap gap-cph-2">
         <legend className="cph-sr-only">Toast dismissal</legend>
         {(["auto", "manual"] as const).map((item) => (
           <CphButton
             key={item}
             aria-pressed={mode === item}
-            className={`demo-notification-mode__btn${
-              mode === item ? " demo-notification-mode__btn--active" : ""
-            }`}
+            className="min-h-9 border border-cph-line px-cph-2 py-[0.3rem] text-[0.56rem] text-cph-ink-soft aria-pressed:bg-cph-paper-deep aria-pressed:text-cph-ink"
             onPress={() => onModeChange(item)}
             variant="text"
           >
@@ -394,11 +401,11 @@ function NotificationLab({
           </CphButton>
         ))}
       </fieldset>
-      <div className="demo-notification-variants">
+      <div className="flex flex-wrap gap-cph-2">
         {(["info", "success", "warning", "error"] as const).map((tone) => (
           <CphButton
             key={tone}
-            className={`demo-notification-variant demo-notification-variant--${tone}`}
+            className="gap-cph-2 px-cph-2 py-[0.3rem] text-[0.56rem] text-cph-ink-soft"
             onPress={() => {
               const copy = NOTIFICATION_COPY[tone];
               notify[tone](copy.title, {
@@ -409,7 +416,10 @@ function NotificationLab({
             }}
             variant="text"
           >
-            <span aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className={`inline-block size-[0.4rem] rounded-full ${NOTIFICATION_DOT_CLASS[tone]}`}
+            />
             {tone}
           </CphButton>
         ))}
@@ -477,7 +487,7 @@ export function DashboardPage() {
       }
       topBarActions={
         <>
-          <CphSyncStatus className="demo-dashboard-sync" tone="positive">
+          <CphSyncStatus className="max-[820px]:hidden" tone="positive">
             Index synced 4m ago
           </CphSyncStatus>
           <CphDensityToggle />
@@ -498,7 +508,7 @@ export function DashboardPage() {
             <span>Document studio</span>
           </CphButton>
           <CphButton variant="primary" onPress={() => navigateToNavItem("forms")}>
-            <span className="demo-btn__full">New inquiry</span>
+            <span className="max-[820px]:hidden">New inquiry</span>
             <CphIcon name="arrow" size={16} />
           </CphButton>
         </>

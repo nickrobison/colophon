@@ -12,7 +12,9 @@ const tokensCss = readFileSync(path.join(import.meta.dirname, "tokens.css"), "ut
 // The font imports and `@import "tailwindcss"` are irrelevant to token mapping.
 const tokensWithoutImports = tokensCss
   .split("\n")
-  .filter((line) => !line.trimStart().startsWith("@import"))
+  .filter(
+    (line) => !line.trimStart().startsWith("@import") && !line.trimStart().startsWith("@source"),
+  )
   .join("\n");
 
 async function buildUtilities(candidates: string[]): Promise<string> {
@@ -92,6 +94,29 @@ describe("design tokens as Tailwind utilities", () => {
     expect(css).toContain("--cph-warning: #fbbf24;");
     expect(css).toContain("--cph-warning-dark: #f59e0b;");
     expect(css).toContain("--cph-warning-soft: #3d2b10;");
+  });
+
+  it("exposes semantic accent, surface, and sidebar tokens", async () => {
+    const css = await buildUtilities([
+      "bg-cph-accent-whisper",
+      "text-cph-accent-deep",
+      "bg-cph-graphite",
+      "text-cph-sidebar-fg",
+      "border-cph-on-accent-line",
+      "text-cph-error-dark",
+    ]);
+
+    expect(css).toMatch(
+      /\.bg-cph-accent-whisper\s*{\s*background-color: var\(--cph-orange-whisper\);/,
+    );
+    expect(css).toMatch(/\.text-cph-accent-deep\s*{\s*color: var\(--cph-orange-deep\);/);
+    expect(css).toMatch(/\.bg-cph-graphite\s*{\s*background-color: var\(--cph-graphite\);/);
+    expect(css).toMatch(/\.text-cph-sidebar-fg\s*{\s*color: var\(--cph-sidebar-fg\);/);
+    expect(css).toMatch(/\.text-cph-error-dark\s*{\s*color: var\(--cph-error-dark\);/);
+  });
+
+  it("scans package source for utilities in published builds", () => {
+    expect(tokensCss).toContain('@source "../**/*.{ts,tsx}";');
   });
 
   it("keeps density and dark-theme overrides as runtime variables", async () => {

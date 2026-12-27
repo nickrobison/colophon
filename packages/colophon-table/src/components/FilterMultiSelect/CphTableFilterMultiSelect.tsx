@@ -103,12 +103,7 @@ export function CphTableFilterMultiSelect({
               >
                 {({ isSelected }) => (
                   <>
-                    <span
-                      className={`cph-table__filter-multi__checkbox${
-                        isSelected ? " cph-table__filter-multi__checkbox--checked" : ""
-                      }`}
-                      aria-hidden="true"
-                    >
+                    <span className="cph-table__filter-multi__checkbox" aria-hidden="true">
                       {isSelected && <Check size={12} />}
                     </span>
                     <span className="cph-table__filter-multi__option-label">{option.label}</span>

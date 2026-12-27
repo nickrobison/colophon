@@ -9,6 +9,8 @@ import {
   CphProvider,
   CphSearch,
   CphSignalTile,
+  CphSyncStatus,
+  CphTopicList,
   CphInquiryRegister,
   type CphDensity,
   type CphTheme,
@@ -43,9 +45,13 @@ function PageHeading() {
         <h1>The shape of your knowledge.</h1>
         <p>Trace the ideas, people, and evidence moving through your research corpus.</p>
       </div>
-      <div className="cph-period" aria-label="Select time period">
+      <div className="flex border-b border-cph-line-dark" aria-label="Select time period">
         {["30 days", "Quarter", "All time"].map((p) => (
-          <button key={p} type="button" className="cph-period__btn">
+          <button
+            key={p}
+            type="button"
+            className="min-h-9 border-0 bg-transparent px-cph-3 py-cph-2 font-cph-mono text-[0.58rem] text-cph-ink-faint uppercase hover:text-cph-ink"
+          >
             {p}
           </button>
         ))}
@@ -56,7 +62,7 @@ function PageHeading() {
 
 function Signals() {
   return (
-    <div className="cph-signal-grid">
+    <div className="mt-cph-10 grid grid-cols-4 gap-px bg-cph-line max-[820px]:grid-cols-2">
       {signals.map((s) => (
         <CphSignalTile
           key={s.mark}
@@ -74,7 +80,6 @@ function Signals() {
 function GraphPanel() {
   return (
     <CphPanel
-      className="cph-graph-panel"
       heading={
         <div>
           <span className="cph-eyebrow">Concept topology</span>
@@ -90,16 +95,18 @@ function GraphPanel() {
         </>
       }
     >
-      <div className="cph-graph-wrap">
+      <div className="overflow-x-auto">
         <CphKnowledgeGraph
           nodes={graphNodes}
           edges={graphEdges}
           label="Knowledge graph: intellectual lineages connecting Empiricism, Bacon, Rationalism, Enlightenment, Hume, Skepticism, Rousseau, Social Contract, Deism, and Kant"
         />
-        <div className="cph-graph-annotation">
-          <CphIcon name="spark" size={15} />
+        <div className="absolute top-cph-5 right-cph-5 flex items-center gap-cph-2 border border-cph-line bg-cph-paper-raised px-cph-3 py-cph-2 text-[0.72rem] text-cph-ink-soft italic">
+          <span className="text-cph-accent-dark">
+            <CphIcon name="spark" size={15} />
+          </span>
           <span>
-            <strong>12 new links</strong> inferred this week
+            <strong className="font-medium text-cph-ink">12 new links</strong> inferred this week
           </span>
         </div>
       </div>
@@ -127,25 +134,7 @@ function TopicsPanel() {
         </div>
       }
     >
-      <div className="cph-topic-list">
-        {topics.map((t, i) => (
-          <div key={t.id} className="cph-topic-row">
-            <span aria-hidden="true" className="cph-topic-row__rank">
-              0{i + 1}
-            </span>
-            <div className="cph-topic-row__body">
-              <div>
-                <strong>{t.name}</strong>
-                <small>{t.count}</small>
-              </div>
-              <div className="cph-meter" aria-hidden="true">
-                <i style={{ width: `${t.value}%` }} />
-              </div>
-            </div>
-            <span className="cph-topic-row__value">{t.value}%</span>
-          </div>
-        ))}
-      </div>
+      <CphTopicList ariaLabel="Dominant fields" items={topics} />
     </CphPanel>
   );
 }
@@ -159,7 +148,7 @@ function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards
         <div>
           <span className="cph-eyebrow">Active scholarship</span>
           <h2>Inquiry register</h2>
-          <p className="cph-panel-sub">
+          <p className="text-[0.82rem] text-cph-ink-soft italic">
             A working ledger of research moving from collection to publication.
           </p>
         </div>
@@ -173,7 +162,10 @@ function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards
         </>
       }
     >
-      <div className="cph-view-switcher" aria-label="Choose inquiry layout">
+      <div
+        className="flex gap-cph-2 border border-cph-line bg-cph-paper p-cph-1"
+        aria-label="Choose inquiry layout"
+      >
         <CphButton variant="text" aria-pressed={view === "cards"} onPress={() => setView("cards")}>
           <CphIcon name="grid" size={16} />
           <span>Cards</span>
@@ -184,7 +176,7 @@ function InquiryPanel({ initialView = "cards" }: Readonly<{ initialView?: "cards
         </CphButton>
       </div>
       {view === "cards" ? (
-        <div className="cph-inquiry-grid">
+        <div className="grid grid-cols-2 gap-cph-4 max-[1100px]:grid-cols-1">
           {rows.map((r, i) => (
             <CphInquiryCard
               key={r.id}
@@ -231,16 +223,13 @@ export function App() {
           topBarLeading={<CphSearch onSubmit={() => {}} />}
           topBarActions={
             <>
-              <span className="cph-sync" aria-live="polite">
-                <i aria-hidden="true" />
-                {"Index synced 4m ago"}
-              </span>
+              <CphSyncStatus tone="positive">Index synced 4m ago</CphSyncStatus>
               <CphNotificationCenter />
               <CphToaster />
               <DisplayDensityControl />
               <DisplayThemeControl />
               <CphButton variant="primary">
-                <span className="cph-btn__full">New inquiry</span>
+                <span className="max-[820px]:hidden">New inquiry</span>
                 <CphIcon name="arrow" size={16} />
               </CphButton>
             </>

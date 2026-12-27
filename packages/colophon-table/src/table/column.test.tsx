@@ -156,7 +156,7 @@ describe("cellRenderers.tsx — reusable cell renderers", () => {
 
       const chip = container.querySelector(".cph-table__chip");
       expect(chip).toBeInTheDocument();
-      expect(chip).toHaveClass("cph-badge--sage");
+      expect(chip).toHaveAttribute("data-tone", "sage");
       expect(chip).toHaveTextContent("Active");
     });
 
