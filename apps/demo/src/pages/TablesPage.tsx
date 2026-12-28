@@ -119,7 +119,7 @@ export function TablesPage() {
         pageSize={pageSize}
         onPageSizeChange={(size: PageSize) => table.setPageSize(size)}
       />
-      <section className="cph-demo-simple-table">
+      <section className="mt-cph-8">
         <h2>Generic simple table</h2>
         <p>Sortable, selectable, cursor-paginated table via CphSimpleTable.</p>
         <CphSimpleTable

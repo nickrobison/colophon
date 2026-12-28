@@ -14,6 +14,21 @@ const TONE_LABEL: Record<CphAlertTone, string> = {
   error: "Error alert",
 };
 
+const TONE_CLASSES: Record<CphAlertTone, string> = {
+  neutral: "border-l-cph-line-dark bg-cph-paper-deep",
+  sage: "border-l-cph-done bg-cph-done-soft",
+  orange: "border-l-cph-accent bg-cph-accent-soft",
+  error: "border-l-cph-error bg-cph-error-soft",
+};
+
+const VARIANT_CLASSES: Record<CphAlertVariant, string> = {
+  inline: "rounded-cph-sm border-y border-r border-l-[3px]",
+  banner: "rounded-t-cph-md rounded-b-none border-t border-r border-l-[3px]",
+};
+
+const DISMISS_CLASSES =
+  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-cph-ink-faint transition-colors duration-cph-sm data-[hovered]:text-cph-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cph-accent";
+
 export interface CphAlertProps {
   /** Defaults to `"neutral"`. */
   tone?: CphAlertTone;
@@ -53,24 +68,28 @@ export function CphAlert({
   const isError = tone === "error";
   return (
     <div
-      className={`cph-alert cph-alert--${tone} cph-alert--${variant} ${className}`}
+      data-tone={tone}
+      data-variant={variant}
+      className={`flex items-start gap-cph-3 border-cph-line p-cph-3 font-cph-mono text-[0.62rem] leading-normal tracking-[0.03em] text-cph-ink ${TONE_CLASSES[tone]} ${VARIANT_CLASSES[variant]} ${className}`.trim()}
       role={isError ? "alert" : "status"}
       aria-live={isError ? "assertive" : "polite"}
       {...(header ? {} : { "aria-label": TONE_LABEL[tone] })}
     >
       {icon && (
-        <span className="cph-alert__icon" aria-hidden="true">
+        <span className="inline-flex self-start" aria-hidden="true">
           {icon}
         </span>
       )}
-      <div className="cph-alert__content">
-        {header && <strong className="cph-alert__header">{header}</strong>}
-        {message && <span className="cph-alert__message">{message}</span>}
+      <div className="min-w-0 flex-1">
+        {header && (
+          <strong className="mb-[0.15rem] block font-semibold text-cph-ink">{header}</strong>
+        )}
+        {message && <span className="text-cph-ink-soft">{message}</span>}
       </div>
       {dismiss && (
         <Button
           aria-label="Dismiss alert"
-          className="cph-alert__dismiss"
+          className={DISMISS_CLASSES}
           {...(onDismiss ? { onPress: onDismiss } : {})}
         >
           <X size={14} aria-hidden="true" />

@@ -1,0 +1,81 @@
+/** @packageDocumentation Core component computed-style contracts. */
+
+import { expect, test } from "playwright/test";
+
+import {
+  expectStyle,
+  expectStyleChange,
+  expectStyleChanged,
+  styleOf,
+  stylesOf,
+} from "../../../tools/playwright/css";
+
+const STORY = (id: string) => `/iframe.html?id=${id}&viewMode=story`;
+
+test.describe("Core style contracts", () => {
+  test("density selection exposes distinct selected and hover states", async ({ page }) => {
+    await page.goto(STORY("colophon-densityselection--default"));
+
+    const relaxed = page.getByRole("radio", { name: "Relaxed density" });
+    const compact = page.getByRole("radio", { name: "Compact density" });
+    await expect(relaxed).toHaveAttribute("data-selected", "true");
+    await expect(compact).not.toHaveAttribute("data-selected", "true");
+
+    const properties = ["background-color", "color", "box-shadow"] as const;
+    const selected = await stylesOf(relaxed, properties);
+    const unselected = await stylesOf(compact, properties);
+    expectStyleChange(unselected, selected);
+
+    const hoverBefore = await styleOf(compact, "color");
+    await compact.hover();
+    const hoverAfter = await styleOf(compact, "color");
+    expect(hoverAfter).not.toBe(hoverBefore);
+
+    await compact.click();
+    await expect(compact).toHaveAttribute("data-selected", "true");
+    await expectStyleChanged(compact, unselected, properties);
+  });
+
+  test("selected nav item keeps its orange marker", async ({ page }) => {
+    await page.goto(STORY("colophon-navigation-navmenu--default"));
+
+    const selected = page.locator(".cph-nav__item[data-selected]").first();
+    await expect(selected).toBeVisible();
+    await expectStyle(selected, "content", /^""$/, "::before");
+    await expectStyle(selected, "width", "2px", "::before");
+    await expectStyle(selected, "height", "20px", "::before");
+    expect(await styleOf(selected, "background-color", "::before")).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
+  test("bottom nav distinguishes the selected item", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(STORY("colophon-navigation-bottomnav--default"));
+
+    const selected = page.locator(".cph-bottom-nav__item[data-selected]").first();
+    const unselected = page.locator(".cph-bottom-nav__item:not([data-selected])").first();
+    await expect(selected).toBeVisible();
+
+    const selectedColor = await styleOf(selected, "color");
+    const unselectedColor = await styleOf(unselected, "color");
+    expect(selectedColor).not.toBe(unselectedColor);
+  });
+
+  test("badge and alert recipes keep their component-layer styling", async ({ page }) => {
+    await page.goto(STORY("colophon-badge--neutral"));
+    const badge = page.locator(".cph-badge").first();
+    await expect(badge).toBeVisible();
+    await expectStyle(badge, "border-radius", "32px");
+    await expectStyle(badge, "font-family", /IBM Plex Mono/);
+    await expectStyle(badge, "padding-left", "7.68px");
+
+    await page.goto(STORY("colophon-alert--neutral"));
+    const neutral = page.getByRole("status").first();
+    const neutralBackground = await styleOf(neutral, "background-color");
+    await expectStyle(neutral, "border-left-width", "3px");
+
+    await page.goto(STORY("colophon-alert--orange"));
+    const orange = page.getByRole("status").first();
+    const orangeBackground = await styleOf(orange, "background-color");
+    expect(orangeBackground).not.toBe(neutralBackground);
+  });
+});

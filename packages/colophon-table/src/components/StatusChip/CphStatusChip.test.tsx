@@ -8,12 +8,12 @@ const TONES = ["neutral", "sage", "orange", "error"] as const;
 describe("CphStatusChip", () => {
   it.each(TONES)("maps tone %s onto the matching CphBadge class", (tone) => {
     render(<CphStatusChip tone={tone}>Alpha</CphStatusChip>);
-    expect(screen.getByText("Alpha")).toHaveClass(`cph-badge--${tone}`);
+    expect(screen.getByText("Alpha")).toHaveAttribute("data-tone", tone);
   });
 
   it("defaults to the neutral tone", () => {
     render(<CphStatusChip>Alpha</CphStatusChip>);
-    expect(screen.getByText("Alpha")).toHaveClass("cph-badge--neutral");
+    expect(screen.getByText("Alpha")).toHaveAttribute("data-tone", "neutral");
   });
 
   it("keeps the label reachable by text so status is never colour-only", () => {

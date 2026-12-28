@@ -126,9 +126,7 @@ function SearchResultItem({
         onClick={() => {
           if (!disabled) onResultSelect?.(result);
         }}
-        className={["cph-search__result", selected ? "cph-search__result--active" : ""]
-          .filter(Boolean)
-          .join(" ")}
+        className="cph-search__result"
       >
         <span className="cph-search__result-label">{result.label}</span>
         {renderExcerpt(result.excerpt)}

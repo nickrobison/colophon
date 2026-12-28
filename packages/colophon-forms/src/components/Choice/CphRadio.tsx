@@ -41,19 +41,10 @@ export function CphRadio(props: Readonly<CphRadioProps>): ReactElement {
         {options.map((option) => (
           <RadioField key={option.value} value={option.value}>
             <RadioButton className="cph-choice">
-              {({ isSelected }) => (
-                <>
-                  <span
-                    className={`cph-choice__mark cph-choice__mark--radio${
-                      isSelected ? " cph-choice__mark--selected" : ""
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span className="cph-choice__label">{option.label}</span>
-                  {option.description && (
-                    <span className="cph-choice__description">{option.description}</span>
-                  )}
-                </>
+              <span className="cph-choice__mark cph-choice__mark--radio" aria-hidden="true" />
+              <span className="cph-choice__label">{option.label}</span>
+              {option.description && (
+                <span className="cph-choice__description">{option.description}</span>
               )}
             </RadioButton>
           </RadioField>

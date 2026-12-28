@@ -2,6 +2,8 @@
 
 import { expect, test } from "@playwright/test";
 
+import { expectStyle, expectStyleChange, styleOf } from "../../../tools/playwright/css";
+
 const dataTableStory = "/iframe.html?id=components-table-cphdatatablee2e--default&viewMode=story";
 const summaryStory = "/iframe.html?id=components-table-cphtoolbare2e--summary&viewMode=story";
 const emptyStory = "/iframe.html?id=components-table-cphtoolbare2e--empty&viewMode=story";
@@ -141,22 +143,48 @@ test.describe("Table styles", () => {
     expect(animation).toContain("cph-table-pulse");
   });
 
-  test("status chip tones differ from neutral", async ({ page }) => {
+  test("status chip keeps its table recipe over badge defaults", async ({ page }) => {
     await page.goto("/iframe.html?id=components-table-cphstatuschip--default&viewMode=story");
-    const neutral = page.locator(".cph-table__chip").first();
+    const neutral = page.locator(".cph-badge.cph-table__chip").first();
     await expect(neutral).toBeVisible();
-    const neutralBg = await neutral.evaluate(
-      (element) => window.getComputedStyle(element).backgroundColor,
-    );
+    await expectStyle(neutral, "border-radius", "4px");
+    await expectStyle(neutral, "font-family", /Inter/);
+    await expectStyle(neutral, "font-size", "12px");
+    await expectStyle(neutral, "line-height", "17px");
+    await expectStyle(neutral, "padding-left", "8px");
+    await expectStyle(neutral, "padding-right", "8px");
+    const neutralBg = await styleOf(neutral, "background-color");
 
     await page.goto("/iframe.html?id=components-table-cphstatuschip--orange&viewMode=story");
-    const orange = page.locator(".cph-table__chip").first();
+    const orange = page.locator(".cph-badge.cph-table__chip").first();
     await expect(orange).toBeVisible();
-    const orangeBg = await orange.evaluate(
-      (element) => window.getComputedStyle(element).backgroundColor,
-    );
+    const orangeBg = await styleOf(orange, "background-color");
+    expectStyleChange({ backgroundColor: neutralBg }, { backgroundColor: orangeBg });
+  });
 
-    expect(orangeBg).toBeTruthy();
-    expect(orangeBg).not.toBe(neutralBg);
+  test("filter multiselect checkbox uses data-selected styling", async ({ page }) => {
+    await page.goto(
+      "/iframe.html?id=components-table-cphtablefiltermultiselect--with-selection&viewMode=story",
+    );
+    await page.getByRole("button", { name: "Status" }).click();
+    const selectedOption = page
+      .locator(".cph-table__filter-multi__option[data-selected]")
+      .filter({ hasText: "Active" });
+    const unselectedOption = page
+      .locator(".cph-table__filter-multi__option:not([data-selected])")
+      .filter({ hasText: "Pending" });
+    await expect(selectedOption).toBeVisible();
+
+    const selectedMark = selectedOption.locator(".cph-table__filter-multi__checkbox");
+    const unselectedMark = unselectedOption.locator(".cph-table__filter-multi__checkbox");
+    const selectedStyles = await selectedMark.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { backgroundColor: style.backgroundColor, borderColor: style.borderColor };
+    });
+    const unselectedStyles = await unselectedMark.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { backgroundColor: style.backgroundColor, borderColor: style.borderColor };
+    });
+    expectStyleChange(unselectedStyles, selectedStyles);
   });
 });

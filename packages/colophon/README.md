@@ -22,6 +22,19 @@ utilities), so the tokens are available in the consuming app. Component- and
 layout-specific tokens (for example sidebar layout tokens) remain available
 through the raw CSS variables.
 
+## Styling model
+
+Use Tailwind utilities first for layout, spacing, color, typography, and
+React Aria `data-*` state variants. Component CSS in `components.css` lives in
+`@layer components`, so a utility class passed by a consumer overrides the
+component's default style.
+
+Keep semantic classes for things utilities do not express cleanly: shared
+component recipes, `@keyframes`, pseudo-elements, SVG styling, sticky/pinned
+table geometry, and responsive layout rules that belong to the component
+itself. Prefer `data-selected`, `data-hovered`, `data-disabled`, and other
+React Aria state attributes over hand-toggled state modifier classes.
+
 ## Token utilities
 
 All utilities keep the `cph` prefix. Values are emitted as `var(--cph-*)`

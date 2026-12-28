@@ -5,7 +5,6 @@ import {
   CheckboxButton,
   CheckboxField,
   Text,
-  type CheckboxButtonRenderProps,
   type CheckboxFieldProps,
 } from "react-aria-components";
 
@@ -54,36 +53,24 @@ export function CphCheckbox(props: Readonly<CphCheckboxProps>): ReactElement {
         {...(describedBy === undefined ? {} : { "aria-describedby": describedBy })}
         {...(labelledBy === undefined ? {} : { "aria-labelledby": labelledBy })}
       >
-        <CheckboxButton
-          className={composeClassName<CheckboxButtonRenderProps>(
-            "cph-choice cph-choice--checkbox",
-            className,
-          )}
-        >
-          {({ isSelected }) => (
-            <span
-              className={`cph-choice__input-wrap${
-                description === undefined ? "" : " cph-choice__input-wrap--with-description"
-              }`}
-            >
-              <span
-                className={`cph-choice__mark cph-choice__mark--checkbox${
-                  isSelected ? " cph-choice__mark--selected" : ""
-                }`}
-                aria-hidden="true"
-              />
-              <span className="cph-choice__copy">
-                <span id={labelId} className="cph-choice__label">
-                  {label}
-                </span>
-                {description !== undefined && (
-                  <span id={descriptionId} className="cph-choice__description">
-                    {description}
-                  </span>
-                )}
+        <CheckboxButton className={composeClassName("cph-choice", className)}>
+          <span
+            className={`cph-choice__input-wrap${
+              description === undefined ? "" : " cph-choice__input-wrap--with-description"
+            }`}
+          >
+            <span className="cph-choice__mark cph-choice__mark--checkbox" aria-hidden="true" />
+            <span className="cph-choice__copy">
+              <span id={labelId} className="cph-choice__label">
+                {label}
               </span>
+              {description !== undefined && (
+                <span id={descriptionId} className="cph-choice__description">
+                  {description}
+                </span>
+              )}
             </span>
-          )}
+          </span>
         </CheckboxButton>
       </CheckboxField>
       {help && (

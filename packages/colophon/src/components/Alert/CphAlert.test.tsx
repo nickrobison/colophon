@@ -8,7 +8,8 @@ describe("CphAlert", () => {
   it("renders neutral status by default", () => {
     render(<CphAlert message="Corpus synced" />);
     const alert = screen.getByRole("status");
-    expect(alert).toHaveClass("cph-alert--neutral", "cph-alert--inline");
+    expect(alert).toHaveAttribute("data-tone", "neutral");
+    expect(alert).toHaveAttribute("data-variant", "inline");
     expect(alert).toHaveAttribute("aria-live", "polite");
     expect(alert).toHaveAttribute("aria-label", "Neutral alert");
     expect(screen.getByText("Corpus synced")).toBeVisible();
@@ -16,15 +17,15 @@ describe("CphAlert", () => {
   it("announces error tone assertively", () => {
     render(<CphAlert tone="error" message="Sync failed" />);
     const alert = screen.getByRole("alert");
-    expect(alert).toHaveClass("cph-alert--error");
+    expect(alert).toHaveAttribute("data-tone", "error");
     expect(alert).toHaveAttribute("aria-live", "assertive");
     expect(alert).toHaveAttribute("aria-label", "Error alert");
   });
   it("maps sage and orange to polite status", () => {
     const { rerender } = render(<CphAlert tone="sage" message="Saved" />);
-    expect(screen.getByRole("status")).toHaveClass("cph-alert--sage");
+    expect(screen.getByRole("status")).toHaveAttribute("data-tone", "sage");
     rerender(<CphAlert tone="orange" message="Stale" />);
-    expect(screen.getByRole("status")).toHaveClass("cph-alert--orange");
+    expect(screen.getByRole("status")).toHaveAttribute("data-tone", "orange");
   });
   it("renders a header and drops the aria-label when present", () => {
     render(<CphAlert tone="error" header="Export failed" message="Try again" />);
@@ -51,9 +52,9 @@ describe("CphAlert", () => {
     expect(dismissButton).toBeInTheDocument();
     expect(screen.getByRole("status")).toBeVisible();
   });
-  it("adds the banner variant class", () => {
+  it("adds the banner variant", () => {
     render(<CphAlert variant="banner" message="Digest ready" />);
-    expect(screen.getByRole("status")).toHaveClass("cph-alert--banner");
+    expect(screen.getByRole("status")).toHaveAttribute("data-variant", "banner");
   });
   it("merges className", () => {
     render(<CphAlert message="Queued" className="mt-4" />);

@@ -29,7 +29,7 @@ function DocumentStudio(): ReactElement {
   return (
     <>
       <CphMasthead
-        className="demo-document-masthead"
+        className="flex-none"
         brand={{
           mark: "K",
           name: "Kepler",
@@ -41,9 +41,13 @@ function DocumentStudio(): ReactElement {
         onSelect={navigateToNavItem}
         actions={
           <>
-            <div className="demo-document-title">
-              <strong>The Shape of Knowledge.pdf</strong>
-              <span>Research corpus / Essays / Draft 07</span>
+            <div className="flex min-w-0 flex-col gap-cph-1 border-l border-cph-line pl-cph-4 max-[900px]:hidden">
+              <strong className="truncate font-cph-serif text-[0.92rem] font-medium text-cph-ink">
+                The Shape of Knowledge.pdf
+              </strong>
+              <span className="truncate font-cph-mono text-[0.54rem] tracking-[0.04em] text-cph-ink-soft uppercase">
+                Research corpus / Essays / Draft 07
+              </span>
             </div>
             <CphPdfSaveState />
             <CphButton variant="primary" isDisabled={!dirty} onPress={() => void save()}>
@@ -54,7 +58,7 @@ function DocumentStudio(): ReactElement {
         }
       />
       <CphPdfWorkspace
-        className="demo-document-workspace"
+        className="h-auto min-h-0 flex-auto"
         thumbnails={<CphPdfThumbnails />}
         outline={<CphPdfOutline />}
         comments={<CphPdfComments />}
@@ -67,9 +71,9 @@ function DocumentStudio(): ReactElement {
           </>
         }
       >
-        <div className="demo-document-stage-stack">
-          <CphPdfStage className="demo-document-stage" layoutMode="single" />
-          <div className="demo-document-pagination">
+        <div className="flex size-full min-h-0 min-w-0 flex-col">
+          <CphPdfStage className="min-h-0 flex-1" layoutMode="single" />
+          <div className="flex flex-none items-center justify-center border-t border-cph-line bg-cph-paper px-cph-3 py-cph-2">
             <CphPdfPageNav />
           </div>
         </div>
@@ -80,8 +84,8 @@ function DocumentStudio(): ReactElement {
 
 export function DocumentPage(): ReactElement {
   return (
-    <div className="demo-document-page">
-      <CphPdfViewer source={SAMPLE_PDF} className="demo-document-viewer">
+    <div className="h-screen min-h-0 w-full bg-cph-paper">
+      <CphPdfViewer source={SAMPLE_PDF} className="h-full">
         <DocumentStudio />
       </CphPdfViewer>
     </div>
