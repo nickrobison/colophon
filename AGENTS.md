@@ -13,7 +13,7 @@ demo app. Keep changes focused on the package or app they affect.
 | `packages/colophon`       | `@nickrobison/colophon`       | Foundations and primitives: tokens, Button, Card, Badge, AppShell |
 | `packages/colophon-forms` | `@nickrobison/colophon-forms` | Form primitives built on React Aria Components + TanStack Form    |
 | `packages/colophon-table` | `@nickrobison/colophon-table` | Dense, comparison-focused data tables built on TanStack Table     |
-| `apps/demo`               | `@nickrobison/colophon-demo`  | Vite demo app; hosts a Storybook on port **6007**                 |
+| `apps/demo`               | `@nickrobison/colophon-demo`  | Vite demo app                                                     |
 | `figma`                   | —                             | Figma Make prototype, not part of the workspace build             |
 
 Workspace globs live in `pnpm-workspace.yaml` (`packages/*`, `apps/*`), so any
@@ -97,7 +97,6 @@ pnpm run build         # tsc typecheck + vite build, per package
 pnpm run typecheck:consumer  # typecheck packed tarballs in a standalone npm consumer
 
 pnpm storybook         # colophon Storybook dev server
-pnpm storybook:demo    # apps/demo Storybook dev server (port 6007)
 ```
 
 ## Quality gates
@@ -197,9 +196,6 @@ you touch E2E specs or the stories they drive.
   Keep the prop as `?: T` and omit it or pass a conditional spread at the call
   site; do not widen it to `T | undefined` and do not cast the call site.
 - **Never pipe `pnpm` output when checking exit codes** — see above.
-- **Port 6007 belongs to `apps/demo`.** Long-running and easy to kill by
-  accident. Scope any `pkill` to a specific port or PID; never use a broad
-  pattern like `pkill -f http-server`.
 - React Aria's `className` accepts a string **or** a render-props callback.
   Interpolating it into a template literal stringifies the function source.
   `composeClassName` in `colophon-forms` handles this.

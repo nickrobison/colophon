@@ -26,6 +26,12 @@ describe("demo config integration", () => {
     expect(root()).toHaveAttribute("data-theme", "dark");
   });
 
+  it("opens the inquiry register table view via URL param", () => {
+    window.history.replaceState({}, "", "/?view=table");
+    render(<App />);
+    expect(screen.getByRole("grid", { name: "Inquiries" })).toBeInTheDocument();
+  });
+
   it("writes a density preference and persists to storage", async () => {
     render(<App />);
     fireEvent.click(screen.getByRole("radio", { name: "Compact density" }));
