@@ -110,8 +110,14 @@ Never open a PR with any of these failing, even if the failure looks unrelated
 to the change. Check exit codes with redirection, not pipelines (see below).
 
 These are the repository's CI format/lint, test, and build checks. If a change
-affects Storybook stories or their behavior, also run the relevant Storybook
-build and tests:
+affects component CSS, cascade layers, state styling, or demo layout, update
+the affected package's `e2e/styles.spec.ts` with computed-style or geometry
+assertions and run its Playwright suite (`pnpm --filter <pkg> test:e2e`).
+Computed-style Playwright tests are the CSS regression gate; jsdom tests do
+not load compiled utility layers.
+
+If a change affects Storybook stories or their behavior, also run the relevant
+Storybook build and tests:
 
 ```sh
 pnpm --filter @nickrobison/colophon playwright:install

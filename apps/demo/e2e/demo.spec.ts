@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { expectBoxWithin, expectStyleChange, stylesOf } from "../../../tools/playwright/css";
+
 test("density preference persists across reload", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("radio", { name: "Compact density" }).click();
@@ -7,4 +9,31 @@ test("density preference persists across reload", async ({ page }) => {
   await expect(root).toHaveAttribute("data-density", "compact");
   await page.reload();
   await expect(root).toHaveAttribute("data-density", "compact");
+});
+
+test("graph annotation stays anchored inside its wrapper", async ({ page }) => {
+  await page.goto("/");
+  const wrapper = page.getByTestId("graph-wrap");
+  const annotation = page.getByTestId("graph-annotation");
+  await expect(wrapper).toBeVisible();
+  await expect(annotation).toBeVisible();
+  await expectBoxWithin(annotation, wrapper);
+});
+
+test("mobile New inquiry button keeps its accessible name", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "New inquiry" })).toBeVisible();
+});
+
+test("density selection is visibly styled", async ({ page }) => {
+  await page.goto("/");
+
+  const relaxed = page.getByRole("radio", { name: "Relaxed density" });
+  const compact = page.getByRole("radio", { name: "Compact density" });
+  await expect(relaxed).toHaveAttribute("data-selected", "true");
+  const properties = ["background-color", "color", "box-shadow"] as const;
+  const selected = await stylesOf(relaxed, properties);
+  const unselected = await stylesOf(compact, properties);
+  expectStyleChange(unselected, selected);
 });

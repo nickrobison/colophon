@@ -95,13 +95,16 @@ function GraphPanel() {
         </>
       }
     >
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto" data-testid="graph-wrap">
         <CphKnowledgeGraph
           nodes={graphNodes}
           edges={graphEdges}
           label="Knowledge graph: intellectual lineages connecting Empiricism, Bacon, Rationalism, Enlightenment, Hume, Skepticism, Rousseau, Social Contract, Deism, and Kant"
         />
-        <div className="absolute top-cph-5 right-cph-5 flex items-center gap-cph-2 border border-cph-line bg-cph-paper-raised px-cph-3 py-cph-2 text-[0.72rem] text-cph-ink-soft italic">
+        <div
+          className="absolute top-cph-5 right-cph-5 flex items-center gap-cph-2 border border-cph-line bg-cph-paper-raised px-cph-3 py-cph-2 text-[0.72rem] text-cph-ink-soft italic"
+          data-testid="graph-annotation"
+        >
           <span className="text-cph-accent-dark">
             <CphIcon name="spark" size={15} />
           </span>
@@ -229,7 +232,7 @@ export function App() {
               <DisplayDensityControl />
               <DisplayThemeControl />
               <CphButton variant="primary">
-                <span className="max-[820px]:hidden">New inquiry</span>
+                <span className="max-[820px]:sr-only">New inquiry</span>
                 <CphIcon name="arrow" size={16} />
               </CphButton>
             </>

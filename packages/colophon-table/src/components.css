@@ -188,7 +188,7 @@
 
   /* ── Status chip ─────────────────────────────────────────────────────── */
 
-  .cph-table__chip {
+  .cph-badge.cph-table__chip {
     display: inline-flex;
     align-items: center;
     gap: var(--cph-space-1);
@@ -200,7 +200,7 @@
     white-space: nowrap;
   }
 
-  .cph-table .cph-table__chip {
+  .cph-table .cph-badge.cph-table__chip {
     vertical-align: middle;
   }
 

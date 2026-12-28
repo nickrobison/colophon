@@ -41,7 +41,8 @@
     "build-storybook": "storybook build",
     "test-storybook": "vitest run --config vitest.storybook.config.ts",
     "playwright:install": "playwright install --with-deps firefox webkit",
-    "playwright:install:macos": "playwright install firefox webkit"
+    "playwright:install:macos": "playwright install firefox webkit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
