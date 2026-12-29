@@ -25,6 +25,8 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { publishablePackages } from "./packages.mjs";
+
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, "../..");
 const fixtureDir = join(scriptDir, "fixture");
@@ -53,17 +55,6 @@ function runChecked(command, args, options = {}) {
   }
 }
 
-function publishablePackages() {
-  return readdirSync(packagesDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => join(packagesDir, entry.name))
-    .filter((dir) => {
-      const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-      return manifest.private !== true;
-    })
-    .toSorted();
-}
-
 const tempRoot = mkdtempSync(join(tmpdir(), "colophon-consumer-typecheck-"));
 const packsDir = join(tempRoot, "packs");
 const consumerDir = join(tempRoot, "consumer");
@@ -73,7 +64,7 @@ try {
   mkdirSync(consumerDir, { recursive: true });
 
   const dependencyVersions = {};
-  for (const packageDir of publishablePackages()) {
+  for (const packageDir of publishablePackages(packagesDir)) {
     const manifest = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"));
     const before = new Set(readdirSync(packsDir));
     runChecked(bin("pnpm"), ["pack", "--pack-destination", packsDir], { cwd: packageDir });
