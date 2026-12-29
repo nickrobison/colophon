@@ -11,16 +11,21 @@ const packages = [
   "colophon-notifications",
   "colophon-pdf",
 ];
+const layerOrder = "@layer properties, theme, base, components, utilities;";
+const layerOrderFirst = new RegExp(`^${layerOrder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
 
 describe("component CSS layers", () => {
-  it.each(packages)("%s/components.css stays in the components layer", (pkg) => {
+  it.each(packages)("%s/components.css declares layer order before components", (pkg) => {
     const css = readFileSync(path.join(packagesDir, pkg, "src/components.css"), "utf8").trim();
-    expect(css.startsWith("@layer components {")).toBe(true);
+    expect(css).toMatch(layerOrderFirst);
+    expect(css.slice(layerOrder.length).trimStart().startsWith("@layer components {")).toBe(true);
     expect(css.endsWith("}")).toBe(true);
   });
 
   it("keeps core base styles in the base layer", () => {
     const tokensCss = readFileSync(path.join(import.meta.dirname, "tokens.css"), "utf8");
+    expect(tokensCss).toMatch(layerOrderFirst);
+    expect(tokensCss.indexOf(layerOrder)).toBeLessThan(tokensCss.indexOf('@import "tailwindcss";'));
     expect(tokensCss).toContain("@layer base {");
     expect(tokensCss).toContain('@source "../**/*.{ts,tsx}";');
   });
