@@ -8,7 +8,8 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r build",
-    "test": "pnpm -r test",
+    "test": "pnpm run test:tools && pnpm -r test",
+    "test:tools": "node --test tools/consumer-typecheck/*.test.mjs",
     "typecheck:consumer": "node tools/consumer-typecheck/run.mjs",
     "lint": "oxlint --deny-warnings && pnpm run release:check && pnpm -r lint",
     "lint:fix": "oxlint --fix",
