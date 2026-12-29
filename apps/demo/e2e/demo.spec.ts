@@ -1,6 +1,9 @@
+import {
+  expectBoxWithin,
+  expectStyleChange,
+  stylesOf,
+} from "@nickrobison/colophon-tools/playwright/css";
 import { expect, test } from "@playwright/test";
-
-import { expectBoxWithin, expectStyleChange, stylesOf } from "../../../tools/playwright/css";
 
 test("density preference persists across reload", async ({ page }) => {
   await page.goto("/");

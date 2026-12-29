@@ -1,4 +1,4 @@
-import { createStorybookVitestConfig } from "../../tools/config/vitest.storybook.base.ts";
+import { createStorybookVitestConfig } from "@nickrobison/colophon-tools/config/vitest.storybook.base";
 
 export default createStorybookVitestConfig({
   dirname: import.meta.dirname,

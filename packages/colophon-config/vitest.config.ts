@@ -1,6 +1,5 @@
+import { createVitestConfig } from "@nickrobison/colophon-tools/config/vitest.base";
 import { defineConfig } from "vitest/config";
-
-import { createVitestConfig } from "../../tools/config/vitest.base";
 
 const baseConfig = createVitestConfig({ excludeE2E: true });
 

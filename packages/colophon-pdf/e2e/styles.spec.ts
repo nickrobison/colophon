@@ -1,8 +1,12 @@
 /** @packageDocumentation PDF computed-style contracts. */
 
+import {
+  expectStyle,
+  expectStyleChange,
+  styleOf,
+  stylesOf,
+} from "@nickrobison/colophon-tools/playwright/css";
 import { expect, test } from "playwright/test";
-
-import { expectStyle, expectStyleChange, styleOf, stylesOf } from "../../../tools/playwright/css";
 
 const STORY = (id: string) => `/iframe.html?id=${id}&viewMode=story`;
 

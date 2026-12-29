@@ -49,6 +49,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@nickrobison/colophon-tools": "workspace:*",
     "@playwright/test": "catalog:",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",

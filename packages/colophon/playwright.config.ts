@@ -1,4 +1,7 @@
-import { createStorybookE2EConfig, devices } from "../../tools/config/playwright.base";
+import {
+  createStorybookE2EConfig,
+  devices,
+} from "@nickrobison/colophon-tools/config/playwright.base";
 
 export default createStorybookE2EConfig({
   port: 6412,
