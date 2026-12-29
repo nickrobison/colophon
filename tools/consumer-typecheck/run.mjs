@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 
 /**
- * Typechecks Colophon the way a downstream consumer sees it.
+ * Checks Colophon the way a downstream consumer sees it.
  *
  * The workspace typechecks package sources through pnpm symlinks, which can
  * hide issues in installed layouts (types resolved differently, merged config
  * domains, missing consumer dev dependencies). This script packs every
  * publishable package, installs the tarballs into a standalone npm project
- * outside the workspace, and runs `tsc --noEmit` with a browser-consumer
- * tsconfig.
+ * outside the workspace, runs `tsc --noEmit` with a browser-consumer tsconfig,
+ * and builds the packed CSS through Vite + Tailwind in both foundation-first
+ * and component-first import orders.
  */
 
 import { execFileSync } from "node:child_process";
@@ -25,6 +26,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { findCascadeOrderErrors, findPackedFeatureErrors } from "./css.mjs";
 import { publishablePackages } from "./packages.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -34,6 +36,11 @@ const packagesDir = join(repoRoot, "packages");
 
 const isWindows = process.platform === "win32";
 const bin = (name) => (isWindows ? `${name}.cmd` : name);
+
+function installedVersion(name) {
+  const manifestPath = join(repoRoot, "node_modules", name, "package.json");
+  return JSON.parse(readFileSync(manifestPath, "utf8")).version;
+}
 
 function run(command, args, options = {}) {
   return execFileSync(command, args, {
@@ -77,6 +84,8 @@ try {
 
   cpSync(join(fixtureDir, "src"), join(consumerDir, "src"), { recursive: true });
   cpSync(join(fixtureDir, "tsconfig.json"), join(consumerDir, "tsconfig.json"));
+  const cssDir = join(consumerDir, "css");
+  cpSync(join(fixtureDir, "css"), cssDir, { recursive: true });
 
   const consumerManifest = {
     name: "colophon-consumer-typecheck",
@@ -88,9 +97,12 @@ try {
       "react-dom": "19.3.1",
     },
     devDependencies: {
+      "@tailwindcss/vite": installedVersion("@tailwindcss/vite"),
       "@types/react": "19.3.3",
       "@types/react-dom": "19.3.0",
+      tailwindcss: installedVersion("tailwindcss"),
       typescript: "5.9.3",
+      vite: installedVersion("vite"),
     },
   };
   writeFileSync(
@@ -125,6 +137,32 @@ try {
       if (error.stderr) process.stderr.write(error.stderr);
       process.exitCode = 1;
     }
+  }
+
+  const vite = join(consumerDir, "node_modules", ".bin", bin("vite"));
+  for (const order of ["normal", "reverse"]) {
+    const outDir = join(cssDir, `dist-${order}`);
+    runChecked(vite, ["build", "--config", join(cssDir, "vite.config.mjs")], {
+      cwd: consumerDir,
+      env: {
+        ...process.env,
+        COLOPHON_CSS_ENTRY: join(cssDir, `${order}.js`),
+        COLOPHON_CSS_OUT_DIR: outDir,
+      },
+    });
+    const assetsDir = join(outDir, "assets");
+    const cssFile = readdirSync(assetsDir).find((file) => file.endsWith(".css"));
+    if (!cssFile) {
+      throw new Error(`Vite did not emit a CSS asset for ${order} import order`);
+    }
+    const css = readFileSync(join(assetsDir, cssFile), "utf8");
+    const cssErrors = [...findCascadeOrderErrors(css), ...findPackedFeatureErrors(css)];
+    if (cssErrors.length > 0) {
+      throw new Error(
+        `Packed consumer CSS failed for ${order} import order:\n${cssErrors.join("\n")}`,
+      );
+    }
+    console.log(`✓ packed consumer CSS (${order} import order): cascade validated`);
   }
 } finally {
   if (process.env.KEEP_CONSUMER_TMP === "1") {

@@ -1,3 +1,5 @@
+@layer properties, theme, base, components, utilities;
+
 @layer components {
   /* @nickrobison/colophon-notifications — component layer.
    Every colour, space, and radius resolves to a --cph-* token. */

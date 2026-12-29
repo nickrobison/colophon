@@ -60,6 +60,16 @@ test.describe("Core style contracts", () => {
     expect(selectedColor).not.toBe(unselectedColor);
   });
 
+  test("utilities override component-layer defaults", async ({ page }) => {
+    await page.goto(STORY("colophon-badge--neutral"));
+    const badge = page.locator(".cph-badge").first();
+    await badge.evaluate((element) => {
+      element.classList.add("p-cph-4", "rounded-cph-md");
+    });
+    await expectStyle(badge, "padding-left", "16px");
+    await expectStyle(badge, "border-radius", "8px");
+  });
+
   test("badge and alert recipes keep their component-layer styling", async ({ page }) => {
     await page.goto(STORY("colophon-badge--neutral"));
     const badge = page.locator(".cph-badge").first();

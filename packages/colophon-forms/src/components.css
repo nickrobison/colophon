@@ -1,3 +1,5 @@
+@layer properties, theme, base, components, utilities;
+
 @layer components {
   /* @nickrobison/colophon-forms — form component layer.
    State comes from react-aria data attributes (data-invalid, data-focus-visible,
