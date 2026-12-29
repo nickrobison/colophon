@@ -35,9 +35,13 @@ try {
   }
 
   const statusFile = join(tempDir, "status.json");
-  execFileSync(pnpm, ["exec", "changeset", "status", "--output", statusFile], {
-    stdio: "inherit",
-  });
+  execFileSync(
+    pnpm,
+    ["exec", "changeset", "status", "--since=HEAD", "--allow-no-changes", "--output", statusFile],
+    {
+      stdio: "inherit",
+    },
+  );
 
   const status = JSON.parse(readFileSync(statusFile, "utf8"));
   if (!Array.isArray(status.changesets) || !Array.isArray(status.releases)) {
