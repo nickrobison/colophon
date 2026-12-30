@@ -1,4 +1,5 @@
 import {
+  boxOf,
   expectBoxWithin,
   expectStyle,
   expectStyleChange,
@@ -29,6 +30,26 @@ test("mobile New inquiry button keeps its accessible name", async ({ page }) => 
   await page.goto("/");
   await expect(page.getByRole("button", { name: "New inquiry" })).toBeVisible();
 });
+
+for (const width of [375, 320]) {
+  test(`mobile topbar fits without horizontal overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/");
+    const topbar = page.locator(".cph-topbar");
+    const newInquiry = page.getByRole("button", { name: "New inquiry" });
+    await expect(topbar).toBeVisible();
+    await expect(newInquiry).toBeVisible();
+    await expectBoxWithin(newInquiry, topbar);
+    expect((await boxOf(page.locator(".cph-topbar > .cph-search"))).width).toBeGreaterThanOrEqual(
+      80,
+    );
+    const metrics = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.viewport);
+  });
+}
 
 test("mobile graph wrapper uses a thin scrollbar", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

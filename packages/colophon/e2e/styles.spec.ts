@@ -1,6 +1,8 @@
 /** @packageDocumentation Core component computed-style contracts. */
 
 import {
+  boxOf,
+  expectBoxWithin,
   expectStyle,
   expectStyleChange,
   expectStyleChanged,
@@ -57,6 +59,26 @@ test.describe("Core style contracts", () => {
     const selectedColor = await styleOf(selected, "color");
     const unselectedColor = await styleOf(unselected, "color");
     expect(selectedColor).not.toBe(unselectedColor);
+  });
+
+  test("mobile topbar contains overflowing actions without page overflow", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(STORY("colophon-navigation-topbar--overflow-actions"));
+    const topbar = page.locator(".cph-topbar");
+    const actions = page.locator(".cph-topbar__actions");
+    const search = page.locator(".cph-search").first();
+    await expect(topbar).toBeVisible();
+    await expect(actions).toBeVisible();
+    await expectBoxWithin(actions, topbar);
+    expect((await boxOf(search)).width).toBeGreaterThanOrEqual(64);
+    await expect
+      .poll(() => actions.evaluate((element) => element.scrollWidth > element.clientWidth))
+      .toBe(true);
+    const metrics = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.viewport);
   });
 
   test("utilities override component-layer defaults", async ({ page }) => {

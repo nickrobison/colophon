@@ -226,10 +226,14 @@ export function App() {
           topBarLeading={<CphSearch onSubmit={() => {}} />}
           topBarActions={
             <>
-              <CphSyncStatus tone="positive">Index synced 4m ago</CphSyncStatus>
+              <CphSyncStatus className="max-[820px]:hidden" tone="positive">
+                Index synced 4m ago
+              </CphSyncStatus>
               <CphNotificationCenter />
               <CphToaster />
-              <DisplayDensityControl />
+              <div className="max-[820px]:hidden">
+                <DisplayDensityControl />
+              </div>
               <DisplayThemeControl />
               <CphButton variant="primary">
                 <span className="max-[820px]:sr-only">New inquiry</span>
