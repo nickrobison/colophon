@@ -1,5 +1,5 @@
 /**
- * Unit tests for the legacy unrouted TablesPage, ported from the play
+ * Unit tests for the routed TablesPage, ported from the play
  * function of the deleted TablesPage story
  * (apps/demo/src/stories/TablesPage.stories.tsx).
  *
@@ -9,19 +9,19 @@
  * reach aria-sort="ascending".
  */
 
-import { CphProvider } from "@nickrobison/colophon";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { rows } from "../data";
+import { ConfigTestProviders } from "../testProviders";
 import { TablesPage } from "./TablesPage";
 
 function renderTablesPage() {
   return render(
-    <CphProvider>
+    <ConfigTestProviders>
       <TablesPage />
-    </CphProvider>,
+    </ConfigTestProviders>,
   );
 }
 

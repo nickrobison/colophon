@@ -1,11 +1,13 @@
-/** @packageDocumentation Legacy unrouted demo table page. */
+/** @packageDocumentation Demo table page. */
 
-import { CphAppShell } from "@nickrobison/colophon";
+import { CphAppShell, CphToggleButtonGroup, type CphDensity } from "@nickrobison/colophon";
+import { useCphConfigDomain, useCphPreferences } from "@nickrobison/colophon-config";
 import {
   Cell,
   CphDataTable,
   CphPagination,
   CphSimpleTable,
+  CphTableDensityProvider,
   CphTableHead,
   CphTableRow,
   CphToolbar,
@@ -55,6 +57,8 @@ const handleSimpleNextPage = () => {
 const handleSimplePreviousPage = () => {};
 
 export function TablesPage() {
+  const { density } = useCphConfigDomain("table");
+  const { setPreference } = useCphPreferences();
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const data = query
@@ -85,62 +89,78 @@ export function TablesPage() {
   });
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set<string>());
 
+  const handleDensityChange = (next: CphDensity) => {
+    setPreference("table", { density: next });
+  };
+
   return (
-    <CphAppShell>
-      <h1>Table Demo</h1>
-      <p>Full register of table components.</p>
-      <CphToolbar searchValue={search} onSearchChange={setSearch} />
-      <CphDataTable table={table} tableLabel="Ledger register" showSummary>
-        <CphTableHead table={table} />
-        <tbody>
-          {table.getRowModel().rows.map((row) => (
-            <CphTableRow
-              key={row.id}
-              className="cph-table__row"
-              data-selected={row.getIsSelected() ? "true" : undefined}
-            >
-              {row.getVisibleCells().map((cell) => (
-                <Cell
-                  key={cell.id}
-                  columnId={cell.column.id}
-                  {...(cell.column.id === "sources" ? { numeric: true } : {})}
-                >
-                  {toCellText(cell.getValue())}
-                </Cell>
-              ))}
-            </CphTableRow>
-          ))}
-        </tbody>
-      </CphDataTable>
-      <CphPagination
-        currentPage={pagination.pageIndex + 1}
-        totalPages={table.getPageCount()}
-        onPageChange={(page) => table.setPageIndex(page - 1)}
-        pageSize={pageSize}
-        onPageSizeChange={(size: PageSize) => table.setPageSize(size)}
-      />
-      <section className="mt-cph-8">
-        <h2>Generic simple table</h2>
-        <p>Sortable, selectable, cursor-paginated table via CphSimpleTable.</p>
-        <CphSimpleTable
-          aria-label="Inquiries"
-          columns={simpleColumns}
-          rows={sourceRows}
-          selectionMode="multiple"
-          selectedKeys={selectedKeys}
-          onSelectionChange={setSelectedKeys}
-          sortDescriptor={simpleSortDescriptor}
-          onSortChange={setSimpleSortDescriptor}
-          pagination={{
-            hasNextPage: true,
-            hasPreviousPage: true,
-            startCursor: "start",
-            endCursor: "end",
-            onNextPage: handleSimpleNextPage,
-            onPreviousPage: handleSimplePreviousPage,
-          }}
+    <CphTableDensityProvider density={density}>
+      <CphAppShell>
+        <h1>Table Demo</h1>
+        <p>Full register of table components.</p>
+        <CphToggleButtonGroup<CphDensity>
+          label="Table row density"
+          value={density}
+          onChange={handleDensityChange}
+          options={[
+            { value: "comfortable", label: "Comfortable" },
+            { value: "compact", label: "Compact" },
+            { value: "dense", label: "Dense" },
+          ]}
         />
-      </section>
-    </CphAppShell>
+        <CphToolbar searchValue={search} onSearchChange={setSearch} />
+        <CphDataTable table={table} tableLabel="Ledger register" showSummary>
+          <CphTableHead table={table} />
+          <tbody>
+            {table.getRowModel().rows.map((row) => (
+              <CphTableRow
+                key={row.id}
+                className="cph-table__row"
+                data-selected={row.getIsSelected() ? "true" : undefined}
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <Cell
+                    key={cell.id}
+                    columnId={cell.column.id}
+                    {...(cell.column.id === "sources" ? { numeric: true } : {})}
+                  >
+                    {toCellText(cell.getValue())}
+                  </Cell>
+                ))}
+              </CphTableRow>
+            ))}
+          </tbody>
+        </CphDataTable>
+        <CphPagination
+          currentPage={pagination.pageIndex + 1}
+          totalPages={table.getPageCount()}
+          onPageChange={(page) => table.setPageIndex(page - 1)}
+          pageSize={pageSize}
+          onPageSizeChange={(size: PageSize) => table.setPageSize(size)}
+        />
+        <section className="mt-cph-8">
+          <h2>Generic simple table</h2>
+          <p>Sortable, selectable, cursor-paginated table via CphSimpleTable.</p>
+          <CphSimpleTable
+            aria-label="Inquiries"
+            columns={simpleColumns}
+            rows={sourceRows}
+            selectionMode="multiple"
+            selectedKeys={selectedKeys}
+            onSelectionChange={setSelectedKeys}
+            sortDescriptor={simpleSortDescriptor}
+            onSortChange={setSimpleSortDescriptor}
+            pagination={{
+              hasNextPage: true,
+              hasPreviousPage: true,
+              startCursor: "start",
+              endCursor: "end",
+              onNextPage: handleSimpleNextPage,
+              onPreviousPage: handleSimplePreviousPage,
+            }}
+          />
+        </section>
+      </CphAppShell>
+    </CphTableDensityProvider>
   );
 }

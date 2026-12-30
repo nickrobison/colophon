@@ -1,15 +1,15 @@
-import { CphProvider } from "@nickrobison/colophon";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { ConfigTestProviders } from "../testProviders";
 import { FormsPage } from "./FormsPage";
 
 function renderFormsPage() {
   return render(
-    <CphProvider>
+    <ConfigTestProviders>
       <FormsPage />
-    </CphProvider>,
+    </ConfigTestProviders>,
   );
 }
 
