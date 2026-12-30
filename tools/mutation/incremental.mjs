@@ -10,8 +10,14 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === "--base") base = args[++i];
 }
 
-const diffOutput = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], { cwd: REPO, encoding: "utf8" });
-const changed = diffOutput.split("\n").map((line) => line.trim()).filter(Boolean);
+const diffOutput = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], {
+  cwd: REPO,
+  encoding: "utf8",
+});
+const changed = diffOutput
+  .split("\n")
+  .map((line) => line.trim())
+  .filter(Boolean);
 
 const packageRe = /^packages\/([^/]+)\//;
 const sourceRe = /^packages\/[^/]+\/src\/.+/;
@@ -53,15 +59,30 @@ function hasStrykerScript(pkg) {
   }
 }
 
+function runFull(pkg) {
+  console.log(`== ${pkg} full`);
+  execFileSync("pnpm", ["--filter", pkg, "stryker"], { cwd: REPO, stdio: "inherit" });
+}
+
+function runMutate(pkg, files) {
+  console.log(`== ${pkg} mutate`);
+  const args = ["--filter", pkg, "stryker", "--mutate", files.join(",")];
+  execFileSync("pnpm", args, { cwd: REPO, stdio: "inherit" });
+}
+
+if (packages.has("__root__") && packages.get("__root__").others) {
+  for (const pkg of packages.keys()) {
+    if (pkg !== "__root__" && hasStrykerScript(pkg)) runFull(pkg);
+  }
+}
+
 for (const [pkg, info] of packages) {
+  if (pkg === "__root__") continue;
   if (!hasStrykerScript(pkg)) continue;
   const mode = info.sources.length > 0 && !info.others ? "mutate" : "full";
-  console.log(`== ${pkg} ${mode}`);
   if (mode === "mutate") {
-    const args = ["--filter", pkg, "stryker"];
-    for (const file of info.sources) args.push("--mutate", file);
-    execFileSync("pnpm", args, { cwd: REPO, stdio: "inherit" });
+    runMutate(pkg, info.sources);
   } else {
-    execFileSync("pnpm", ["--filter", pkg, "stryker"], { cwd: REPO, stdio: "inherit" });
+    runFull(pkg);
   }
 }
