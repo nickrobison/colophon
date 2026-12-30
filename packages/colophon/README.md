@@ -37,11 +37,13 @@ component's default style.
 Core `foundation.css` scans the core package source via `@source` so utilities
 used by core components survive published builds where `node_modules` is
 ignored by Tailwind's automatic content detection. Each component package's
-`components.css` compiles independently: it imports Tailwind utilities with
-source detection disabled, references `@nickrobison/colophon/theme.css`
-without re-emitting the theme, and scans only its own package source. The
-theme-only `theme.css` export is available for authoring additional package or
-consumer CSS modules with `@reference`.
+`components.css` compiles independently: it imports Tailwind utilities into
+the lower-priority `utilities.package` sublayer with source detection
+disabled, references `@nickrobison/colophon/theme.css` without re-emitting the
+theme, and scans only its own package source. Consumer utilities in the main
+`utilities` layer therefore keep precedence over package-generated defaults.
+The theme-only `theme.css` export is available for authoring additional package
+or consumer CSS modules with `@reference`.
 
 Keep semantic classes for things utilities do not express cleanly: shared
 component recipes, `@keyframes`, pseudo-elements, SVG styling, sticky/pinned

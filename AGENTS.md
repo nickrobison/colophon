@@ -73,7 +73,8 @@ new package under either directory is picked up automatically.
   Add or update tests for changed behavior, including relevant interaction
   states.
 - Package CSS entrypoints declare canonical layer order before any component
-  layer. Component packages compile Tailwind utilities independently against
+  layer. Component packages compile Tailwind utilities independently into the
+  lower-priority `utilities.package` sublayer against
   `@nickrobison/colophon/theme.css` and scan only their own `src` via `@source`;
   computed-style helpers live in `@nickrobison/colophon-tools/playwright/css`.
 - Keep dependencies and public API changes to a minimum. Do not update the

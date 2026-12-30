@@ -6,4 +6,4 @@
 "@nickrobison/colophon-table": patch
 ---
 
-Compile each package stylesheet's Tailwind source scan independently against the exported core theme in the utilities layer, keep canonical cascade layers across all packages, and document the styling and Storybook lock conventions.
+Compile each package stylesheet's Tailwind source scan independently against the exported core theme in the lower-priority utilities.package sublayer, keep canonical cascade layers across all packages, and document the styling and Storybook lock conventions.
