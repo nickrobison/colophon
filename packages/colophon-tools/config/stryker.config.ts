@@ -7,8 +7,8 @@ export function createStrykerConfig(options?: { pool?: string }): PartialStryker
     reporters: ["html", "clear-text", "progress"],
     testRunner: "vitest",
     coverageAnalysis: "perTest",
-    checkers: ["typescript"],
-    plugins: ["@stryker-mutator/vitest-runner", "@stryker-mutator/typescript-checker"],
+    checkers: [],
+    plugins: ["@stryker-mutator/vitest-runner"],
     ignoreStatic: true,
     vitest: {
       pool: options?.pool ?? "vmThreads",
