@@ -25,7 +25,7 @@ const STATUS_TONE: Record<CphProcessingStatus, CphBadgeTone> = {
 };
 
 const RETRY_CLASSES =
-  "inline-flex cursor-pointer items-center gap-cph-1 border-0 bg-transparent p-0 text-inherit uppercase transition-colors duration-cph-sm hover:text-cph-error-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cph-accent";
+  "inline-flex cursor-pointer items-center gap-cph-1 border-0 bg-transparent p-0 text-inherit uppercase transition-colors duration-cph-sm ease-cph-out hover:text-cph-error-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cph-accent";
 
 /**
  * A compact status chip for document processing states.

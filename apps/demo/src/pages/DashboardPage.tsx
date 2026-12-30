@@ -183,7 +183,7 @@ function GraphPanel() {
         </>
       }
     >
-      <div className="relative overflow-x-auto" data-testid="graph-wrap">
+      <div className="relative overflow-x-auto max-[820px]:scrollbar-thin" data-testid="graph-wrap">
         <CphKnowledgeGraph
           nodes={graphNodes}
           edges={graphEdges}

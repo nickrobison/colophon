@@ -46,6 +46,7 @@ describe("CphProcessingBadge", () => {
     const onRetry = vi.fn();
     render(<CphProcessingBadge status="failed" label="KPL-041" onRetry={onRetry} />);
     const retryButton = screen.getByRole("button", { name: "Retry processing" });
+    expect(retryButton).toHaveClass("ease-cph-out");
     await user.click(retryButton);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });

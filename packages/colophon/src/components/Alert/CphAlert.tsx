@@ -27,7 +27,7 @@ const VARIANT_CLASSES: Record<CphAlertVariant, string> = {
 };
 
 const DISMISS_CLASSES =
-  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-cph-ink-faint transition-colors duration-cph-sm data-[hovered]:text-cph-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cph-accent";
+  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-cph-ink-faint transition-colors duration-cph-sm ease-cph-out data-[hovered]:text-cph-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cph-accent";
 
 export interface CphAlertProps {
   /** Defaults to `"neutral"`. */
