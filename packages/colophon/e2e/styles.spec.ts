@@ -103,6 +103,39 @@ test.describe("Core style contracts", () => {
     await expectStyle(retry, "transition-timing-function", "cubic-bezier(0.2, 0.7, 0.2, 1)");
   });
 
+  test("success status tokens read green in light and dark themes", async ({ page }) => {
+    await page.goto(STORY("colophon-badge--sage"));
+    const badge = page.locator(".cph-badge").first();
+    await expectStyle(badge, "background-color", "rgb(229, 243, 233)");
+    await expectStyle(badge, "color", "rgb(31, 107, 69)");
+
+    // Consumers still on the legacy done utilities resolve to the same success role.
+    const legacy = await badge.evaluate((element) => {
+      const probe = document.createElement("span");
+      probe.className = "bg-cph-done-soft text-cph-done";
+      element.parentElement?.append(probe);
+      const style = getComputedStyle(probe);
+      const colors = { backgroundColor: style.backgroundColor, color: style.color };
+      probe.remove();
+      return colors;
+    });
+    expect(legacy).toEqual({
+      backgroundColor: "rgb(229, 243, 233)",
+      color: "rgb(31, 107, 69)",
+    });
+
+    await page.locator(".cph-root").evaluate((root) => {
+      root.setAttribute("data-theme", "dark");
+    });
+    await expectStyle(badge, "background-color", "rgb(23, 51, 38)");
+    await expectStyle(badge, "color", "rgb(125, 211, 160)");
+
+    await page.goto(STORY("colophon-alert--sage"));
+    const alert = page.getByRole("status").first();
+    await expectStyle(alert, "background-color", "rgb(229, 243, 233)");
+    await expectStyle(alert, "border-left-color", "rgb(31, 107, 69)");
+  });
+
   test("badge and alert recipes keep their component-layer styling", async ({ page }) => {
     await page.goto(STORY("colophon-badge--neutral"));
     const badge = page.locator(".cph-badge").first();

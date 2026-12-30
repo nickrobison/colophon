@@ -33,8 +33,17 @@
   --cph-orange-dark: #a53d18;
   --cph-orange-whisper: #ffece4;
   --cph-orange-bright: #ef8657;
+  /* Decorative sage stays muted for charts, ramps, and non-status accents.
+     Status meaning uses the separate semantic success tokens below. */
   --cph-sage: #4d6656;
   --cph-sage-soft: #dfe7df;
+  /* Semantic success/done: vivid green tuned for light surfaces.
+     Contrast: foreground on soft/paper/raised >= 5.6:1,
+     border and dot on soft >= 3.8:1. */
+  --cph-success: #1f6b45;
+  --cph-success-soft: #e5f3e9;
+  --cph-success-border: #3f8562;
+  --cph-success-dot: #1f6b45;
   --cph-error: #b42318;
   --cph-error-soft: #fde8e7;
   --cph-error-dark: #8a1a10;
@@ -97,6 +106,13 @@
   --cph-orange-deep: var(--cph-orange);
   --cph-sage: #78a184;
   --cph-sage-soft: #1a2d21;
+  /* Semantic success/done: dark-tuned green, not a reused light hex.
+     Contrast: foreground on soft/paper/raised >= 7.6:1,
+     border and dot on soft >= 3.7:1. */
+  --cph-success: #7dd3a0;
+  --cph-success-soft: #173326;
+  --cph-success-border: #48946b;
+  --cph-success-dot: #7dd3a0;
   --cph-error: #f97066;
   --cph-error-dark: #e05248;
   --cph-error-soft: #3d1410;

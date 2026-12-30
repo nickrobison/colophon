@@ -16,7 +16,7 @@ const TONE_LABEL: Record<CphAlertTone, string> = {
 
 const TONE_CLASSES: Record<CphAlertTone, string> = {
   neutral: "border-l-cph-line-dark bg-cph-paper-deep",
-  sage: "border-l-cph-done bg-cph-done-soft",
+  sage: "border-l-cph-success bg-cph-success-soft",
   orange: "border-l-cph-accent bg-cph-accent-soft",
   error: "border-l-cph-error bg-cph-error-soft",
 };

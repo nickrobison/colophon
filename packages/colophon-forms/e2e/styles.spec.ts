@@ -52,6 +52,21 @@ test.describe("Forms style contracts", () => {
     await expectStyleChanged(checked, uncheckedStyles);
   });
 
+  test("saved indicator and completed step use the success role", async ({ page }) => {
+    await page.goto(STORY("colophon-forms-cphsaveindicator--saved"));
+    const saved = page.locator(".cph-save-indicator").first();
+    await expect(saved).toBeVisible();
+    await expectStyle(saved, "color", "rgb(31, 107, 69)");
+
+    await page.goto(STORY("colophon-forms-cphstepindicator--mid-flow"));
+    const completeMarker = page.locator(".cph-steps__item--complete .cph-steps__marker").first();
+    const completeLabel = page.locator(".cph-steps__item--complete .cph-steps__label").first();
+    await expect(completeMarker).toBeVisible();
+    await expectStyle(completeMarker, "background-color", "rgb(31, 107, 69)");
+    await expectStyle(completeMarker, "border-top-color", "rgb(31, 107, 69)");
+    await expectStyle(completeLabel, "color", "rgb(31, 107, 69)");
+  });
+
   test("tabs style the selected tab and move selection styles", async ({ page }) => {
     await page.goto(STORY("colophon-forms-cphtabs--default"));
 

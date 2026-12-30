@@ -50,6 +50,20 @@ Severity ladder: gray (to do) → orange (active/needs attention) → red
 (error/urgent) → green (done). Status colors need dark-tuned values, not the
 same hex reused in dark mode.
 
+Semantic status tokens are separate from decorative palette tokens:
+
+- Success/done uses `--cph-success` (foreground/solid), `--cph-success-soft`
+  (surface tint), `--cph-success-border` (hairline/border), and
+  `--cph-success-dot` (status dot). All have light and dark values tuned for
+  WCAG AA text contrast and 3:1 non-text contrast. The legacy `cph-done*`
+  utilities alias this success role.
+- Warning and error already have dedicated semantic ramps (`--cph-warning*`,
+  `--cph-error*`). Info/active shares accent orange; there is no separate info
+  token because both mean "active or needs attention".
+- `--cph-sage` and `--cph-sage-soft` are decorative, muted green tokens for
+  charts, intensity ramps, and non-status accents. Never use raw sage for
+  status meaning.
+
 Error/urgent red rules:
 
 - A separate red, not a deeper orange — two oranges are hard to tell apart,

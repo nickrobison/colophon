@@ -17,6 +17,12 @@ test.describe("Notifications style contracts", () => {
     const success = page.locator(".cph-toast--success").first();
     await expect(success).toBeVisible();
     await expectStyle(success, "border-left-width", "3px");
+    await expectStyle(success, "border-left-color", "rgb(31, 107, 69)");
+    await expectStyle(
+      success.locator(".cph-toast__icon"),
+      "background-color",
+      "rgb(229, 243, 233)",
+    );
     const successEdge = await styleOf(success, "border-left-color");
     const successIcon = await styleOf(success.locator(".cph-toast__icon"), "background-color");
 
@@ -28,5 +34,15 @@ test.describe("Notifications style contracts", () => {
 
     expectStyleChange({ edge: successEdge }, { edge: errorEdge });
     expectStyleChange({ icon: successIcon }, { icon: errorIcon });
+  });
+
+  test("success notification marks use the success dot token", async ({ page }) => {
+    await page.goto(STORY("colophon-notifications-notificationcentere2e--default"));
+    await page.getByRole("button", { name: "Add success" }).click();
+    await page.getByRole("button", { name: "Notifications, 1 unread" }).click();
+    const mark = page.locator(".cph-notification-item--success .cph-notification-item__mark");
+    await expect(mark).toBeVisible();
+    await expectStyle(mark, "background-color", "rgb(31, 107, 69)");
+    await expectStyle(mark, "border-color", "rgb(31, 107, 69)");
   });
 });

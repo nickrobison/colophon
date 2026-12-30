@@ -31,7 +31,7 @@ const RETRY_CLASSES =
  * A compact status chip for document processing states.
  *
  * - `pending` renders a spinner plus label.
- * - `available` renders a neutral chip.
+ * - `available` renders a success-tone chip.
  * - `failed` renders an alert-toned chip; pass `onRetry` to surface a retry
  *   control that fires the processing retry for the failed document.
  */
