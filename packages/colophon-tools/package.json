@@ -1,0 +1,38 @@
+{
+  "name": "@nickrobison/colophon-tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./config/vitest.base": {
+      "types": "./config/vitest.base.ts",
+      "import": "./config/vitest.base.ts"
+    },
+    "./config/vite-lib.base": {
+      "types": "./config/vite-lib.base.ts",
+      "import": "./config/vite-lib.base.ts"
+    },
+    "./config/vitest.storybook.base": {
+      "types": "./config/vitest.storybook.base.ts",
+      "import": "./config/vitest.storybook.base.ts"
+    },
+    "./config/playwright.base": {
+      "types": "./config/playwright.base.ts",
+      "import": "./config/playwright.base.ts"
+    },
+    "./playwright/css": {
+      "types": "./playwright/css.ts",
+      "import": "./playwright/css.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "devDependencies": {
+    "@storybook/addon-vitest": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

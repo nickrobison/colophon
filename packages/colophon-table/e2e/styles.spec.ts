@@ -1,8 +1,11 @@
 /** @packageDocumentation Playwright style and a11y assertions. */
 
+import {
+  expectStyle,
+  expectStyleChange,
+  styleOf,
+} from "@nickrobison/colophon-tools/playwright/css";
 import { expect, test } from "@playwright/test";
-
-import { expectStyle, expectStyleChange, styleOf } from "../../../tools/playwright/css";
 
 const dataTableStory = "/iframe.html?id=components-table-cphdatatablee2e--default&viewMode=story";
 const summaryStory = "/iframe.html?id=components-table-cphtoolbare2e--summary&viewMode=story";
