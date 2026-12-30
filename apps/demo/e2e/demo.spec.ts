@@ -38,6 +38,21 @@ test("mobile graph wrapper uses a thin scrollbar", async ({ page }) => {
   await expectStyle(wrapper, "scrollbar-width", "thin");
 });
 
+test("package utilities do not override consumer responsive utilities", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.goto("/");
+  await page.locator(".cph-root").evaluate((root) => {
+    const probe = document.createElement("div");
+    probe.dataset.testid = "utility-layer-probe";
+    probe.className = "flex max-[900px]:hidden";
+    root.append(probe);
+  });
+  const probe = page.getByTestId("utility-layer-probe");
+  await expectStyle(probe, "display", "none");
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expectStyle(probe, "display", "flex");
+});
+
 test("density selection is visibly styled", async ({ page }) => {
   await page.goto("/");
 

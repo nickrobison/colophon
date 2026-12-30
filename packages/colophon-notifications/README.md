@@ -11,13 +11,17 @@ APIs may change before the first publish.
 Import the shipped styles before rendering the components:
 
 ```ts
+import "@nickrobison/colophon/foundation.css";
+import "@nickrobison/colophon/components.css";
 import "@nickrobison/colophon-notifications/notifications-tokens.css";
 import "@nickrobison/colophon-notifications/components.css";
 ```
 
 `notifications-tokens.css` carries the notification-scoped token families;
-`components.css` carries the toast and pane styles. The base design tokens and
-component styles from `@nickrobison/colophon` are also required.
+`components.css` carries the toast and pane styles. It declares the canonical
+cascade layer order, references `@nickrobison/colophon/theme.css`, and scans
+only its own source via `@source` so package-local utilities survive published
+builds regardless of CSS import order.
 
 ## Quickstart
 
@@ -75,16 +79,16 @@ notifications with mark-read, mark-all-read, and clear actions.
 
 ## Scripts
 
-| Script               | Purpose                                              |
-| -------------------- | ---------------------------------------------------- |
-| `build`              | Type-check, then bundle with Vite.                   |
-| `lint`               | `tsc --noEmit` against the package tsconfig.         |
-| `test`               | Vitest with V8 coverage.                             |
-| `storybook`          | Storybook dev server on port 6414.                   |
-| `build-storybook`    | Static Storybook build.                              |
-| `test-storybook:ci`  | Serve the built Storybook and run interaction tests. |
-| `test:e2e`           | Playwright e2e against the built Storybook.          |
-| `playwright:install` | Install Firefox + WebKit browsers.                   |
+| Script               | Purpose                                               |
+| -------------------- | ----------------------------------------------------- |
+| `build`              | Type-check, then bundle with Vite.                    |
+| `lint`               | `tsc --noEmit` against the package tsconfig.          |
+| `test`               | Vitest with V8 coverage.                              |
+| `storybook`          | Storybook dev server on port 6414.                    |
+| `build-storybook`    | Static Storybook build.                               |
+| `test-storybook`     | Run story interaction + a11y tests (Firefox, WebKit). |
+| `test:e2e`           | Playwright e2e against the built Storybook.           |
+| `playwright:install` | Install Firefox + WebKit browsers.                    |
 
 ## License
 

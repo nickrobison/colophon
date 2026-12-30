@@ -9,18 +9,23 @@ APIs may change before the first publish.
 
 ## Usage
 
-Import the foundation (tokens + Tailwind theme) before the component styles:
+Import the foundation (tokens + Tailwind theme) and component styles:
 
 ```ts
 import "@nickrobison/colophon/foundation.css";
 import "@nickrobison/colophon/components.css";
 ```
 
-`foundation.css` imports Tailwind and maps the foundational Colophon token
-families into Tailwind utilities (`@theme inline`, plus named duration
-utilities), so the tokens are available in the consuming app. Component- and
-layout-specific tokens (for example sidebar layout tokens) remain available
-through the raw CSS variables.
+Every package stylesheet declares the canonical
+`properties, theme, base, components, utilities` layer order, so importing
+component CSS before `foundation.css` does not flip the cascade. Foundation
+first remains the recommended order.
+
+`foundation.css` imports Tailwind and `theme.css`, mapping the foundational
+Colophon token families into Tailwind utilities (`@theme inline`, plus named
+duration utilities), so the tokens are available in the consuming app.
+Component- and layout-specific tokens (for example sidebar layout tokens)
+remain available through the raw CSS variables.
 
 ## Styling model
 
@@ -28,6 +33,17 @@ Use Tailwind utilities first for layout, spacing, color, typography, and
 React Aria `data-*` state variants. Component CSS in `components.css` lives in
 `@layer components`, so a utility class passed by a consumer overrides the
 component's default style.
+
+Core `foundation.css` scans the core package source via `@source` so utilities
+used by core components survive published builds where `node_modules` is
+ignored by Tailwind's automatic content detection. Each component package's
+`components.css` compiles independently: it imports Tailwind utilities into
+the lower-priority `utilities.package` sublayer with source detection
+disabled, references `@nickrobison/colophon/theme.css` without re-emitting the
+theme, and scans only its own package source. Consumer utilities in the main
+`utilities` layer therefore keep precedence over package-generated defaults.
+The theme-only `theme.css` export is available for authoring additional package
+or consumer CSS modules with `@reference`.
 
 Keep semantic classes for things utilities do not express cleanly: shared
 component recipes, `@keyframes`, pseudo-elements, SVG styling, sticky/pinned

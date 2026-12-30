@@ -13,13 +13,18 @@ first publish.
 ## Peer dependency
 
 This package peer-depends on `@nickrobison/colophon` for its design tokens and
-shared primitives. Import the base layers before the forms component layer:
+shared primitives. Import the base styles and the forms component layer:
 
 ```ts
 import "@nickrobison/colophon/foundation.css";
 import "@nickrobison/colophon/components.css";
 import "@nickrobison/colophon-forms/components.css";
 ```
+
+The forms stylesheet declares the canonical cascade layer order, references
+`@nickrobison/colophon/theme.css`, and scans only its own source via `@source`
+so package-local Tailwind utilities survive published builds regardless of CSS
+import order.
 
 Install with the base package and React peers:
 

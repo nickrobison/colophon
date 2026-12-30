@@ -32,6 +32,11 @@ import "@nickrobison/colophon-table/table-tokens.css";
 import "@nickrobison/colophon-table/components.css";
 ```
 
+The table stylesheet declares the canonical cascade layer order, references
+`@nickrobison/colophon/theme.css`, and scans only its own source via `@source`
+so package-local Tailwind utilities survive published builds regardless of CSS
+import order.
+
 ## Scripts
 
 | Script               | Purpose                                               |
@@ -43,7 +48,7 @@ import "@nickrobison/colophon-table/components.css";
 | `build-storybook`    | Static Storybook build.                               |
 | `test-storybook`     | Run story interaction + a11y tests (Firefox, WebKit). |
 | `test:e2e`           | Playwright end-to-end suite (port 6408).              |
-| `playwright:install` | Install the Chromium build Playwright needs.          |
+| `playwright:install` | Install Firefox + WebKit browsers.                    |
 
 ## Copy overrides
 

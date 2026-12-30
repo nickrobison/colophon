@@ -4,6 +4,7 @@ dist/
 .colophon-build/
 *.tsbuildinfo
 storybook-static/
+**/.storybook/storybook.lock
 coverage/
 test-results/
 .omo/

@@ -8,14 +8,18 @@ import { describe, expect, it } from "vitest";
 const require = createRequire(import.meta.url);
 const tailwindIndex = readFileSync(require.resolve("tailwindcss/index.css"), "utf8");
 const tokensCss = readFileSync(path.join(import.meta.dirname, "tokens.css"), "utf8");
+const themeCss = readFileSync(path.join(import.meta.dirname, "theme.css"), "utf8");
 
 // The font imports and `@import "tailwindcss"` are irrelevant to token mapping.
-const tokensWithoutImports = tokensCss
-  .split("\n")
-  .filter(
-    (line) => !line.trimStart().startsWith("@import") && !line.trimStart().startsWith("@source"),
-  )
-  .join("\n");
+const tokensWithoutImports = [
+  themeCss,
+  tokensCss
+    .split("\n")
+    .filter(
+      (line) => !line.trimStart().startsWith("@import") && !line.trimStart().startsWith("@source"),
+    )
+    .join("\n"),
+].join("\n");
 
 async function buildUtilities(candidates: string[]): Promise<string> {
   const compiler = await compile(`${tailwindIndex}\n${tokensWithoutImports}`, {

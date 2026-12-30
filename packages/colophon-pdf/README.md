@@ -11,12 +11,17 @@ APIs may change before the first publish.
 Import the shipped styles before rendering the viewer:
 
 ```ts
+import "@nickrobison/colophon/foundation.css";
+import "@nickrobison/colophon/components.css";
 import "@nickrobison/colophon-pdf/pdf-tokens.css";
 import "@nickrobison/colophon-pdf/components.css";
 ```
 
 `pdf-tokens.css` carries the PDF-scoped token families; `components.css` carries
-the component styles.
+the component styles. It declares the canonical cascade layer order, references
+`@nickrobison/colophon/theme.css`, and scans only its own source via `@source`
+so package-local utilities survive published builds regardless of CSS import
+order.
 
 ## Quickstart
 
