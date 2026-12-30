@@ -69,6 +69,8 @@ test.describe("Core style contracts", () => {
     const search = page.locator(".cph-search").first();
     await expect(topbar).toBeVisible();
     await expect(actions).toBeVisible();
+    await expectStyle(actions, "padding-top", "4px");
+    await expectStyle(actions, "padding-right", "4px");
     await expectBoxWithin(actions, topbar);
     expect((await boxOf(search)).width).toBeGreaterThanOrEqual(64);
     await expect

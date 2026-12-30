@@ -1180,6 +1180,7 @@
       min-width: 0;
       overflow-x: auto;
       overflow-y: hidden;
+      padding: var(--cph-space-1);
       scrollbar-width: none;
     }
     .cph-topbar__actions::-webkit-scrollbar {
