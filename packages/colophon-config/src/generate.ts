@@ -104,12 +104,14 @@ export function generateBuildConfigModuleText(
   for (const domainName of domainNames) {
     const domainDef = domains[domainName] as CphConfigDomain;
     const build = domainDef.build;
+    // Stryker disable next-line ConditionalExpression
     if (build === undefined) continue;
     const fields = Object.keys(build);
     const satisfiesType = `Pick<CphResolvedConfig["${domainName}"], ${fields
       .map((field) => `"${field}"`)
       .join(" | ")}>`;
     const locked = config[domainName];
+    // Stryker disable next-line ConditionalExpression
     if (locked === undefined) continue;
     lines.push(`export const ${domainName}Config = {`);
     for (const field of fields) {

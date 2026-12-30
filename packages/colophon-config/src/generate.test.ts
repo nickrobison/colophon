@@ -24,6 +24,18 @@ describe("generateBuildConfig", () => {
     expect(() => generateBuildConfig({ bogus: {} }, domains)).toThrow(/Unknown domain "bogus"/);
   });
 
+  it("throws when a build field value fails the build schema but passes the domain schema", () => {
+    const looseDomain = defineConfigDomain({
+      name: "table",
+      schema: z.object({ density: z.string().optional() }),
+      build: { density: z.enum(["a", "b"]) },
+    });
+    const looseDomains: Record<keyof CphConfigRegistry, CphConfigDomain> = { table: looseDomain };
+    expect(() => generateBuildConfig({ table: { density: "c" } }, looseDomains)).toThrow(
+      /table: density/,
+    );
+  });
+
   it("throws on unknown field", () => {
     expect(() => generateBuildConfig({ table: { bogus: 1 } }, domains)).toThrow(
       /Unknown field "bogus" for domain "table"/,
@@ -142,5 +154,75 @@ export const tableConfig = {
 } as const satisfies Pick<CphResolvedConfig["table"], "density">;
 `,
     );
+  });
+});
+
+describe("generateBuildConfig locked value validation", () => {
+  it("throws with domain and path when a locked build value has the wrong type", () => {
+    expect(() => generateBuildConfig({ table: { density: 5 } }, domains)).toThrow(/table: density/);
+  });
+});
+
+describe("generateBuildConfig domain schema base", () => {
+  it("throws when the domain schema produces a non-record from its defaults", () => {
+    const nonRecordDomains = {
+      table: {
+        name: "table",
+        schema: z.object({}).transform(() => "not a record"),
+        build: { density: z.enum(["compact", "comfortable"]) },
+      },
+    } as unknown as Record<string, CphConfigDomain>;
+    expect(() => generateBuildConfig({ table: { density: "compact" } }, nonRecordDomains)).toThrow(
+      /Domain "table" schema must produce a record/,
+    );
+  });
+});
+
+describe("generateBuildConfigModuleText domain ordering and fields", () => {
+  it("orders domain modules by locale comparison, not default sort", () => {
+    const bDomain = {
+      name: "B",
+      schema: z.object({ density: z.enum(["a", "b"]).default("a") }),
+      build: { density: z.enum(["a", "b"]) },
+    } as unknown as CphConfigDomain;
+    const aDomain = {
+      name: "a",
+      schema: z.object({ density: z.enum(["a", "b"]).default("a") }),
+      build: { density: z.enum(["a", "b"]) },
+    } as unknown as CphConfigDomain;
+    const sortDomains: Record<string, CphConfigDomain> = { B: bDomain, a: aDomain };
+    const text = generateBuildConfigModuleText(
+      { B: { density: "a" }, a: { density: "a" } },
+      sortDomains,
+    );
+    expect(text.indexOf("export const aConfig")).toBeLessThan(text.indexOf("export const BConfig"));
+  });
+
+  it('joins multiple locked field names with " | " in the satisfies type', () => {
+    const multiDomain = {
+      name: "table",
+      schema: z.object({
+        density: z.enum(["compact", "comfortable"]).default("compact"),
+        theme: z.string().optional(),
+      }),
+      build: { density: z.enum(["compact", "comfortable"]), theme: z.string() },
+    } as unknown as CphConfigDomain;
+    const multiDomains: Record<string, CphConfigDomain> = { table: multiDomain };
+    const text = generateBuildConfigModuleText(
+      { table: { density: "compact", theme: "dark" } },
+      multiDomains,
+    );
+    expect(text).toContain('"density" | "theme"');
+  });
+
+  it("renders a null literal for a locked field whose value is undefined", () => {
+    const anyDomain = {
+      name: "table",
+      schema: z.object({ value: z.any().optional() }),
+      build: { value: z.any() },
+    } as unknown as CphConfigDomain;
+    const anyDomains: Record<string, CphConfigDomain> = { table: anyDomain };
+    const text = generateBuildConfigModuleText({ table: { value: undefined } }, anyDomains);
+    expect(text).toContain("value: null,");
   });
 });

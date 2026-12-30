@@ -1,8 +1,9 @@
+import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { colophonBuildConfigPlugin, regenerateBuildConfig } from "./vite";
 
@@ -110,5 +111,110 @@ describe("colophonBuildConfigPlugin", () => {
         descriptorModules: [fixturePath, path.join(dir, "dup1.ts"), path.join(dir, "dup2.ts")],
       }),
     ).rejects.toThrow(/Duplicate domain "build"/);
+  });
+});
+
+describe("colophonBuildConfigPlugin watcher", () => {
+  const dirs: string[] = [];
+
+  afterEach(async () => {
+    await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  });
+
+  async function setup() {
+    const dir = await mkdtemp(path.join(tmpdir(), "colophon-vite-watcher-"));
+    dirs.push(dir);
+    const configFile = path.join(dir, "colophon.config.json");
+    await writeFile(configFile, JSON.stringify({ build: { density: "b" } }));
+    const outputDir = path.join(dir, "out");
+    return { configFile, outputDir };
+  }
+
+  function installPlugin(options: {
+    configFile: string;
+    outputDir: string;
+    descriptorModules?: readonly string[];
+  }) {
+    const plugin = colophonBuildConfigPlugin(options);
+    const server = { watcher: { on: vi.fn(), add: vi.fn() } };
+    (plugin as unknown as { configureServer: (server: unknown) => void }).configureServer(server);
+    const onChange = server.watcher.on.mock.calls[0]?.[1] as (file: string) => Promise<void>;
+    return { plugin, server, onChange: onChange as (file: string) => Promise<void> };
+  }
+
+  it("registers the change listener and watches descriptor modules", async () => {
+    const { configFile, outputDir } = await setup();
+    const { server } = installPlugin({
+      configFile,
+      outputDir,
+      descriptorModules: [fixturePath],
+    });
+    expect(server.watcher.on).toHaveBeenCalledWith("change", expect.any(Function));
+    expect(server.watcher.add).toHaveBeenCalledWith(fixturePath);
+  });
+
+  it("regenerates when the config file changes", async () => {
+    const { configFile, outputDir } = await setup();
+    const { onChange } = installPlugin({
+      configFile,
+      outputDir,
+      descriptorModules: [fixturePath],
+    });
+    await onChange(configFile);
+    const text = await readFile(path.join(outputDir, "colophon.build.config.ts"), "utf8");
+    expect(text).toContain("export const buildConfig = {");
+  });
+
+  it("regenerates when a descriptor module changes", async () => {
+    const { configFile, outputDir } = await setup();
+    const { onChange } = installPlugin({
+      configFile,
+      outputDir,
+      descriptorModules: [fixturePath],
+    });
+    await onChange(fixturePath);
+    const text = await readFile(path.join(outputDir, "colophon.build.config.ts"), "utf8");
+    expect(text).toContain("export const buildConfig = {");
+  });
+
+  it("does not regenerate for an unrelated file", async () => {
+    const { configFile, outputDir } = await setup();
+    const { onChange } = installPlugin({
+      configFile,
+      outputDir,
+      descriptorModules: [fixturePath],
+    });
+    await onChange(path.join(tmpdir(), "other.ts"));
+    expect(existsSync(path.join(outputDir, "colophon.build.config.ts"))).toBe(false);
+  });
+
+  it("does not throw for unrelated files when no descriptor modules are configured", async () => {
+    const { configFile, outputDir } = await setup();
+    const { onChange, server } = installPlugin({ configFile, outputDir });
+    await expect(onChange(path.join(tmpdir(), "other.ts"))).resolves.toBeUndefined();
+    expect(server.watcher.add).not.toHaveBeenCalled();
+  });
+
+  it("reports regeneration failures through plugin.error", async () => {
+    const { configFile, outputDir } = await setup();
+    await writeFile(configFile, "not json");
+    const plugin = colophonBuildConfigPlugin({
+      configFile,
+      outputDir,
+      descriptorModules: [fixturePath],
+    });
+    const error = vi.fn();
+    (plugin as unknown as { error: unknown }).error = error;
+    const server = { watcher: { on: vi.fn(), add: vi.fn() } };
+    (plugin as unknown as { configureServer: (server: unknown) => void }).configureServer(server);
+    const onChange = server.watcher.on.mock.calls[0]?.[1] as (file: string) => Promise<void>;
+    await onChange(configFile);
+    expect(error).toHaveBeenCalled();
+  });
+});
+
+describe("colophonBuildConfigPlugin metadata", () => {
+  it("has the expected name", () => {
+    expect(colophonBuildConfigPlugin({}).name).toBe("colophon-build-config");
   });
 });

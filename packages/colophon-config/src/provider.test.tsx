@@ -1,4 +1,5 @@
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act } from "react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -235,7 +236,10 @@ describe("storage behaviors", () => {
     );
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.getByTestId("pref-density")).toHaveTextContent("none");
-    expect(warn).toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      'Invalid stored preference for domain "table":',
+      expect.stringContaining("table: density"),
+    );
     warn.mockRestore();
   });
 
@@ -337,6 +341,23 @@ describe("storage failures", () => {
     );
     consoleError.mockRestore();
   });
+
+  it("writes preferences after a rejected storage read once a preference is set", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const storage: CphPreferenceStorage = {
+      read: () => Promise.reject(new Error("read failed")),
+      write: vi.fn(async () => {}),
+    };
+    render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <PreferenceProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.click(screen.getByRole("button", { name: "set" }));
+    expect(storage.write).toHaveBeenCalledWith({ table: { density: "compact" } });
+    consoleError.mockRestore();
+  });
 });
 
 describe("setPreference domain without preferences", () => {
@@ -352,5 +373,336 @@ describe("setPreference domain without preferences", () => {
     expect(() => result.current.setPreference("table", {})).toThrow(
       /Domain "table" declares no preferences/,
     );
+  });
+
+  it("uses the current domains when setPreference is called", () => {
+    const noPrefTableDomain = defineConfigDomain({ name: "table", schema: z.object({}) });
+    const noPrefDomains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      table: noPrefTableDomain,
+    };
+    let setPreference: ((domain: "table", value: unknown) => void) | undefined;
+    function Probe() {
+      const { setPreference: api } = useCphPreferences();
+      setPreference = api as unknown as (domain: "table", value: unknown) => void;
+      return null;
+    }
+    const view = render(
+      <CphConfigProvider domains={domains}>
+        <Probe />
+      </CphConfigProvider>,
+    );
+    view.rerender(
+      <CphConfigProvider domains={noPrefDomains}>
+        <Probe />
+      </CphConfigProvider>,
+    );
+    expect(() => setPreference?.("table", undefined)).toThrow(
+      /Domain "table" declares no preferences/,
+    );
+  });
+});
+
+describe("CphConfigOverride updates", () => {
+  it("recomputes the scoped override when the override value changes", () => {
+    const { rerender } = render(
+      <CphConfigProvider domains={domains}>
+        <CphConfigOverride domain="table" value={{ density: "compact" }}>
+          <ConfigProbe />
+        </CphConfigOverride>
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("density")).toHaveTextContent("compact");
+    rerender(
+      <CphConfigProvider domains={domains}>
+        <CphConfigOverride domain="table" value={{ density: "comfortable" }}>
+          <ConfigProbe />
+        </CphConfigOverride>
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("density")).toHaveTextContent("comfortable");
+  });
+});
+
+describe("CphConfigOverride outside a provider", () => {
+  it("does not warn in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <CphConfigOverride domain="table" value={{ density: "compact" }}>
+        <div />
+      </CphConfigOverride>,
+    );
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("provider persistence gating", () => {
+  it("does not write preferences before the storage read resolves", async () => {
+    const storage: CphPreferenceStorage = {
+      read: () => new Promise<Record<string, unknown>>(() => {}),
+      write: vi.fn(async () => {}),
+    };
+    render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(storage.write).not.toHaveBeenCalled();
+  });
+
+  it("ignores stored values from a replaced storage", async () => {
+    let resolveA!: (values: Record<string, unknown>) => void;
+    const storageA: CphPreferenceStorage = {
+      read: () =>
+        new Promise<Record<string, unknown>>((resolve) => {
+          resolveA = resolve;
+        }),
+      write: vi.fn(async () => {}),
+    };
+    const storageB: CphPreferenceStorage = {
+      read: async () => ({}),
+      write: vi.fn(async () => {}),
+    };
+    const view = render(
+      <CphConfigProvider domains={domains} storage={storageA}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    view.rerender(
+      <CphConfigProvider domains={domains} storage={storageB}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    resolveA({ table: { density: "compact" } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("density")).toHaveTextContent("comfortable");
+  });
+
+  it("hydrates after a non-object storage read so later writes persist", async () => {
+    const storage: CphPreferenceStorage = {
+      read: async () => null as unknown as Record<string, unknown>,
+      write: vi.fn(async () => {}),
+    };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <PreferenceProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(warn).toHaveBeenCalledWith(
+      "Stored preferences must be a JSON object; ignoring stored values.",
+    );
+    expect(screen.getByTestId("pref-density")).toHaveTextContent("none");
+    fireEvent.click(screen.getByRole("button", { name: "set" }));
+    expect(screen.getByTestId("pref-density")).toHaveTextContent("compact");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(storage.write).toHaveBeenCalledWith({ table: { density: "compact" } });
+    warn.mockRestore();
+  });
+
+  it("skips stored values that are not objects for domains with preferences", async () => {
+    const storage: CphPreferenceStorage = {
+      read: async () => ({ table: "oops" }),
+      write: vi.fn(async () => {}),
+    };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(warn).not.toHaveBeenCalled();
+    expect(screen.getByTestId("density")).toHaveTextContent("comfortable");
+    warn.mockRestore();
+  });
+
+  it("ignores stored values for domains without a preferences schema", async () => {
+    const noPrefTableDomain = defineConfigDomain({ name: "table", schema: z.object({}) });
+    const noPrefDomains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+      table: noPrefTableDomain,
+    };
+    const storage: CphPreferenceStorage = {
+      read: async () => ({ table: { density: "compact" } }),
+      write: vi.fn(async () => {}),
+    };
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <CphConfigProvider domains={noPrefDomains} storage={storage}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(consoleError).not.toHaveBeenCalledWith(
+      "Failed to read stored preferences.",
+      expect.any(Error),
+    );
+    expect(screen.getByTestId("density")).toHaveTextContent("none");
+    consoleError.mockRestore();
+  });
+
+  it("rehydrates when the storage prop changes", async () => {
+    const storageA: CphPreferenceStorage = {
+      read: async () => ({}),
+      write: vi.fn(async () => {}),
+    };
+    const storageB: CphPreferenceStorage = {
+      read: async () => ({ table: { density: "compact" } }),
+      write: vi.fn(async () => {}),
+    };
+    const view = render(
+      <CphConfigProvider domains={domains} storage={storageA}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    view.rerender(
+      <CphConfigProvider domains={domains} storage={storageB}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("density")).toHaveTextContent("compact");
+  });
+
+  it("recomputes the resolved config when the config prop changes", () => {
+    const view = render(
+      <CphConfigProvider domains={domains} config={{ table: { density: "compact" } }}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("density")).toHaveTextContent("compact");
+    view.rerender(
+      <CphConfigProvider domains={domains} config={{ table: { density: "comfortable" } }}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("density")).toHaveTextContent("comfortable");
+  });
+
+  it("does not persist after the storage prop is removed", async () => {
+    const storage: CphPreferenceStorage = {
+      read: async () => ({ table: { density: "compact" } }),
+      write: vi.fn(async () => {}),
+    };
+    const view = render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(storage.write).toHaveBeenCalledWith({ table: { density: "compact" } });
+    view.rerender(
+      <CphConfigProvider domains={domains}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    expect(screen.getByTestId("density")).toHaveTextContent("compact");
+  });
+
+  it("logs when persisting preferences fails", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const storage: CphPreferenceStorage = {
+      read: async () => ({}),
+      write: () => Promise.reject(new Error("write failed")),
+    };
+    render(
+      <CphConfigProvider domains={domains} storage={storage}>
+        <ConfigProbe />
+      </CphConfigProvider>,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(consoleError).toHaveBeenCalledWith("Failed to write preferences.", expect.any(Error));
+    consoleError.mockRestore();
+  });
+});
+
+describe("preference freezing", () => {
+  const nestedPrefsDomain = defineConfigDomain({
+    name: "table",
+    schema: z.object({
+      layout: z
+        .object({ density: z.enum(["compact", "comfortable"]).default("compact") })
+        .default({ density: "compact" }),
+    }),
+    preferences: z.object({
+      layout: z.object({ density: z.enum(["compact", "comfortable"]).optional() }),
+    }),
+  });
+  const nestedPrefsDomains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
+    table: nestedPrefsDomain,
+  };
+
+  it("freezes preference values set via setPreference", () => {
+    const { result } = renderHook(() => useCphPreferences(), {
+      wrapper: ConfigProviderWrapper,
+    });
+    act(() => {
+      result.current.setPreference("table", { density: "compact" });
+    });
+    expect(Object.isFrozen(result.current.current.table)).toBe(true);
+  });
+
+  it("deep-freezes nested preference values set via setPreference", () => {
+    const { result } = renderHook(() => useCphPreferences(), {
+      wrapper: ({ children }: { children?: ReactNode }) => (
+        <CphConfigProvider domains={nestedPrefsDomains}>{children}</CphConfigProvider>
+      ),
+    });
+    act(() => {
+      result.current.setPreference("table", { layout: { density: "compact" } } as never);
+    });
+    const tableValue = result.current.current.table as unknown as {
+      layout: { density: string };
+    };
+    expect(tableValue.layout).toBeDefined();
+    expect(Object.isFrozen(tableValue.layout)).toBe(true);
+  });
+
+  it("freezes hydrated preference values", async () => {
+    const storage: CphPreferenceStorage = {
+      read: async () => ({ table: { density: "compact" } }),
+      write: vi.fn(async () => {}),
+    };
+    const wrapper = ({ children }: { children?: ReactNode }) => (
+      <CphConfigProvider domains={domains} storage={storage}>
+        {children}
+      </CphConfigProvider>
+    );
+    const { result } = renderHook(() => useCphPreferences(), { wrapper });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(Object.isFrozen(result.current.current.table)).toBe(true);
+  });
+
+  it("deep-freezes hydrated nested preference values", async () => {
+    const storage: CphPreferenceStorage = {
+      read: async () => ({ table: { layout: { density: "compact" } } }),
+      write: vi.fn(async () => {}),
+    };
+    const wrapper = ({ children }: { children?: ReactNode }) => (
+      <CphConfigProvider domains={nestedPrefsDomains} storage={storage}>
+        {children}
+      </CphConfigProvider>
+    );
+    const { result } = renderHook(() => useCphPreferences(), { wrapper });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    const tableValue = result.current.current.table as unknown as {
+      layout: { density: string };
+    };
+    expect(tableValue.layout).toBeDefined();
+    expect(Object.isFrozen(tableValue.layout)).toBe(true);
   });
 });

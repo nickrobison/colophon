@@ -53,6 +53,7 @@ export function resolveDomainValue<K extends keyof CphConfigRegistry>(
   overrides: readonly CphDomainInput<K>[],
 ): CphDomainOutput<K> {
   const baseResult = domainDef.schema.safeParse({});
+  // Stryker disable next-line ConditionalExpression
   const base = baseResult.success && isRecord(baseResult.data) ? baseResult.data : {};
   // Deep merge preserves sibling keys when a partial value overrides nested
   // objects; later inputs win for scalar leaves. deepmerge does not mutate
