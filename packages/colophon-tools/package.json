@@ -21,13 +21,19 @@
       "import": "./config/playwright.base.ts"
     },
     "./config/stryker.config": {
-      "import": "./config/stryker.config.mjs"
+      "types": "./config/stryker.config.ts",
+      "import": "./config/stryker.config.ts"
     },
     "./playwright/css": {
       "types": "./playwright/css.ts",
       "import": "./playwright/css.ts"
     },
     "./package.json": "./package.json"
+  },
+  "scripts": {
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --deny-warnings"
   },
   "devDependencies": {
     "@storybook/addon-vitest": "catalog:",
