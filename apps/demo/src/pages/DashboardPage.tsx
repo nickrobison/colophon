@@ -1,3 +1,5 @@
+/** @packageDocumentation Legacy unrouted demo dashboard reference page. */
+
 import {
   CphAppShell,
   CphBadge,

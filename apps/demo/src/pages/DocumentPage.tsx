@@ -1,4 +1,4 @@
-/** @packageDocumentation Demo document studio page matching the Figma document specimen. */
+/** @packageDocumentation Legacy unrouted demo document studio page matching the Figma document specimen. */
 
 import { CphButton, CphMasthead } from "@nickrobison/colophon";
 import {

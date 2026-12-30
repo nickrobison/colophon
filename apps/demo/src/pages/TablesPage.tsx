@@ -1,4 +1,4 @@
-/** @packageDocumentation Demo table page. */
+/** @packageDocumentation Legacy unrouted demo table page. */
 
 import { CphAppShell } from "@nickrobison/colophon";
 import {

@@ -9,9 +9,7 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --coverage",
-    "test:e2e": "playwright test",
-    "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@nickrobison/colophon": "workspace:*",
@@ -27,15 +25,13 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@embedpdf/react": "catalog:",
     "@nickrobison/colophon-tools": "workspace:*",
     "@playwright/test": "catalog:",
-    "@storybook/addon-a11y": "catalog:",
-    "@storybook/addon-docs": "catalog:",
-    "@storybook/react": "catalog:",
-    "@storybook/react-vite": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -43,7 +39,6 @@
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "catalog:",
     "playwright": "catalog:",
-    "storybook": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
