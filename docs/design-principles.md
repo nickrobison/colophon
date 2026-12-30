@@ -64,6 +64,19 @@ Semantic status tokens are separate from decorative palette tokens:
   charts, intensity ramps, and non-status accents. Never use raw sage for
   status meaning.
 
+Figma palette alignment:
+
+- Base surfaces, ink, lines, accent, error, and decorative sage values follow
+  the Figma palette. `--cph-orange` stays the exact Figma terracotta for
+  accents, icons, focus rings, and lines.
+- Text on an orange surface uses `--cph-orange-fill` and `--cph-on-accent`
+  (`--cph-white` also tracks the inverse surface per theme). `--cph-orange-fill`
+  keeps the Figma orange hue but is shaded just enough to hold 4.5:1 with
+  on-accent text in both themes; `--cph-orange-dark` is the hover/pressed fill.
+- Muted metadata (`--cph-ink-faint`) and dark-theme sidebar metadata are
+  intentionally darker/lighter than the raw Figma values so normal-size text
+  clears 4.5:1 on paper, raised paper, and graphite.
+
 Error/urgent red rules:
 
 - A separate red, not a deeper orange — two oranges are hard to tell apart,

@@ -136,6 +136,41 @@ test.describe("Core style contracts", () => {
     await expectStyle(alert, "border-left-color", "rgb(31, 107, 69)");
   });
 
+  test("orange fills use accessible Figma-hue terracotta", async ({ page }) => {
+    await page.goto(STORY("colophon-button--primary"));
+    const button = page.getByRole("button", { name: "New inquiry" });
+    await expectStyle(button, "background-color", "rgb(197, 79, 32)");
+    await expectStyle(button, "color", "rgb(255, 253, 250)");
+    await button.hover();
+    await expectStyle(button, "background-color", "rgb(165, 61, 24)");
+
+    await page.goto(STORY("colophon-insightpanel--default"));
+    const insight = page.getByRole("complementary", { name: "Insight panel" });
+    await expectStyle(insight, "background-color", "rgb(197, 79, 32)");
+    await expectStyle(insight, "color", "rgb(255, 253, 250)");
+
+    await page.locator(".cph-root").evaluate((root) => {
+      root.setAttribute("data-theme", "dark");
+    });
+    await expectStyle(insight, "background-color", "rgb(234, 110, 54)");
+    await expectStyle(insight, "color", "rgb(44, 42, 37)");
+
+    await page.goto(STORY("colophon-navigation-sidebar--default"));
+    const avatar = page.locator(".cph-profile__avatar").first();
+    await expectStyle(avatar, "background-color", "rgb(197, 79, 32)");
+    await expectStyle(avatar, "color", "rgb(255, 253, 250)");
+
+    await page.goto(STORY("colophon-button--primary"));
+    const darkButton = page.getByRole("button", { name: "New inquiry" });
+    await page.locator(".cph-root").evaluate((root) => {
+      root.setAttribute("data-theme", "dark");
+    });
+    await expectStyle(darkButton, "background-color", "rgb(234, 110, 54)");
+    await expectStyle(darkButton, "color", "rgb(44, 42, 37)");
+    await darkButton.hover();
+    await expectStyle(darkButton, "background-color", "rgb(240, 120, 69)");
+  });
+
   test("badge and alert recipes keep their component-layer styling", async ({ page }) => {
     await page.goto(STORY("colophon-badge--neutral"));
     const badge = page.locator(".cph-badge").first();

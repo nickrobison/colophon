@@ -52,6 +52,19 @@ test.describe("Forms style contracts", () => {
     await expectStyleChanged(checked, uncheckedStyles);
   });
 
+  test("submit uses the accessible orange fill in both themes", async ({ page }) => {
+    await page.goto(STORY("colophon-forms-cphformactions--clean"));
+    const submit = page.locator(".cph-form__submit").first();
+    await expectStyle(submit, "background-color", "rgb(197, 79, 32)");
+    await expectStyle(submit, "color", "rgb(255, 253, 250)");
+
+    await page.locator(".cph-root").evaluate((root) => {
+      root.setAttribute("data-theme", "dark");
+    });
+    await expectStyle(submit, "background-color", "rgb(234, 110, 54)");
+    await expectStyle(submit, "color", "rgb(44, 42, 37)");
+  });
+
   test("saved indicator and completed step use the success role", async ({ page }) => {
     await page.goto(STORY("colophon-forms-cphsaveindicator--saved"));
     const saved = page.locator(".cph-save-indicator").first();

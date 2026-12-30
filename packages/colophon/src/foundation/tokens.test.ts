@@ -48,6 +48,11 @@ function tokenSet(block: string) {
   return {
     paper: tokenHex(block, "cph-paper"),
     paperRaised: tokenHex(block, "cph-paper-raised"),
+    white: tokenHex(block, "cph-white"),
+    onAccent: tokenHex(block, "cph-on-accent"),
+    orange: tokenHex(block, "cph-orange"),
+    orangeDark: tokenHex(block, "cph-orange-dark"),
+    orangeFill: tokenHex(block, "cph-orange-fill"),
     success: tokenHex(block, "cph-success"),
     successSoft: tokenHex(block, "cph-success-soft"),
     successBorder: tokenHex(block, "cph-success-border"),
@@ -148,10 +153,10 @@ describe("design tokens as Tailwind utilities", () => {
     const light = tokenSet(lightTokenBlock);
     const dark = tokenSet(darkTokenBlock);
 
-    // Decorative sage keeps its original muted values.
-    expect(light.sage).toBe("#4d6656");
+    // Decorative sage matches the Figma palette and stays separate from success.
+    expect(light.sage).toBe("#546e5e");
     expect(light.sageSoft).toBe("#dfe7df");
-    expect(dark.sage).toBe("#78a184");
+    expect(dark.sage).toBe("#6b9178");
     expect(dark.sageSoft).toBe("#1a2d21");
 
     // Status success is its own vivid, dark-tuned role.
@@ -214,9 +219,42 @@ describe("design tokens as Tailwind utilities", () => {
     expect(css).toMatch(/\.bg-cph-done-soft\s*{\s*background-color: var\(--cph-success-soft\);/);
   });
 
+  it("keeps Figma orange accents with an accessible filled-surface companion", () => {
+    const light = tokenSet(lightTokenBlock);
+    const dark = tokenSet(darkTokenBlock);
+
+    // The base accent tokens stay exact Figma values.
+    expect(light.orange).toBe("#d85b2a");
+    expect(light.orangeDark).toBe("#a53d18");
+    expect(dark.orange).toBe("#e0662f");
+    expect(dark.orangeDark).toBe("#f07845");
+    expect(light.orangeFill).not.toBe(light.orange);
+    expect(dark.orangeFill).not.toBe(dark.orange);
+    expect(dark.white).toBe(dark.onAccent);
+
+    for (const [theme, values] of [
+      ["light", light],
+      ["dark", dark],
+    ] as const) {
+      expect(
+        contrast(values.onAccent, values.orangeFill),
+        `${theme} on-accent on orange fill`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(values.white, values.orangeFill),
+        `${theme} white on orange fill`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(values.onAccent, values.orangeDark),
+        `${theme} on-accent on orange hover`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("exposes semantic accent, surface, and sidebar tokens", async () => {
     const css = await buildUtilities([
       "bg-cph-accent-whisper",
+      "bg-cph-accent-fill",
       "text-cph-accent-deep",
       "bg-cph-graphite",
       "text-cph-sidebar-fg",
@@ -227,6 +265,7 @@ describe("design tokens as Tailwind utilities", () => {
     expect(css).toMatch(
       /\.bg-cph-accent-whisper\s*{\s*background-color: var\(--cph-orange-whisper\);/,
     );
+    expect(css).toMatch(/\.bg-cph-accent-fill\s*{\s*background-color: var\(--cph-orange-fill\);/);
     expect(css).toMatch(/\.text-cph-accent-deep\s*{\s*color: var\(--cph-orange-deep\);/);
     expect(css).toMatch(/\.bg-cph-graphite\s*{\s*background-color: var\(--cph-graphite\);/);
     expect(css).toMatch(/\.text-cph-sidebar-fg\s*{\s*color: var\(--cph-sidebar-fg\);/);

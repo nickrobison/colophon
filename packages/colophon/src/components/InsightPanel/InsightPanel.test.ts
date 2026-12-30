@@ -1,4 +1,4 @@
-// contrast guard: #fffdfa on #d85b2a (spec §5/§7)
+// contrast guard: on-accent text on orange fill (spec §5/§7)
 import { describe, expect, it } from "vitest";
 function channel(hex: string, i: number): number {
   const v = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -15,7 +15,8 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 describe("insight contrast", () => {
-  it("white on orange meets large-text contrast", () => {
-    expect(contrast("#fffdfa", "#d85b2a")).toBeGreaterThanOrEqual(3.0);
+  it("meets AA text contrast in light and dark themes", () => {
+    expect(contrast("#fffdfa", "#c54f20")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#2c2a25", "#ea6e36")).toBeGreaterThanOrEqual(4.5);
   });
 });

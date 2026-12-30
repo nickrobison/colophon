@@ -509,14 +509,14 @@
   }
 
   .cph-form__submit {
-    background: var(--cph-orange-dark);
-    border: 1px solid var(--cph-orange-dark);
-    color: var(--cph-paper-raised);
+    background: var(--cph-orange-fill);
+    border: 1px solid var(--cph-orange-fill);
+    color: var(--cph-white);
   }
 
   .cph-form__submit:hover:not([data-disabled]) {
-    background: color-mix(in srgb, var(--cph-orange-dark) 88%, var(--cph-ink));
-    border-color: color-mix(in srgb, var(--cph-orange-dark) 88%, var(--cph-ink));
+    background: var(--cph-orange-dark);
+    border-color: var(--cph-orange-dark);
   }
 
   .cph-form__submit:focus-visible,
