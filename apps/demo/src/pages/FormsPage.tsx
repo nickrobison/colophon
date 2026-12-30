@@ -1,4 +1,4 @@
-/** @packageDocumentation Demo forms page matching the Figma forms specimen. */
+/** @packageDocumentation Legacy unrouted demo forms page matching the Figma forms specimen. */
 
 import {
   CphDensityToggle,

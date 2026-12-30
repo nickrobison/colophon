@@ -36,7 +36,6 @@ Explore the components in Storybook:
 
 ```sh
 pnpm storybook         # component library stories (port 6006)
-pnpm storybook:demo    # demo app stories (port 6007)
 pnpm demo              # run the demo app
 ```
 
