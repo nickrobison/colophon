@@ -1170,16 +1170,29 @@
       border-top: 0;
     }
     .cph-topbar {
+      min-width: 0;
+      overflow-x: clip;
       gap: var(--cph-space-3);
       padding-inline: var(--cph-space-4);
     }
     .cph-topbar__actions {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: var(--cph-space-1);
+      scrollbar-width: none;
+    }
+    .cph-topbar__actions::-webkit-scrollbar {
+      display: none;
+    }
+    .cph-topbar__actions > * {
       flex: 0 0 auto;
     }
     .cph-search {
-      flex: 1 1 0;
+      flex: 1 1 8rem;
       max-width: none;
-      min-width: 0;
+      min-width: 4rem;
     }
     .cph-search__clear {
       display: none;

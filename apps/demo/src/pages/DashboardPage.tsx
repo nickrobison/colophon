@@ -493,20 +493,34 @@ export function DashboardPage() {
           <CphSyncStatus className="max-[820px]:hidden" tone="positive">
             Index synced 4m ago
           </CphSyncStatus>
-          <CphDensityToggle />
+          <div className="max-[820px]:hidden">
+            <CphDensityToggle />
+          </div>
           <CphThemeToggle />
           <CphNotificationCenter>
             <NotificationLab mode={notificationMode} onModeChange={setNotificationMode} />
           </CphNotificationCenter>
-          <CphButton variant="secondary" onPress={() => navigateToNavItem("forms")}>
+          <CphButton
+            className="max-[820px]:hidden"
+            variant="secondary"
+            onPress={() => navigateToNavItem("forms")}
+          >
             <CphIcon name="book" size={16} />
             <span>Form system</span>
           </CphButton>
-          <CphButton variant="secondary" onPress={() => navigateToNavItem("tables")}>
+          <CphButton
+            className="max-[820px]:hidden"
+            variant="secondary"
+            onPress={() => navigateToNavItem("tables")}
+          >
             <CphIcon name="list" size={16} />
             <span>Data tables</span>
           </CphButton>
-          <CphButton variant="secondary" onPress={() => navigateToNavItem("document")}>
+          <CphButton
+            className="max-[820px]:hidden"
+            variant="secondary"
+            onPress={() => navigateToNavItem("document")}
+          >
             <CphIcon name="book" size={16} />
             <span>Document studio</span>
           </CphButton>

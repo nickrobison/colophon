@@ -21,4 +21,22 @@ export const Default: S = {
     />
   ),
 };
+export const OverflowActions: S = {
+  render: () => (
+    <CphTopBar
+      leading={<CphSearch />}
+      actions={
+        <>
+          <CphDensityToggle />
+          <CphThemeToggle />
+          <CphButton variant="secondary">Forms</CphButton>
+          <CphButton variant="secondary">Tables</CphButton>
+          <CphButton variant="secondary">Document</CphButton>
+          <CphButton variant="primary">New inquiry</CphButton>
+        </>
+      }
+    />
+  ),
+};
+
 export const Bare: S = { render: () => <CphTopBar leading={<span>Title</span>} /> };
