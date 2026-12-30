@@ -27,6 +27,7 @@
       "import": "./src/index.ts"
     },
     "./foundation.css": "./src/foundation/tokens.css",
+    "./theme.css": "./src/foundation/theme.css",
     "./components.css": "./src/components.css",
     "./package.json": "./package.json"
   },

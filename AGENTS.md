@@ -72,6 +72,10 @@ new package under either directory is picked up automatically.
 - Preserve accessible names, keyboard behavior, and focus and error states.
   Add or update tests for changed behavior, including relevant interaction
   states.
+- Package CSS entrypoints declare canonical layer order before any component
+  layer. Component packages compile Tailwind utilities independently against
+  `@nickrobison/colophon/theme.css` and scan only their own `src` via `@source`;
+  computed-style helpers live in `@nickrobison/colophon-tools/playwright/css`.
 - Keep dependencies and public API changes to a minimum. Do not update the
   lockfile unless dependencies actually change.
 - Format with the repository's Oxfmt configuration (100-column print width,
@@ -151,6 +155,7 @@ These paths are tooling-generated and should never be committed or formatted:
 - `.opencode/` — OpenCode agent config
 - `logs/` — agent session logs
 - `opencode.json` — generated tooling config
+- `**/.storybook/storybook.lock` — Storybook build lock files
 
 `oxfmt` (`format:check`) is configured via `ignorePatterns` in
 `.oxfmtrc.json` to skip generated paths, so the quality gate does not fail on

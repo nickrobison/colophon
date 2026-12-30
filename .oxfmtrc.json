@@ -20,6 +20,7 @@
     "dist/",
     "coverage/",
     "storybook-static/",
+    "**/.storybook/storybook.lock",
     "test-results/",
     "playwright-report/"
   ]

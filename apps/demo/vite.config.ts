@@ -26,6 +26,10 @@ export default defineConfig(({ command }) => ({
         replacement: path.join(pkg, "src/foundation/tokens.css"),
       },
       {
+        find: "@nickrobison/colophon/theme.css",
+        replacement: path.join(pkg, "src/foundation/theme.css"),
+      },
+      {
         find: "@nickrobison/colophon/components.css",
         replacement: path.join(pkg, "src/components.css"),
       },

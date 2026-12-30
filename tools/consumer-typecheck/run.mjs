@@ -26,7 +26,11 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { findCascadeOrderErrors, findPackedFeatureErrors } from "./css.mjs";
+import {
+  findCascadeOrderErrors,
+  findPackedFeatureErrors,
+  findUncompiledTailwindDirectiveErrors,
+} from "./css.mjs";
 import { publishablePackages } from "./packages.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -156,7 +160,11 @@ try {
       throw new Error(`Vite did not emit a CSS asset for ${order} import order`);
     }
     const css = readFileSync(join(assetsDir, cssFile), "utf8");
-    const cssErrors = [...findCascadeOrderErrors(css), ...findPackedFeatureErrors(css)];
+    const cssErrors = [
+      ...findCascadeOrderErrors(css),
+      ...findPackedFeatureErrors(css),
+      ...findUncompiledTailwindDirectiveErrors(css),
+    ];
     if (cssErrors.length > 0) {
       throw new Error(
         `Packed consumer CSS failed for ${order} import order:\n${cssErrors.join("\n")}`,

@@ -20,20 +20,17 @@ test.describe("Table styles", () => {
     await page.goto(dataTableStory);
     const table = page.locator("table.cph-table");
     await expect(table).toBeVisible();
-    const lineHeight = await table.evaluate(
-      (element) => window.getComputedStyle(element).lineHeight,
-    );
-    expect(lineHeight).toBeTruthy();
+    await expectStyle(table, "line-height", "19px");
+    await expectStyle(page.locator(".cph-table-root"), "--cph-table-row-h", "44px");
+    await expectStyle(page.locator("table.cph-table tbody td").first(), "padding-top", "12px");
   });
 
   test("theme colors", async ({ page }) => {
     await page.goto(dataTableStory);
     const root = page.locator(".cph-table-root");
     await expect(root).toBeVisible();
-    const background = await root.evaluate(
-      (element) => window.getComputedStyle(element).backgroundColor,
-    );
-    expect(background).toBeTruthy();
+    await expectStyle(root, "background-color", "rgb(243, 240, 233)");
+    await expectStyle(root, "color", "rgb(35, 35, 31)");
   });
 
   test("pin styling", async ({ page }) => {
@@ -78,8 +75,12 @@ test.describe("Table styles", () => {
     await page.goto(summaryStory);
     const summary = page.locator("tfoot");
     await expect(summary).toBeVisible();
-    const font = await summary.evaluate((element) => window.getComputedStyle(element).fontFamily);
-    expect(font).toBeTruthy();
+    await expectStyle(summary, "font-family", /IBM Plex Mono/);
+    await expectStyle(summary, "font-weight", "700");
+    await expectStyle(summary, "background-color", "rgb(250, 248, 243)");
+    await expectStyle(summary, "border-top-width", "1px");
+    await expectStyle(summary, "border-top-style", "solid");
+    await expectStyle(summary, "border-top-color", "rgb(189, 181, 167)");
   });
 
   test("tabular nums", async ({ page }) => {
@@ -133,8 +134,9 @@ test.describe("Table styles", () => {
     await page.goto(emptyStory);
     const empty = page.locator("[data-cph-table='empty-message']");
     await expect(empty).toBeVisible();
-    const color = await empty.evaluate((element) => window.getComputedStyle(element).color);
-    expect(color).toBeTruthy();
+    await expectStyle(empty, "color", "rgb(99, 97, 88)");
+    await expectStyle(empty, "font-family", /Newsreader/);
+    await expectStyle(empty, "font-size", "18.4px");
   });
 
   test("skeleton pulse", async ({ page }) => {

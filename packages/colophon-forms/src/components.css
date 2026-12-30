@@ -1,5 +1,9 @@
 @layer properties, theme, base, components, utilities;
 
+@import "tailwindcss/utilities.css" source(none);
+@reference "@nickrobison/colophon/theme.css";
+@source "./**/*.{ts,tsx}";
+
 @layer components {
   /* @nickrobison/colophon-forms — form component layer.
    State comes from react-aria data attributes (data-invalid, data-focus-visible,

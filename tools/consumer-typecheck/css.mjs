@@ -36,3 +36,10 @@ export function findPackedFeatureErrors(css) {
     (feature) => `missing packed CSS feature ${feature}`,
   );
 }
+
+export function findUncompiledTailwindDirectiveErrors(css) {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...withoutComments.matchAll(/@(source|reference|import)\b/g)].map(
+    (match) => `uncompiled Tailwind directive ${match[0]}`,
+  );
+}

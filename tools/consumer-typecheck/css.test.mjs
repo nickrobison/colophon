@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { findCascadeOrderErrors, findPackedFeatureErrors } from "./css.mjs";
+import {
+  findCascadeOrderErrors,
+  findPackedFeatureErrors,
+  findUncompiledTailwindDirectiveErrors,
+} from "./css.mjs";
 
 test("findCascadeOrderErrors accepts explicit canonical declarations and canonical blocks", () => {
   assert.deepEqual(
@@ -50,4 +54,18 @@ test("findPackedFeatureErrors reports missing component, utility, and token outp
     "missing packed CSS feature .duration-cph-sm",
     "missing packed CSS feature --cph-paper:",
   ]);
+});
+
+test("findUncompiledTailwindDirectiveErrors rejects raw source/reference/import at-rules", () => {
+  assert.deepEqual(findUncompiledTailwindDirectiveErrors(".cph-badge { color: red; }"), []);
+  assert.deepEqual(
+    findUncompiledTailwindDirectiveErrors(
+      '@source "./**/*.{ts,tsx}";\n@reference "theme.css";\n@import "tailwindcss/utilities.css";',
+    ),
+    [
+      "uncompiled Tailwind directive @source",
+      "uncompiled Tailwind directive @reference",
+      "uncompiled Tailwind directive @import",
+    ],
+  );
 });
