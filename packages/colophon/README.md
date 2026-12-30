@@ -72,6 +72,7 @@ continue to apply wherever a utility is used.
 | `bg-cph-accent` / `text-cph-accent`             | `--cph-orange`         |
 | `bg-cph-accent-soft`                            | `--cph-orange-soft`    |
 | `bg-cph-accent-dark`                            | `--cph-orange-dark`    |
+| `bg-cph-accent-fill`                            | `--cph-orange-fill`    |
 | `bg-cph-success` / `text-cph-success`           | `--cph-success`        |
 | `bg-cph-success-soft`                           | `--cph-success-soft`   |
 | `border-cph-success-border`                     | `--cph-success-border` |
@@ -91,6 +92,12 @@ Status semantics: use `--cph-success*` / `cph-success*` utilities for done and
 success states. `--cph-done` utilities remain as compatibility aliases for the
 same success role. Decorative `--cph-sage` and `--cph-sage-soft` stay muted for
 charts, ramps, and non-status accents; do not use raw sage for status meaning.
+
+Orange fills: `--cph-orange` is the exact Figma terracotta for accents, icons,
+focus rings, and lines. Large orange surfaces that carry text use
+`--cph-orange-fill` (`bg-cph-accent-fill`) with `--cph-on-accent` foreground or
+`--cph-white`; hover/pressed states use `--cph-orange-dark`. This keeps the
+Figma hue while holding AA contrast in both themes.
 
 ### Font
 

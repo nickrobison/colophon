@@ -33,9 +33,13 @@
   --cph-orange-dark: #a53d18;
   --cph-orange-whisper: #ffece4;
   --cph-orange-bright: #ef8657;
-  /* Decorative sage stays muted for charts, ramps, and non-status accents.
-     Status meaning uses the separate semantic success tokens below. */
-  --cph-sage: #4d6656;
+  /* Accessible fill companion to Figma --orange for surfaces carrying text
+     (primary actions, insight panel, avatars). Same hue, shaded just enough
+     to pair with --cph-white at >= 4.5:1 in light mode. */
+  --cph-orange-fill: #c54f20;
+  /* Decorative sage restored to the Figma palette; stays muted for charts,
+     ramps, and non-status accents. Status meaning uses success tokens below. */
+  --cph-sage: #546e5e;
   --cph-sage-soft: #dfe7df;
   /* Semantic success/done: vivid green tuned for light surfaces.
      Contrast: foreground on soft/paper/raised >= 5.6:1,
@@ -54,8 +58,8 @@
   --cph-orange-deep: #8a3413;
   --cph-graphite: #30332e;
   --cph-white: #fffdfa;
-  /* Foreground and hairlines for dark accent surfaces (e.g. insight panel).
-     Fixed values: these must stay light in both themes. */
+  /* Foreground and hairlines for orange fill surfaces (e.g. insight panel).
+     Follows the inverse surface per theme so on-accent text stays accessible. */
   --cph-on-accent: #fffdfa;
   --cph-on-accent-line: rgba(255, 255, 255, 0.55);
   --cph-sidebar-text: #bdbdb4;
@@ -103,8 +107,12 @@
   --cph-orange-dark: #f07845;
   --cph-orange-whisper: #2a1608;
   --cph-orange-bright: #ef8657;
+  --cph-orange-fill: #ea6e36;
   --cph-orange-deep: var(--cph-orange);
-  --cph-sage: #78a184;
+  /* Inverse-surface on-accent text for the lighter dark-theme orange fill. */
+  --cph-on-accent: #2c2a25;
+  --cph-on-accent-line: rgba(44, 42, 37, 0.55);
+  --cph-sage: #6b9178;
   --cph-sage-soft: #1a2d21;
   /* Semantic success/done: dark-tuned green, not a reused light hex.
      Contrast: foreground on soft/paper/raised >= 7.6:1,

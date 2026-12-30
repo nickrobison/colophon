@@ -10,6 +10,14 @@ const meta: Meta<typeof CphButton> = {
 export default meta;
 type S = StoryObj<typeof CphButton>;
 export const Primary: S = { args: { variant: "primary" } };
+export const PrimaryDark: S = {
+  render: (args) => (
+    <CphProvider defaultTheme="dark">
+      <CphButton {...args} />
+    </CphProvider>
+  ),
+  args: { variant: "primary" },
+};
 export const Secondary: S = { args: { variant: "secondary" } };
 export const Text: S = { args: { variant: "text" } };
 export const Icon: S = { args: { variant: "icon", "aria-label": "Open graph explorer" } };

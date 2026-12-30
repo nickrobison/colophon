@@ -27,6 +27,7 @@ import { CphButton } from "@nickrobison/colophon";
 
 - Do NOT use native `<button>` directly; you lose press + focus + keyboard behavior.
 - Do NOT make submit the loudest element on search forms (use variant="text").
+- Do NOT use raw `--cph-orange` for filled surfaces with text; `primary` already uses the accessible `--cph-orange-fill` token.
 
 ## Must not do
 

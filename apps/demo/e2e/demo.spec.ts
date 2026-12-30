@@ -74,6 +74,25 @@ test("package utilities do not override consumer responsive utilities", async ({
   await expectStyle(probe, "display", "flex");
 });
 
+test("orange surfaces use the accessible Figma-hue terracotta fill", async ({ page }) => {
+  await page.goto("/");
+  const primary = page.getByRole("button", { name: "New inquiry" });
+  const insight = page.getByRole("complementary", { name: "Insight panel" });
+  const avatar = page.locator(".cph-profile__avatar");
+  await expectStyle(primary, "background-color", "rgb(197, 79, 32)");
+  await expectStyle(insight, "background-color", "rgb(197, 79, 32)");
+  await expectStyle(insight, "color", "rgb(255, 253, 250)");
+  await expectStyle(avatar, "background-color", "rgb(197, 79, 32)");
+
+  await page.locator(".cph-root").evaluate((root) => {
+    root.setAttribute("data-theme", "dark");
+  });
+  await expectStyle(primary, "background-color", "rgb(234, 110, 54)");
+  await expectStyle(primary, "color", "rgb(44, 42, 37)");
+  await expectStyle(insight, "background-color", "rgb(234, 110, 54)");
+  await expectStyle(insight, "color", "rgb(44, 42, 37)");
+});
+
 test("density selection is visibly styled", async ({ page }) => {
   await page.goto("/");
 
