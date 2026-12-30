@@ -33,7 +33,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "vitest run --coverage",
     "lint": "tsc --noEmit -p tsconfig.json && pnpm run typecheck:config-registry",
-    "typecheck:config-registry": "tsc --noEmit -p tests/config-registry/merged/tsconfig.json && tsc --noEmit -p tests/config-registry/core/tsconfig.json && tsc --noEmit -p tests/config-registry/forms/tsconfig.json && tsc --noEmit -p tests/config-registry/table/tsconfig.json && tsc --noEmit -p tests/config-registry/pdf/tsconfig.json"
+    "typecheck:config-registry": "tsc --noEmit -p tests/config-registry/merged/tsconfig.json && tsc --noEmit -p tests/config-registry/core/tsconfig.json && tsc --noEmit -p tests/config-registry/forms/tsconfig.json && tsc --noEmit -p tests/config-registry/table/tsconfig.json && tsc --noEmit -p tests/config-registry/pdf/tsconfig.json",
+    "stryker": "stryker run"
   },
   "dependencies": {
     "@types/node": "catalog:",

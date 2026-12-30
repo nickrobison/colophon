@@ -48,3 +48,30 @@ allowBuilds:
   unrs-resolver: true
 
 virtualStoreType: global
+
+permissions:
+  "@nickrobison/colophon":
+    skills:
+      [
+        badge,
+        button,
+        card,
+        collapsiblesidebar,
+        countbadge,
+        disclosure,
+        search,
+        sheet,
+        table,
+        tooltip,
+        uploadzone,
+      ]
+  "@nickrobison/colophon-forms":
+    skills: true
+  "@nickrobison/colophon-pdf":
+    skills: true
+  "@tanstack/react-table":
+    skills: [getting-started, table-state]
+
+skills:
+  dirs:
+    - .agents/skills

@@ -40,7 +40,8 @@
     "test-storybook": "vitest run --config vitest.storybook.config.ts",
     "playwright:install": "playwright install --with-deps firefox webkit",
     "playwright:install:macos": "playwright install firefox webkit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "stryker": "stryker run"
   },
   "dependencies": {
     "@tanstack/react-form": "^1.33.6",

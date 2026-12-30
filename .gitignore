@@ -17,3 +17,6 @@ playwright-report/
 .playwright/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# stryker temp files
+.stryker-tmp
