@@ -20,6 +20,9 @@
       "types": "./config/playwright.base.ts",
       "import": "./config/playwright.base.ts"
     },
+    "./config/stryker.config": {
+      "import": "./config/stryker.config.mjs"
+    },
     "./playwright/css": {
       "types": "./playwright/css.ts",
       "import": "./playwright/css.ts"
@@ -28,6 +31,7 @@
   },
   "devDependencies": {
     "@storybook/addon-vitest": "catalog:",
+    "@stryker-mutator/api": "^10.3.0",
     "@tailwindcss/vite": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
