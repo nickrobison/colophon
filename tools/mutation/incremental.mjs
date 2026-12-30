@@ -37,10 +37,7 @@ for (const file of changed) {
     continue; // deleted file
   }
   const match = file.match(packageRe);
-  if (!match) {
-    ensure("__root__").others = true;
-    continue;
-  }
+  if (!match) continue; // root-level files do not select any package
   const pkg = match[1];
   const info = ensure(pkg);
   if (sourceRe.test(file) && !testRe.test(file)) {
@@ -70,14 +67,7 @@ function runMutate(pkg, files) {
   execFileSync("pnpm", args, { cwd: REPO, stdio: "inherit" });
 }
 
-if (packages.has("__root__") && packages.get("__root__").others) {
-  for (const pkg of packages.keys()) {
-    if (pkg !== "__root__" && hasStrykerScript(pkg)) runFull(pkg);
-  }
-}
-
 for (const [pkg, info] of packages) {
-  if (pkg === "__root__") continue;
   if (!hasStrykerScript(pkg)) continue;
   const mode = info.sources.length > 0 && !info.others ? "mutate" : "full";
   if (mode === "mutate") {
