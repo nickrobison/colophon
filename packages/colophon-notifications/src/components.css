@@ -1,6 +1,6 @@
 @layer properties, theme, base, components, utilities;
 
-@import "tailwindcss/utilities.css" source(none);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
 @reference "@nickrobison/colophon/theme.css";
 @source "./**/*.{ts,tsx}";
 

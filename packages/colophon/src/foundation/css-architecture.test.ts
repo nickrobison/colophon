@@ -36,7 +36,7 @@ describe("component CSS layers", () => {
     "%s/components.css compiles Tailwind utilities from its own source",
     (pkg) => {
       const body = componentCss(pkg).slice(layerOrder.length).trimStart();
-      const utilitiesImport = '@import "tailwindcss/utilities.css" source(none);';
+      const utilitiesImport = '@import "tailwindcss/utilities.css" layer(utilities) source(none);';
       const themeReference = '@reference "@nickrobison/colophon/theme.css";';
       const source = '@source "./**/*.{ts,tsx}";';
       const components = "@layer components {";
