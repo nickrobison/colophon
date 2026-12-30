@@ -28,6 +28,50 @@ async function buildUtilities(candidates: string[]): Promise<string> {
   return compiler.build(candidates);
 }
 
+const darkThemeMarker = '[data-theme="dark"]';
+const lightTokenBlock = tokensCss.slice(
+  tokensCss.indexOf(":root {"),
+  tokensCss.indexOf(darkThemeMarker),
+);
+const darkTokenBlock = tokensCss.slice(tokensCss.indexOf(darkThemeMarker));
+
+function tokenHex(block: string, name: string): string {
+  const match = new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6});`).exec(block);
+  const value = match?.[1];
+  if (value === undefined) {
+    throw new Error(`Missing hex token --${name}`);
+  }
+  return value.toLowerCase();
+}
+
+function tokenSet(block: string) {
+  return {
+    paper: tokenHex(block, "cph-paper"),
+    paperRaised: tokenHex(block, "cph-paper-raised"),
+    success: tokenHex(block, "cph-success"),
+    successSoft: tokenHex(block, "cph-success-soft"),
+    successBorder: tokenHex(block, "cph-success-border"),
+    successDot: tokenHex(block, "cph-success-dot"),
+    sage: tokenHex(block, "cph-sage"),
+    sageSoft: tokenHex(block, "cph-sage-soft"),
+  };
+}
+
+function luminance(hex: string): number {
+  const channels = [1, 3, 5].map((index) => {
+    const channel = Number.parseInt(hex.slice(index, index + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const [red = 0, green = 0, blue = 0] = channels;
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrast(foreground: string, background: string): number {
+  const lighter = Math.max(luminance(foreground), luminance(background));
+  const darker = Math.min(luminance(foreground), luminance(background));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 describe("design tokens as Tailwind utilities", () => {
   it("exposes spacing tokens as spacing and sizing utilities", async () => {
     const css = await buildUtilities(["p-cph-4", "m-cph-4", "gap-cph-4", "w-cph-4"]);
@@ -98,6 +142,76 @@ describe("design tokens as Tailwind utilities", () => {
     expect(css).toContain("--cph-warning: #fbbf24;");
     expect(css).toContain("--cph-warning-dark: #f59e0b;");
     expect(css).toContain("--cph-warning-soft: #3d2b10;");
+  });
+
+  it("defines semantic success tokens with accessible light and dark contrast", () => {
+    const light = tokenSet(lightTokenBlock);
+    const dark = tokenSet(darkTokenBlock);
+
+    // Decorative sage keeps its original muted values.
+    expect(light.sage).toBe("#4d6656");
+    expect(light.sageSoft).toBe("#dfe7df");
+    expect(dark.sage).toBe("#78a184");
+    expect(dark.sageSoft).toBe("#1a2d21");
+
+    // Status success is its own vivid, dark-tuned role.
+    expect(light.success).not.toBe(light.sage);
+    expect(dark.success).not.toBe(dark.sage);
+    expect(dark.success).not.toBe(light.success);
+
+    for (const [theme, values] of [
+      ["light", light],
+      ["dark", dark],
+    ] as const) {
+      expect(
+        contrast(values.success, values.successSoft),
+        `${theme} success on soft`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(values.success, values.paper),
+        `${theme} success on paper`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(values.success, values.paperRaised),
+        `${theme} success on raised`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(values.successBorder, values.successSoft),
+        `${theme} border on soft`,
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        contrast(values.successDot, values.successSoft),
+        `${theme} dot on soft`,
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        contrast(values.paperRaised, values.success),
+        `${theme} raised text on success fill`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("exposes success status tokens and legacy done aliases as color utilities", async () => {
+    const css = await buildUtilities([
+      "bg-cph-success",
+      "text-cph-success",
+      "bg-cph-success-soft",
+      "border-cph-success-border",
+      "bg-cph-success-dot",
+      "bg-cph-done",
+      "text-cph-done",
+      "bg-cph-done-soft",
+    ]);
+
+    expect(css).toMatch(/\.bg-cph-success\s*{\s*background-color: var\(--cph-success\);/);
+    expect(css).toMatch(/\.text-cph-success\s*{\s*color: var\(--cph-success\);/);
+    expect(css).toMatch(/\.bg-cph-success-soft\s*{\s*background-color: var\(--cph-success-soft\);/);
+    expect(css).toMatch(
+      /\.border-cph-success-border\s*{\s*border-color: var\(--cph-success-border\);/,
+    );
+    expect(css).toMatch(/\.bg-cph-success-dot\s*{\s*background-color: var\(--cph-success-dot\);/);
+    expect(css).toMatch(/\.bg-cph-done\s*{\s*background-color: var\(--cph-success\);/);
+    expect(css).toMatch(/\.text-cph-done\s*{\s*color: var\(--cph-success\);/);
+    expect(css).toMatch(/\.bg-cph-done-soft\s*{\s*background-color: var\(--cph-success-soft\);/);
   });
 
   it("exposes semantic accent, surface, and sidebar tokens", async () => {

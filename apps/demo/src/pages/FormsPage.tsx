@@ -368,7 +368,7 @@ function ExplicitSaveForm(): ReactElement {
             </CphFormSection>
             <InquiryAccessFields form={form} />
             {submitted && (
-              <output className="my-cph-4 flex items-center gap-cph-3 border border-cph-done bg-cph-done-soft px-cph-4 py-cph-3 font-cph-sans text-[0.86rem] text-cph-done">
+              <output className="my-cph-4 flex items-center gap-cph-3 border border-cph-success-border bg-cph-success-soft px-cph-4 py-cph-3 font-cph-sans text-[0.86rem] text-cph-success">
                 <Check size={16} aria-hidden="true" />
                 <span>
                   <strong>Inquiry saved.</strong> Your draft is ready for review.

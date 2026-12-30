@@ -12,7 +12,7 @@ metadata:
 
 # Colophon Badge
 
-Use `CphBadge` for IDs, deltas, status labels. Tones map to roles: neutral=muted, orange=active/attention, sage=done, error=urgent.
+Use `CphBadge` for IDs, deltas, status labels. Tones map to roles: neutral=muted, orange=active/attention, sage=done/success, error=urgent. The `sage` tone name is kept for API compatibility but renders the semantic success tokens (`--cph-success*`), not decorative sage.
 
 ## Correct pattern
 
@@ -31,6 +31,7 @@ export const StatusChips = () => (
 
 - Do NOT use orange for decoration; orange means active/needs attention only.
 - Do NOT render error with color alone — always include icon or text (spec §7).
+- Do NOT use raw decorative `--cph-sage` tokens for status meaning; use the `sage` tone or `--cph-success*` tokens.
 
 ## Must not do
 

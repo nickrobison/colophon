@@ -18,8 +18,14 @@
   --color-cph-accent-bright: var(--cph-orange-bright);
   --color-cph-accent-deep: var(--cph-orange-deep);
   --color-cph-destructive-hover: var(--cph-destructive-hover);
-  --color-cph-done: var(--cph-sage);
-  --color-cph-done-soft: var(--cph-sage-soft);
+  --color-cph-success: var(--cph-success);
+  --color-cph-success-soft: var(--cph-success-soft);
+  --color-cph-success-border: var(--cph-success-border);
+  --color-cph-success-dot: var(--cph-success-dot);
+  /* Compatibility aliases: existing `done` utilities now resolve to the
+     semantic success role instead of decorative sage. */
+  --color-cph-done: var(--cph-success);
+  --color-cph-done-soft: var(--cph-success-soft);
   --color-cph-error: var(--cph-error);
   --color-cph-error-soft: var(--cph-error-soft);
   --color-cph-error-dark: var(--cph-error-dark);

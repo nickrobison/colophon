@@ -28,7 +28,7 @@
     border-left-color: var(--cph-orange);
   }
   .cph-toast--success {
-    border-left-color: var(--cph-sage);
+    border-left-color: var(--cph-success);
   }
   .cph-toast--warning {
     border-left-color: var(--cph-orange-dark);
@@ -51,7 +51,7 @@
     background: var(--cph-orange-soft);
   }
   .cph-toast--success .cph-toast__icon {
-    background: var(--cph-sage-soft);
+    background: var(--cph-success-soft);
   }
   .cph-toast--warning .cph-toast__icon {
     background: var(--cph-orange-whisper);
@@ -194,8 +194,8 @@
     border-radius: 50%;
   }
   .cph-notification-item--success .cph-notification-item__mark {
-    border-color: var(--cph-sage);
-    background: var(--cph-sage);
+    border-color: var(--cph-success-dot);
+    background: var(--cph-success-dot);
   }
   .cph-notification-item--warning .cph-notification-item__mark {
     border-color: var(--cph-orange-dark);

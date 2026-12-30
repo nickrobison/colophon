@@ -64,7 +64,7 @@ const NOTIFICATION_COPY: Record<CphNotificationTone, { title: string; message: s
 
 const NOTIFICATION_DOT_CLASS: Record<CphNotificationTone, string> = {
   info: "bg-cph-ink-soft",
-  success: "bg-cph-done",
+  success: "bg-cph-success-dot",
   warning: "bg-cph-warning",
   error: "bg-cph-error",
 };
