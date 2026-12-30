@@ -69,6 +69,16 @@ test.describe("Core style contracts", () => {
     await expectStyle(badge, "border-radius", "8px");
   });
 
+  test("alert dismiss and processing retry use the shared ease token", async ({ page }) => {
+    await page.goto(STORY("colophon-alert--with-dismiss"));
+    const dismiss = page.getByRole("button", { name: "Dismiss alert" });
+    await expectStyle(dismiss, "transition-timing-function", "cubic-bezier(0.2, 0.7, 0.2, 1)");
+
+    await page.goto(STORY("colophon-cphprocessingbadge--failed-with-retry"));
+    const retry = page.getByRole("button", { name: "Retry processing" });
+    await expectStyle(retry, "transition-timing-function", "cubic-bezier(0.2, 0.7, 0.2, 1)");
+  });
+
   test("badge and alert recipes keep their component-layer styling", async ({ page }) => {
     await page.goto(STORY("colophon-badge--neutral"));
     const badge = page.locator(".cph-badge").first();

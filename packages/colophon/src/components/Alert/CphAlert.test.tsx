@@ -41,7 +41,9 @@ describe("CphAlert", () => {
     const user = userEvent.setup();
     const onDismiss = vi.fn();
     render(<CphAlert message="Queued" dismiss onDismiss={onDismiss} />);
-    await user.click(screen.getByRole("button", { name: "Dismiss alert" }));
+    const dismissButton = screen.getByRole("button", { name: "Dismiss alert" });
+    expect(dismissButton).toHaveClass("ease-cph-out");
+    await user.click(dismissButton);
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
   it("renders an inert dismiss button without onDismiss", async () => {

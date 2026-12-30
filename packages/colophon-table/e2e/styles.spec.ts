@@ -1,6 +1,7 @@
 /** @packageDocumentation Playwright style and a11y assertions. */
 
 import {
+  boxOf,
   expectStyle,
   expectStyleChange,
   styleOf,
@@ -144,6 +145,18 @@ test.describe("Table styles", () => {
       (element) => window.getComputedStyle(element).animation,
     );
     expect(animation).toContain("cph-table-pulse");
+  });
+
+  test("simple table selection column keeps its fixed width", async ({ page }) => {
+    await page.goto(
+      "/iframe.html?id=components-table-cphsimpletable--multiple-selection&viewMode=story",
+    );
+    const selectionCell = page.locator("td.cph-table__selection-cell").first();
+    await expect(selectionCell).toBeVisible();
+    // The 3rem column rule wins over auto layout (header checkbox sets the
+    // min-content floor). Without it the selection cell grows to ~263px.
+    const selectionBox = await boxOf(selectionCell);
+    expect(selectionBox.width).toBeLessThan(80);
   });
 
   test("status chip keeps its table recipe over badge defaults", async ({ page }) => {

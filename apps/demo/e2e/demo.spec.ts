@@ -1,5 +1,6 @@
 import {
   expectBoxWithin,
+  expectStyle,
   expectStyleChange,
   stylesOf,
 } from "@nickrobison/colophon-tools/playwright/css";
@@ -27,6 +28,14 @@ test("mobile New inquiry button keeps its accessible name", async ({ page }) => 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   await expect(page.getByRole("button", { name: "New inquiry" })).toBeVisible();
+});
+
+test("mobile graph wrapper uses a thin scrollbar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const wrapper = page.getByTestId("graph-wrap");
+  await expect(wrapper).toBeVisible();
+  await expectStyle(wrapper, "scrollbar-width", "thin");
 });
 
 test("density selection is visibly styled", async ({ page }) => {
