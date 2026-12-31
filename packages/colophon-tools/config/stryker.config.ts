@@ -4,7 +4,7 @@ import type { PartialStrykerOptions } from "@stryker-mutator/api/core";
 export function createStrykerConfig(options?: { pool?: string }): PartialStrykerOptions {
   return {
     packageManager: "pnpm",
-    reporters: ["html", "clear-text", "progress"],
+    reporters: ["html", "clear-text", "progress", "json"],
     testRunner: "vitest",
     coverageAnalysis: "perTest",
     checkers: [],
