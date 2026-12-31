@@ -6,7 +6,7 @@ export function createStrykerConfig(options?: { pool?: string }): PartialStryker
     packageManager: "pnpm",
     reporters: ["html", "clear-text", "progress", "json"],
     testRunner: "vitest",
-    coverageAnalysis: "all",
+    coverageAnalysis: "perTest",
     checkers: [],
     plugins: ["@stryker-mutator/vitest-runner"],
     ignoreStatic: true,
