@@ -104,3 +104,19 @@ test("density selection is visibly styled", async ({ page }) => {
   const unselected = await stylesOf(compact, properties);
   expectStyleChange(unselected, selected);
 });
+
+test("table density preference persists across reload", async ({ page }) => {
+  await page.goto("/#tables");
+  await page.getByText("Dense", { exact: true }).click();
+  const stored = await page.evaluate(() => {
+    const raw = window.localStorage.getItem("colophon.preferences");
+    return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+  });
+  expect(stored?.table).toEqual({ density: "dense" });
+  await page.reload();
+  const storedAfter = await page.evaluate(() => {
+    const raw = window.localStorage.getItem("colophon.preferences");
+    return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+  });
+  expect(storedAfter?.table).toEqual({ density: "dense" });
+});

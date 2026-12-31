@@ -5,7 +5,6 @@ import {
   CphBadge,
   CphButton,
   CphInquiryCard,
-  CphDensityToggle,
   CphEvidenceLedger,
   CphIcon,
   CphInsightPanel,
@@ -17,7 +16,6 @@ import {
   CphSignalTile,
   CphSyncStatus,
   CphInquiryRegister,
-  CphThemeToggle,
   CphTopicList,
 } from "@nickrobison/colophon";
 import {
@@ -39,6 +37,7 @@ import {
   signals,
   topics,
 } from "../data";
+import { DisplayDensityControl, DisplayThemeControl } from "../DisplayControls";
 
 const PERIODS = ["30 days", "Quarter", "All time"] as const;
 type Period = (typeof PERIODS)[number];
@@ -496,9 +495,9 @@ export function DashboardPage() {
             Index synced 4m ago
           </CphSyncStatus>
           <div className="max-[820px]:hidden">
-            <CphDensityToggle />
+            <DisplayDensityControl />
           </div>
-          <CphThemeToggle />
+          <DisplayThemeControl />
           <CphNotificationCenter>
             <NotificationLab mode={notificationMode} onModeChange={setNotificationMode} />
           </CphNotificationCenter>

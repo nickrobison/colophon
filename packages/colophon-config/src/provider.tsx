@@ -12,7 +12,11 @@ import {
 import type { z } from "zod";
 
 import { CphConfigContext, type CphConfigContextValue } from "./context";
-import type { CphConfigDomain, CphDomainPreferenceInput } from "./domain";
+import type {
+  CphConfigDomain,
+  CphDomainPreferenceInput,
+  CphDomainPreferenceOutput,
+} from "./domain";
 import { isRecord } from "./isRecord";
 import type { CphPreferenceStorage } from "./preferences";
 import type { CphConfigRegistry } from "./registry";
@@ -150,10 +154,14 @@ export function CphConfigProvider(props: CphConfigProviderProps) {
       if (!parsed.success) {
         throw new Error(formatZodError(domain, parsed.error));
       }
-      setPreferenceValues((current) => ({
-        ...current,
-        [domain]: freeze(parsed.data as object, true),
-      }));
+      setPreferenceValues((current) => {
+        const currentDomain = (current[domain] ?? {}) as Record<string, unknown>;
+        const merged = { ...currentDomain, ...(parsed.data as Record<string, unknown>) };
+        return {
+          ...current,
+          [domain]: freeze(merged as CphDomainPreferenceOutput<K>, true),
+        };
+      });
     },
     [domains],
   );

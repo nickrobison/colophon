@@ -3,8 +3,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "./App";
 
-function root(): HTMLElement | null {
-  return document.querySelector<HTMLElement>(".cph-root");
+function root(): HTMLElement {
+  const el = document.querySelector<HTMLElement>(".cph-root");
+  if (el === null || el === undefined) {
+    throw new Error(".cph-root not found");
+  }
+  return el;
 }
 
 describe("demo config integration", () => {
@@ -41,6 +45,20 @@ describe("demo config integration", () => {
     await waitFor(() => {
       expect(window.localStorage.getItem("colophon.preferences")).toContain("compact");
     });
+  });
+
+  it("keeps sibling preferences when setting theme after density", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("radio", { name: "Compact density" }));
+    await waitFor(() => {
+      expect(root()).toHaveAttribute("data-density", "compact");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+    await waitFor(() => {
+      expect(root()).toHaveAttribute("data-theme", "dark");
+    });
+    const stored = JSON.parse(window.localStorage.getItem("colophon.preferences") ?? "{}");
+    expect(stored.core).toEqual({ density: "compact", theme: "dark" });
   });
 
   it("remount reads the persisted density preference", async () => {

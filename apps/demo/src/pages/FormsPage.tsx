@@ -1,12 +1,10 @@
 /** @packageDocumentation Legacy unrouted demo forms page matching the Figma forms specimen. */
 
 import {
-  CphDensityToggle,
   CphMasthead,
   CphPageHeading,
   CphSectionHeading,
   CphTableOfContents,
-  CphThemeToggle,
 } from "@nickrobison/colophon";
 import {
   CphCheckbox,
@@ -30,6 +28,7 @@ import { Check } from "lucide-react";
 import { useState, type ReactElement } from "react";
 
 import { navItems, navigateToNavItem } from "../data";
+import { DisplayDensityControl, DisplayThemeControl } from "../DisplayControls";
 import {
   inquiryDefaults,
   inquirySteps,
@@ -398,8 +397,8 @@ export function FormsPage(): ReactElement {
         onSelect={navigateToNavItem}
         actions={
           <>
-            <CphDensityToggle />
-            <CphThemeToggle />
+            <DisplayDensityControl />
+            <DisplayThemeControl />
           </>
         }
       />

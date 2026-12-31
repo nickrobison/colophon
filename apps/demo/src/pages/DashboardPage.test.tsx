@@ -1,17 +1,17 @@
-import { CphProvider } from "@nickrobison/colophon";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { ConfigTestProviders } from "../testProviders";
 import { DashboardPage } from "./DashboardPage";
 
 const NOTE_PATTERN = /The corpus now supports a direct comparison/;
 
 function renderDashboardPage() {
   return render(
-    <CphProvider>
+    <ConfigTestProviders>
       <DashboardPage />
-    </CphProvider>,
+    </ConfigTestProviders>,
   );
 }
 

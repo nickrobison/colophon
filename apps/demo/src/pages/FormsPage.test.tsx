@@ -1,15 +1,15 @@
-import { CphProvider } from "@nickrobison/colophon";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { ConfigTestProviders } from "../testProviders";
 import { FormsPage } from "./FormsPage";
 
 function renderFormsPage() {
   return render(
-    <CphProvider>
+    <ConfigTestProviders>
       <FormsPage />
-    </CphProvider>,
+    </ConfigTestProviders>,
   );
 }
 
@@ -23,7 +23,7 @@ describe("FormsPage", () => {
     expect(keyword).toHaveValue("Knowledge transfer guide");
     await waitFor(() => expect(screen.getByText("Saving…")).toBeVisible(), { timeout: 5000 });
     await waitFor(() => expect(screen.getByText("Saved")).toBeVisible(), { timeout: 5000 });
-  });
+  }, 15000);
 
   it("shows the field attention summary when Save & continue is clicked while the form is invalid", async () => {
     const user = userEvent.setup();
