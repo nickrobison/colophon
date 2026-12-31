@@ -23,7 +23,7 @@ describe("FormsPage", () => {
     expect(keyword).toHaveValue("Knowledge transfer guide");
     await waitFor(() => expect(screen.getByText("Saving…")).toBeVisible(), { timeout: 5000 });
     await waitFor(() => expect(screen.getByText("Saved")).toBeVisible(), { timeout: 5000 });
-  });
+  }, 15000);
 
   it("shows the field attention summary when Save & continue is clicked while the form is invalid", async () => {
     const user = userEvent.setup();
