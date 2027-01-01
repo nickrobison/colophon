@@ -6,6 +6,24 @@ import { CphAccordion } from "./CphAccordion";
 import { CphDisclosure } from "./CphDisclosure";
 
 describe("CphDisclosure", () => {
+  it("uses default empty className", () => {
+    const { container } = render(
+      <CphDisclosure title="Section">
+        <div>content</div>
+      </CphDisclosure>,
+    );
+    expect(container.firstChild).toHaveAttribute("class", "cph-disclosure");
+  });
+
+  it("applies className to root element", () => {
+    const { container } = render(
+      <CphDisclosure title="Section" className="custom-class">
+        <div>content</div>
+      </CphDisclosure>,
+    );
+    expect(container.firstChild).toHaveClass("cph-disclosure", "custom-class");
+  });
+
   it("renders collapsed with aria-expanded false", () => {
     render(
       <CphDisclosure title="Section">
@@ -70,6 +88,15 @@ describe("CphDisclosure", () => {
     await user.click(trigger);
     expect(onExpandedChange).toHaveBeenCalledWith(false);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("does not render meta slot when omitted", () => {
+    const { container } = render(
+      <CphDisclosure title="Section">
+        <div>content</div>
+      </CphDisclosure>,
+    );
+    expect(container.querySelector(".cph-disclosure__meta")).toBeNull();
   });
 
   it("renders meta slot", () => {
@@ -231,5 +258,194 @@ describe("CphAccordion", () => {
     await user.click(beta);
     expect(beta).toHaveAttribute("aria-expanded", "false");
     expect(alpha).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("keeps the base class when no className is provided", () => {
+    const { container } = render(
+      <CphAccordion>
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    expect(container.firstChild).toHaveAttribute("class", "cph-accordion");
+  });
+
+  it("merges a custom className with the base class", () => {
+    const { container } = render(
+      <CphAccordion className="custom">
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    expect(container.firstChild).toHaveAttribute("class", "cph-accordion custom");
+  });
+
+  it("defaults to no expanded items", () => {
+    render(
+      <CphAccordion>
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+        <CphDisclosure id="b" title="Beta">
+          <div>beta content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    const [alpha, beta] = screen.getAllByRole("button");
+    expect(alpha).toHaveAttribute("aria-expanded", "false");
+    expect(beta).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("moves focus to the next trigger on ArrowDown", () => {
+    render(
+      <CphAccordion>
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+        <CphDisclosure id="b" title="Beta">
+          <div>beta content</div>
+        </CphDisclosure>
+        <CphDisclosure id="c" title="Gamma">
+          <div>gamma content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    const [first, second] = screen.getAllByRole("button");
+    first!.focus();
+    fireEvent.keyDown(first!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(second!);
+  });
+
+  it("moves focus to the previous trigger on ArrowUp", () => {
+    render(
+      <CphAccordion>
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+        <CphDisclosure id="b" title="Beta">
+          <div>beta content</div>
+        </CphDisclosure>
+        <CphDisclosure id="c" title="Gamma">
+          <div>gamma content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    const triggers = screen.getAllByRole("button");
+    triggers[1]!.focus();
+    fireEvent.keyDown(triggers[1]!, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(triggers[0]!);
+  });
+
+  it("wraps focus to the last trigger on ArrowUp from the first", () => {
+    render(
+      <CphAccordion>
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+        <CphDisclosure id="b" title="Beta">
+          <div>beta content</div>
+        </CphDisclosure>
+        <CphDisclosure id="c" title="Gamma">
+          <div>gamma content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    const triggers = screen.getAllByRole("button");
+    triggers[0]!.focus();
+    fireEvent.keyDown(triggers[0]!, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(triggers[2]!);
+  });
+
+  it("moves focus to the first trigger on Home from the last", () => {
+    render(
+      <CphAccordion>
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+        <CphDisclosure id="b" title="Beta">
+          <div>beta content</div>
+        </CphDisclosure>
+        <CphDisclosure id="c" title="Gamma">
+          <div>gamma content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    const triggers = screen.getAllByRole("button");
+    triggers[2]!.focus();
+    fireEvent.keyDown(triggers[2]!, { key: "Home" });
+    expect(document.activeElement).toBe(triggers[0]!);
+  });
+
+  it("does not move focus on unrelated keys", () => {
+    render(
+      <CphAccordion>
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+        <CphDisclosure id="b" title="Beta">
+          <div>beta content</div>
+        </CphDisclosure>
+        <CphDisclosure id="c" title="Gamma">
+          <div>gamma content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    const triggers = screen.getAllByRole("button");
+    triggers[0]!.focus();
+    fireEvent.keyDown(triggers[0]!, { key: "a" });
+    expect(document.activeElement).toBe(triggers[0]!);
+  });
+
+  it("prevents default on navigation keys", () => {
+    const { container } = render(
+      <CphAccordion>
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+        <CphDisclosure id="b" title="Beta">
+          <div>beta content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    const [first] = screen.getAllByRole("button");
+    first!.focus();
+    const seen = vi.fn();
+    container.firstChild!.addEventListener("keydown", (event) => seen(event.defaultPrevented));
+    fireEvent.keyDown(first!, { key: "ArrowDown" });
+    expect(seen).toHaveBeenCalledWith(true);
+  });
+
+  it("does not expand an item whose id equals the default fallback", () => {
+    render(
+      <CphAccordion>
+        <CphDisclosure id="Stryker was here" title="Stryker">
+          <div>stryker content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    expect(screen.getByRole("button", { name: /Stryker/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("disables triggers when isDisabled is set", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphAccordion isDisabled>
+        <CphDisclosure id="a" title="Alpha">
+          <div>alpha content</div>
+        </CphDisclosure>
+        <CphDisclosure id="b" title="Beta">
+          <div>beta content</div>
+        </CphDisclosure>
+      </CphAccordion>,
+    );
+    const triggers = screen.getAllByRole("button");
+    triggers.forEach((trigger) => expect(trigger).toBeDisabled());
+    await user.click(triggers[1]!);
+    expect(triggers[1]).toHaveAttribute("aria-expanded", "false");
   });
 });

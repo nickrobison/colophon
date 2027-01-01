@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { DisclosureGroup } from "react-aria-components";
 import { describe, expect, it, vi } from "vitest";
 
 import { CphCollapsibleSidebar } from "./CollapsibleSidebar";
@@ -127,5 +129,85 @@ describe("CphCollapsibleSidebar", () => {
     const panel = container.querySelector(".cph-collapsible-sidebar__panel");
     expect(panel).not.toBeNull();
     expect(panel?.getAttribute("aria-labelledby")).toBe(trigger.getAttribute("id"));
+  });
+
+  it("applies a provided className to the root", () => {
+    const { container } = render(
+      <CphCollapsibleSidebar header="Workspace" className="custom-class">
+        <div>content</div>
+      </CphCollapsibleSidebar>,
+    );
+    expect(container.firstElementChild).toHaveClass("custom-class");
+    expect(container.firstElementChild?.className).toContain("custom-class");
+  });
+
+  it("uses an empty default className without trailing space", () => {
+    const { container } = render(
+      <CphCollapsibleSidebar header="Workspace">
+        <div>content</div>
+      </CphCollapsibleSidebar>,
+    );
+    expect(container.firstElementChild?.className).toBe("cph-collapsible-sidebar");
+  });
+
+  it("joins base and collapsed classes with a single space", () => {
+    const { container } = render(
+      <CphCollapsibleSidebar header="Workspace" defaultCollapsed>
+        <div>content</div>
+      </CphCollapsibleSidebar>,
+    );
+    expect(container.firstElementChild?.className).toBe(
+      "cph-collapsible-sidebar cph-collapsible-sidebar--collapsed",
+    );
+  });
+
+  it("does not include collapsed modifier or stray strings when expanded", () => {
+    const { container } = render(
+      <CphCollapsibleSidebar header="Workspace">
+        <div>content</div>
+      </CphCollapsibleSidebar>,
+    );
+    expect(container.firstElementChild?.className).not.toContain(
+      "cph-collapsible-sidebar--collapsed",
+    );
+    expect(container.firstElementChild?.className).not.toContain("Stryker was here");
+  });
+
+  it("uses id to participate in a DisclosureGroup", () => {
+    function Group() {
+      const [expanded, setExpanded] = useState<Set<any>>(new Set(["a"]));
+      return (
+        <DisclosureGroup expandedKeys={expanded} onExpandedChange={setExpanded}>
+          <CphCollapsibleSidebar id="a" header="A">
+            <div>content A</div>
+          </CphCollapsibleSidebar>
+          <CphCollapsibleSidebar id="b" header="B">
+            <div>content B</div>
+          </CphCollapsibleSidebar>
+        </DisclosureGroup>
+      );
+    }
+    render(<Group />);
+    const triggers = screen.getAllByRole("button");
+    expect(triggers[0]).toHaveAttribute("aria-expanded", "true");
+    expect(triggers[1]).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("does not render a header span when header is omitted", () => {
+    const { container } = render(
+      <CphCollapsibleSidebar>
+        <div>content</div>
+      </CphCollapsibleSidebar>,
+    );
+    expect(container.querySelector(".cph-collapsible-sidebar__header")).toBeNull();
+  });
+
+  it("does not render an actions span when actions is omitted", () => {
+    const { container } = render(
+      <CphCollapsibleSidebar header="Workspace">
+        <div>content</div>
+      </CphCollapsibleSidebar>,
+    );
+    expect(container.querySelector(".cph-collapsible-sidebar__actions")).toBeNull();
   });
 });

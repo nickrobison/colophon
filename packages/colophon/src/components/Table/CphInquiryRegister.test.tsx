@@ -155,4 +155,44 @@ describe("CphInquiryRegister", () => {
     await user.click(screen.getByRole("button", { name: "Open full dossier" }));
     expect(onOpenInquiry).toHaveBeenCalledWith(rows[0]);
   });
+
+  it("renders the default research note eyebrow", async () => {
+    const user = userEvent.setup();
+    render(<CphInquiryRegister rows={rows} />);
+    await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
+    expect(screen.getByText("Research note")).toBeVisible();
+  });
+
+  it("removes only the collapsed row from expanded ids", async () => {
+    const user = userEvent.setup();
+    render(<CphInquiryRegister rows={multipleRows} />);
+    await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
+    await user.click(screen.getByRole("button", { name: "Expand Natural citizen" }));
+    expect(screen.getByText("Comparison ready.")).toBeVisible();
+    expect(screen.getByText("Annotations contested.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Collapse Civic order" }));
+    expect(screen.queryByText("Comparison ready.")).toBeNull();
+    expect(screen.getByText("Annotations contested.")).toBeVisible();
+  });
+
+  it("marks expanded rows with the expanded class", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<CphInquiryRegister rows={rows} />);
+    await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
+    expect(container.querySelector(".cph-inquiry-table__row--expanded")).not.toBeNull();
+  });
+
+  it("omits linked concepts when a row has none", async () => {
+    const user = userEvent.setup();
+    render(<CphInquiryRegister rows={multipleRows} />);
+    await user.click(screen.getByRole("button", { name: "Expand Natural citizen" }));
+    expect(screen.queryByText("Linked concepts")).toBeNull();
+  });
+
+  it("omits the open inquiry action without a handler", async () => {
+    const user = userEvent.setup();
+    render(<CphInquiryRegister rows={rows} />);
+    await user.click(screen.getByRole("button", { name: "Expand Civic order" }));
+    expect(screen.queryByRole("button", { name: "Open inquiry" })).toBeNull();
+  });
 });

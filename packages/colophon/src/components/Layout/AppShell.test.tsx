@@ -95,4 +95,41 @@ describe("CphAppShell", () => {
     const content = document.querySelector(".cph-content") as HTMLElement;
     expect(content).toHaveClass("cph-content--full");
   });
+
+  it("uses the default sidebar label", () => {
+    render(
+      <CphAppShell sidebar={sidebar}>
+        <p>Body</p>
+      </CphAppShell>,
+    );
+    expect(screen.getByRole("complementary", { name: "Sidebar" })).toBeVisible();
+  });
+
+  it("applies the default content max-width", () => {
+    render(
+      <CphAppShell>
+        <p>Body</p>
+      </CphAppShell>,
+    );
+    const content = document.querySelector(".cph-content") as HTMLElement;
+    expect(content).toHaveClass("cph-content--default");
+  });
+
+  it("renders the mobile nav from sidebar navItems when bottomNav is omitted", () => {
+    render(
+      <CphAppShell sidebar={sidebar}>
+        <p>Body</p>
+      </CphAppShell>,
+    );
+    expect(screen.getByRole("listbox", { name: "Primary navigation" })).toBeVisible();
+  });
+
+  it("renders top bar leading content", () => {
+    render(
+      <CphAppShell topBarLeading={<span>Leading</span>}>
+        <p>Body</p>
+      </CphAppShell>,
+    );
+    expect(screen.getByText("Leading")).toBeVisible();
+  });
 });

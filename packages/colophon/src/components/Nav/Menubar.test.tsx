@@ -22,4 +22,15 @@ describe("CphMenubar", () => {
     await user.tab();
     expect(screen.getByRole("tab", { name: "File" })).toHaveFocus();
   });
+  it("marks the selected tab", () => {
+    render(<CphMenubar items={items} aria-label="Application menubar" selectedId="edit" />);
+    expect(screen.getByRole("tab", { name: "Edit" })).toHaveAttribute("aria-selected", "true");
+  });
+  it("keeps an uncontrolled selection", () => {
+    render(<CphMenubar items={items} aria-label="Application menubar" />);
+    const selected = screen
+      .getAllByRole("tab")
+      .filter((t) => t.getAttribute("aria-selected") === "true");
+    expect(selected.length).toBeGreaterThan(0);
+  });
 });

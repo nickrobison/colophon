@@ -115,4 +115,69 @@ describe("CphMenu", () => {
     );
     expect(screen.getByRole("button", { name: "Row actions" })).toBeDefined();
   });
+
+  it("uses the secondary variant for the trigger by default", () => {
+    render(<CphMenu label="Row actions" items={items} />);
+    expect(screen.getByRole("button", { name: "Row actions" })).toHaveClass("cph-btn--secondary");
+  });
+
+  it("defaults the popover placement to bottom", () => {
+    render(<CphMenu label="Row actions" items={items} defaultOpen />);
+    expect(document.querySelector(".cph-menu__popover")).toHaveAttribute(
+      "data-placement",
+      "bottom",
+    );
+  });
+
+  it("opens when controlled open is true", () => {
+    render(<CphMenu label="Row actions" items={items} isOpen={true} />);
+    expect(screen.getByRole("menu")).toBeDefined();
+  });
+
+  it("applies className to the trigger button", () => {
+    render(<CphMenu label="Row actions" items={items} className="my-menu" />);
+    expect(screen.getByRole("button", { name: "Row actions" })).toHaveClass("my-menu");
+  });
+
+  it("renders children in the trigger when supplied", () => {
+    render(
+      <CphMenu label="Row actions" items={items}>
+        <span data-testid="trigger-child">⋯</span>
+      </CphMenu>,
+    );
+    expect(screen.getByTestId("trigger-child")).toBeDefined();
+  });
+
+  it("renders the label text in the trigger when no children are supplied", () => {
+    render(<CphMenu label="Row actions" items={items} />);
+    expect(screen.getByRole("button", { name: "Row actions" })).toHaveTextContent("Row actions");
+  });
+
+  it("does not throw when an item is activated without an onAction handler", async () => {
+    const user = userEvent.setup();
+    render(<CphMenu label="Row actions" items={items} />);
+    await user.click(screen.getByRole("button", { name: "Row actions" }));
+    await expect(user.click(screen.getByRole("menuitem", { name: "Edit" }))).resolves.not.toThrow();
+  });
+
+  it("keeps the base item class on non-destructive items", async () => {
+    const user = userEvent.setup();
+    render(<CphMenu label="Row actions" items={items} />);
+    await user.click(screen.getByRole("button", { name: "Row actions" }));
+    expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveClass("cph-menu__item");
+  });
+
+  it("renders an icon only when the item has one", async () => {
+    const iconItems = [
+      { id: "edit", label: "Edit", icon: "search" },
+      { id: "delete", label: "Delete" },
+    ] as any;
+    const user = userEvent.setup();
+    render(<CphMenu label="Row actions" items={iconItems} />);
+    await user.click(screen.getByRole("button", { name: "Row actions" }));
+    expect(
+      screen.getByRole("menuitem", { name: "Edit" }).querySelector(".cph-icon"),
+    ).not.toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Delete" }).querySelector(".cph-icon")).toBeNull();
+  });
 });
