@@ -37,7 +37,7 @@
     "http-server": "catalog:",
     "oxc-transform-react": "^0.164.0",
     "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.100.0",
     "playwright": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
