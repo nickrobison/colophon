@@ -46,6 +46,32 @@ describe("useControllableState", () => {
     expect(result.current.value).toBe(1);
   });
 
+  it("does not mutate internal state while controlled", () => {
+    const onChange = vi.fn();
+    const { result, rerender } = renderHook<
+      ReturnType<typeof useControllableState<number>>,
+      { value?: number; defaultValue?: number }
+    >(
+      ({ value, defaultValue }) =>
+        useControllableState<number>({
+          ...(value !== undefined ? { value } : {}),
+          ...(defaultValue !== undefined ? { defaultValue } : {}),
+          onChange,
+        }),
+      { initialProps: { value: 1, defaultValue: 1 } },
+    );
+    expect(result.current.value).toBe(1);
+    act(() => {
+      result.current.setValue(2);
+    });
+    expect(onChange).toHaveBeenCalledWith(2);
+    expect(result.current.value).toBe(1);
+    // Switch to uncontrolled: internal state must still hold the seed, not the
+    // value pushed through setValue while controlled.
+    rerender({ defaultValue: 1 });
+    expect(result.current.value).toBe(1);
+  });
+
   it("rejects uncontrolled usage without defaultValue", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     // @ts-expect-error -- defaultValue is required when value is omitted.

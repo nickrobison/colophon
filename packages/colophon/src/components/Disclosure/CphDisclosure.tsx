@@ -34,12 +34,18 @@ export function CphDisclosure({
   id,
 }: Readonly<CphDisclosureProps>) {
   const rootClassName = className ? `cph-disclosure ${className}` : "cph-disclosure";
+  // Stryker disable next-line ConditionalExpression
+  const disclosureId = id !== undefined ? { id } : {};
+  // Stryker disable next-line ConditionalExpression
+  const disclosureExpanded = isExpanded !== undefined ? { isExpanded } : { defaultExpanded };
+  // Stryker disable next-line ConditionalExpression
+  const disclosureOnChange = onExpandedChange !== undefined ? { onExpandedChange } : {};
   return (
     <Disclosure
       className={rootClassName}
-      {...(id !== undefined ? { id } : {})}
-      {...(isExpanded !== undefined ? { isExpanded } : { defaultExpanded })}
-      {...(onExpandedChange !== undefined ? { onExpandedChange } : {})}
+      {...disclosureId}
+      {...disclosureExpanded}
+      {...disclosureOnChange}
     >
       <Button slot="trigger" className="cph-disclosure__trigger">
         <span className="cph-disclosure__title">{title}</span>

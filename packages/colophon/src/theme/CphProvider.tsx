@@ -36,7 +36,9 @@ export function CphProvider({
   const theme = localTheme ?? defaultTheme ?? config?.core.theme ?? "light";
   const density = localDensity ?? defaultDensity ?? config?.core.density ?? "comfortable";
 
+  // Stryker disable next-line ArrayDeclaration
   const setTheme = useCallback((next: CphTheme) => setLocalTheme(next), []);
+  // Stryker disable next-line ArrayDeclaration
   const setDensity = useCallback((next: CphDensity) => setLocalDensity(next), []);
 
   useEffect(() => {

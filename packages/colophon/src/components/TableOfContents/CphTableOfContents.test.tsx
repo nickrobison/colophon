@@ -75,4 +75,9 @@ describe("CphTableOfContents", () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(link).toHaveAttribute("href", "#field-anatomy");
   });
+
+  it("uses an empty default className", () => {
+    const { container } = render(<CphTableOfContents items={items} />);
+    expect(container.firstElementChild?.className).toBe("cph-toc");
+  });
 });

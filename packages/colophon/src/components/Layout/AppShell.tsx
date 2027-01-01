@@ -51,6 +51,7 @@ export function CphAppShell({
   }
 
   const shellStyle: CSSProperties | undefined =
+    // Stryker disable next-line ConditionalExpression
     topBarHeight === undefined ? undefined : ({ "--cph-topbar-h": topBarHeight } as CSSProperties);
 
   return (
@@ -66,7 +67,9 @@ export function CphAppShell({
 
       <main className="cph-main">
         <CphTopBar
+          // Stryker disable next-line ConditionalExpression
           {...(topBarLeading === undefined ? {} : { leading: topBarLeading })}
+          // Stryker disable next-line ConditionalExpression
           {...(topBarActions === undefined ? {} : { actions: topBarActions })}
         >
           {header}

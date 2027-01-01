@@ -166,9 +166,8 @@ describe("CphUploadZone", () => {
 
     fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([txtFile()]) });
 
-    await vi.waitFor(() => {
-      expect(onSelect).not.toHaveBeenCalled();
-    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("clears the selected-file list when reset is called through the ref", async () => {
@@ -212,5 +211,231 @@ describe("CphUploadZone", () => {
     await user.click(getTrigger(container));
 
     expect(clickSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts any file when accept is omitted", async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(<CphUploadZone label={LABEL} onSelect={onSelect} />);
+
+    await user.upload(getInput(container), txtFile());
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    const [accepted] = onSelect.mock.calls[0] as [File[]];
+    expect(accepted[0]?.name).toBe("notes.txt");
+  });
+
+  it("accepts any file when accept is empty", async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(<CphUploadZone label={LABEL} accept={[]} onSelect={onSelect} />);
+
+    await user.upload(getInput(container), txtFile());
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts any file when accept contains */*", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={["*/*"]} onSelect={onSelect} />);
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([txtFile()]) });
+
+    await vi.waitFor(() => {
+      expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("rejects files when accept contains only an empty string", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={[""]} onSelect={onSelect} />);
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([pdfFile()]) });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("rejects files when accept contains only an empty string even for dot-named files", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={[""]} onSelect={onSelect} />);
+    const dotFile = new File(["x"], "notes.", { type: "text/plain" });
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([dotFile]) });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("accepts files by a bare extension candidate", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={["pdf"]} onSelect={onSelect} />);
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([pdfFile()]) });
+
+    await vi.waitFor(() => {
+      expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("rejects files that do not match a bare extension candidate", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={["pdf"]} onSelect={onSelect} />);
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([txtFile()]) });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("accepts files by a mime candidate", async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(
+      <CphUploadZone label={LABEL} accept={["application/pdf"]} onSelect={onSelect} />,
+    );
+
+    await user.upload(getInput(container), pdfFile());
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects files that do not match a mime candidate", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={["application/pdf"]} onSelect={onSelect} />);
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([txtFile()]) });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("accepts image mime wildcards and rejects unrelated types", async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(
+      <CphUploadZone label={LABEL} accept={["image/*"]} onSelect={onSelect} />,
+    );
+
+    await user.upload(getInput(container), imageFile());
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects types that only share the first letter with an image wildcard", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={["image/*"]} onSelect={onSelect} />);
+    const inkFile = new File(["x"], "ink.png", { type: "ink/x" });
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([inkFile]) });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("matches accept candidates case-insensitively", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={["PDF"]} onSelect={onSelect} />);
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([pdfFile()]) });
+
+    await vi.waitFor(() => {
+      expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("trims whitespace in accept candidates", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={["  .pdf  "]} onSelect={onSelect} />);
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([pdfFile()]) });
+
+    await vi.waitFor(() => {
+      expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("does not allow multiple selection by default", () => {
+    const { container } = render(<CphUploadZone label={LABEL} />);
+
+    expect(getInput(container)).not.toHaveAttribute("multiple");
+  });
+
+  it("applies the base class name", () => {
+    const { container } = render(<CphUploadZone label={LABEL} />);
+
+    expect(container.querySelector(".cph-upload-zone")).not.toBeNull();
+  });
+
+  it("merges consumer className", () => {
+    const { container } = render(<CphUploadZone label={LABEL} className="extra" />);
+
+    expect(container.querySelector(".cph-upload-zone.extra")).not.toBeNull();
+  });
+
+  it("labels the progress meter", () => {
+    render(<CphUploadZone label={LABEL} isUploading progress={60} />);
+
+    expect(screen.getByRole("meter")).toHaveAttribute("aria-label", `Upload progress for ${LABEL}`);
+  });
+
+  it("joins multiple hints with a separator", () => {
+    render(<CphUploadZone label={LABEL} hints={["First hint", "Second hint"]} />);
+
+    expect(screen.getByText("First hint · Second hint")).toBeInTheDocument();
+  });
+
+  it("shows the preview after a drop", async () => {
+    render(<CphUploadZone label={LABEL} accept={[".pdf"]} />);
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([pdfFile()]) });
+
+    await vi.waitFor(() => {
+      expect(screen.getByText(/ncr-1042\.pdf/)).toBeInTheDocument();
+    });
+  });
+
+  it("does not crash when onSelect is omitted on select", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<CphUploadZone label={LABEL} accept={[".pdf"]} />);
+
+    await user.upload(getInput(container), pdfFile());
+
+    expect(screen.getByText(/ncr-1042\.pdf/)).toBeInTheDocument();
+  });
+
+  it("does not crash when onSelect is omitted on drop", async () => {
+    render(<CphUploadZone label={LABEL} accept={[".pdf"]} />);
+
+    fireEvent.drop(getZone(), { dataTransfer: createFakeDataTransfer([pdfFile()]) });
+
+    await vi.waitFor(() => {
+      expect(screen.getByText(/ncr-1042\.pdf/)).toBeInTheDocument();
+    });
+  });
+
+  it("filters non-file drop items", async () => {
+    const onSelect = vi.fn();
+    render(<CphUploadZone label={LABEL} accept={[".pdf"]} onSelect={onSelect} />);
+
+    const mixed = {
+      types: ["Files", "text/plain"],
+      items: [
+        { kind: "text", type: "text/plain", getAsString: (cb: (s: string) => void) => cb("hello") },
+        {
+          kind: "file",
+          type: "application/pdf",
+          name: "ncr-1042.pdf",
+          getAsFile: () => pdfFile(),
+          getFile: async () => pdfFile(),
+        },
+      ],
+    } as unknown as DataTransfer;
+
+    fireEvent.drop(getZone(), { dataTransfer: mixed });
+
+    await vi.waitFor(() => {
+      expect(onSelect).toHaveBeenCalledTimes(1);
+    });
   });
 });

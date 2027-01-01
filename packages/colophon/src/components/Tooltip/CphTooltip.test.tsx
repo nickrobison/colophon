@@ -84,4 +84,12 @@ describe("CphTooltip", () => {
     await userEvent.setup().hover(trigger);
     await waitFor(() => expect(screen.getByRole("tooltip")).toBeDefined());
   });
+  it("uses the default bubble class without consumer className", async () => {
+    const trigger = renderTooltip();
+    primePointer();
+    await userEvent.setup().hover(trigger);
+    expect(await screen.findByRole("tooltip")).toHaveAttribute("class", "cph-tooltip");
+  });
 });
+
+// appended mutation-killing tests
