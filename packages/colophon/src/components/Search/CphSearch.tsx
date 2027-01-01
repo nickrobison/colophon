@@ -1,9 +1,29 @@
+import { useDebouncer } from "@tanstack/react-pacer";
 import { Search } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { Duration } from "luxon";
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Button, Input, SearchField } from "react-aria-components";
 
 import { composeClassName } from "../../utils/composeClassName";
 import { CphSearchResults, type CphSearchResult, type CphSearchStatus } from "./CphSearchResults";
+
+export interface CphSearchHandle {
+  /**
+   * Schedule `onDebouncedQueryChange` for the current query using the
+   * configured debounce. Use for an initial programmatic query or after
+   * external search options change.
+   */
+  scheduleDebouncedQueryChange: () => void;
+}
 
 export interface CphSearchProps {
   /** Accessible label; default `"Search"`. */
@@ -28,6 +48,19 @@ export interface CphSearchProps {
   defaultQuery?: string;
   /** Fired on every query change. */
   onQueryChange?: (value: string) => void;
+  /** Debounce delay for `onDebouncedQueryChange`; default 150ms, zero disables. */
+  debounce?: Duration;
+  /**
+   * Fired after query changes settle for `debounce`. Clearing the query fires
+   * immediately and cancels a pending call. Does not fire for the initial
+   * query on mount; call `ref.scheduleDebouncedQueryChange()` for that.
+   */
+  onDebouncedQueryChange?: (value: string) => void;
+  /**
+   * Imperative handle for scheduling the debounced callback when external
+   * search options change, or for an initial programmatic query.
+   */
+  ref?: Ref<CphSearchHandle>;
   /** Fired on submit with the current query. */
   onSubmit?: (value: string) => void;
   /** Fired when the clear affordance is used. */
@@ -58,6 +91,16 @@ export interface CphSearchProps {
 }
 
 const DEFAULT_PLACEHOLDER = "Search concepts, sources, people…";
+const DEFAULT_DEBOUNCE_MS = 150;
+
+/** Convert a Luxon Duration to a non-negative Pacer wait in milliseconds. */
+function durationToWaitMs(duration: Duration | undefined): number {
+  if (duration === undefined) {
+    return DEFAULT_DEBOUNCE_MS;
+  }
+  const waitMs = duration.toMillis();
+  return Number.isFinite(waitMs) && waitMs > 0 ? waitMs : 0;
+}
 
 /** Clamp a result index into the valid range for `count` results. */
 function clampResultIndex(count: number, index: number): number {
@@ -110,6 +153,9 @@ export function CphSearch({
   query,
   defaultQuery = "",
   onQueryChange,
+  debounce,
+  onDebouncedQueryChange,
+  ref,
   onSubmit,
   onClear,
   disabled = false,
@@ -138,6 +184,38 @@ export function CphSearch({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const hadTriggerOpen = useRef(false);
+  const debounceWaitMs = durationToWaitMs(debounce);
+  const debouncer = useDebouncer(
+    (value: string) => {
+      onDebouncedQueryChange?.(value);
+    },
+    { wait: debounceWaitMs },
+  );
+  const { cancel, maybeExecute } = debouncer;
+  const previousQueryRef = useRef(currentQuery);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      scheduleDebouncedQueryChange: () => {
+        maybeExecute(currentQuery);
+      },
+    }),
+    [currentQuery, maybeExecute],
+  );
+
+  useEffect(() => {
+    if (previousQueryRef.current === currentQuery) {
+      return;
+    }
+    previousQueryRef.current = currentQuery;
+    if (currentQuery.trim().length === 0) {
+      cancel();
+      onDebouncedQueryChange?.(currentQuery);
+      return;
+    }
+    maybeExecute(currentQuery);
+  }, [cancel, currentQuery, maybeExecute, onDebouncedQueryChange]);
 
   // Inline trigger -> field swap is not a dialog or popover, so there is no
   // React Aria overlay to manage focus. Move focus to the field on expand and
@@ -186,6 +264,7 @@ export function CphSearch({
   };
 
   const handleClear = () => {
+    cancel();
     setQuery("");
     onClear?.();
   };

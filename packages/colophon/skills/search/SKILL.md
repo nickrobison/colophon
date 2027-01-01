@@ -22,6 +22,26 @@ import { CphSearch } from "@nickrobison/colophon";
 <CphSearch placeholder="Search concepts, sources, people…" onSubmit={run} />;
 ```
 
+## Debounce
+
+`onQueryChange` fires on every keystroke. For search work, pass
+`onDebouncedQueryChange`; `CphSearch` debounces it with TanStack Pacer after a
+Luxon `Duration` (default 150ms, zero disables). Clearing the query fires
+immediately and cancels a pending call. The initial query does not fire on
+mount; call `ref.scheduleDebouncedQueryChange()` for an initial programmatic
+search or after external search options change.
+
+```tsx
+import { CphSearch } from "@nickrobison/colophon";
+import { Duration } from "luxon";
+
+<CphSearch
+  debounce={Duration.fromMillis(200)}
+  onQueryChange={setQuery}
+  onDebouncedQueryChange={(value) => search(value)}
+/>;
+```
+
 ## Results
 
 `CphSearch` renders attached results when `query` + `status` are set and

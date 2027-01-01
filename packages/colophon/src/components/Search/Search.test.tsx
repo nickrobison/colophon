@@ -1,9 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { Duration } from "luxon";
+import { createRef } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CphProvider } from "../../theme/CphProvider";
-import { CphSearch } from "./CphSearch";
+import { CphSearch, type CphSearchHandle } from "./CphSearch";
 import { CphSearchResults, type CphSearchResult } from "./CphSearchResults";
 
 const result: CphSearchResult = {
@@ -11,6 +13,10 @@ const result: CphSearchResult = {
   label: "Page 2",
   excerpt: { before: "Please pay this ", match: "invoice", after: " within 30 days." },
 };
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("CphSearch", () => {
   it("renders placeholder and clear affordance", () => {
@@ -53,6 +59,150 @@ describe("CphSearch", () => {
     render(<CphSearch onQueryChange={onQueryChange} />);
     await user.type(screen.getByPlaceholderText("Search concepts, sources, people…"), "in");
     expect(onQueryChange).toHaveBeenCalledWith("in");
+  });
+
+  it("debounces onDebouncedQueryChange with the default 150ms", () => {
+    vi.useFakeTimers();
+    const onDebouncedQueryChange = vi.fn();
+    render(<CphSearch onDebouncedQueryChange={onDebouncedQueryChange} />);
+
+    fireEvent.change(screen.getByPlaceholderText("Search concepts, sources, people…"), {
+      target: { value: "invoice" },
+    });
+    act(() => vi.advanceTimersByTime(149));
+    expect(onDebouncedQueryChange).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(onDebouncedQueryChange).toHaveBeenCalledTimes(1);
+    expect(onDebouncedQueryChange).toHaveBeenCalledWith("invoice");
+  });
+
+  it("does not fire onDebouncedQueryChange for the initial query on mount", () => {
+    vi.useFakeTimers();
+    const onDebouncedQueryChange = vi.fn();
+    render(<CphSearch defaultQuery="invoice" onDebouncedQueryChange={onDebouncedQueryChange} />);
+
+    act(() => vi.advanceTimersByTime(500));
+    expect(onDebouncedQueryChange).not.toHaveBeenCalled();
+  });
+
+  it("schedules the debounced callback through the ref handle", () => {
+    vi.useFakeTimers();
+    const onDebouncedQueryChange = vi.fn();
+    const ref = createRef<CphSearchHandle>();
+    render(
+      <CphSearch
+        ref={ref}
+        defaultQuery="invoice"
+        onDebouncedQueryChange={onDebouncedQueryChange}
+      />,
+    );
+
+    act(() => ref.current?.scheduleDebouncedQueryChange());
+    act(() => vi.advanceTimersByTime(149));
+    expect(onDebouncedQueryChange).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(onDebouncedQueryChange).toHaveBeenCalledTimes(1);
+    expect(onDebouncedQueryChange).toHaveBeenCalledWith("invoice");
+  });
+
+  it("fires immediately and cancels a pending callback when the query is cleared", () => {
+    vi.useFakeTimers();
+    const onDebouncedQueryChange = vi.fn();
+    render(
+      <CphSearch
+        debounce={Duration.fromMillis(200)}
+        onDebouncedQueryChange={onDebouncedQueryChange}
+      />,
+    );
+
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    fireEvent.change(input, { target: { value: "inv" } });
+    act(() => vi.advanceTimersByTime(100));
+    expect(onDebouncedQueryChange).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "" } });
+    expect(onDebouncedQueryChange).toHaveBeenCalledTimes(1);
+    expect(onDebouncedQueryChange).toHaveBeenCalledWith("");
+
+    act(() => vi.advanceTimersByTime(300));
+    expect(onDebouncedQueryChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("coalesces typing into one debounced callback after the Duration", () => {
+    vi.useFakeTimers();
+    const onQueryChange = vi.fn();
+    const onDebouncedQueryChange = vi.fn();
+    render(
+      <CphSearch
+        debounce={Duration.fromMillis(200)}
+        onQueryChange={onQueryChange}
+        onDebouncedQueryChange={onDebouncedQueryChange}
+      />,
+    );
+
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    fireEvent.change(input, { target: { value: "i" } });
+    fireEvent.change(input, { target: { value: "in" } });
+    expect(onQueryChange).toHaveBeenLastCalledWith("in");
+    expect(onDebouncedQueryChange).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(199));
+    expect(onDebouncedQueryChange).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(onDebouncedQueryChange).toHaveBeenCalledTimes(1);
+    expect(onDebouncedQueryChange).toHaveBeenCalledWith("in");
+  });
+
+  it("disables debounce delay for a zero Duration", () => {
+    vi.useFakeTimers();
+    const onDebouncedQueryChange = vi.fn();
+    render(
+      <CphSearch
+        debounce={Duration.fromMillis(0)}
+        onDebouncedQueryChange={onDebouncedQueryChange}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Search concepts, sources, people…"), {
+      target: { value: "invoice" },
+    });
+    act(() => vi.runOnlyPendingTimers());
+    expect(onDebouncedQueryChange).toHaveBeenCalledWith("invoice");
+  });
+
+  it("treats an invalid Duration as no delay", () => {
+    vi.useFakeTimers();
+    const onDebouncedQueryChange = vi.fn();
+    render(
+      <CphSearch
+        debounce={Duration.invalid("bad duration")}
+        onDebouncedQueryChange={onDebouncedQueryChange}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Search concepts, sources, people…"), {
+      target: { value: "invoice" },
+    });
+    act(() => vi.runOnlyPendingTimers());
+    expect(onDebouncedQueryChange).toHaveBeenCalledWith("invoice");
+  });
+
+  it("cancels a pending debounced callback on unmount", () => {
+    vi.useFakeTimers();
+    const onDebouncedQueryChange = vi.fn();
+    const { unmount } = render(
+      <CphSearch
+        debounce={Duration.fromMillis(100)}
+        onDebouncedQueryChange={onDebouncedQueryChange}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Search concepts, sources, people…"), {
+      target: { value: "invoice" },
+    });
+    unmount();
+    act(() => vi.advanceTimersByTime(500));
+    expect(onDebouncedQueryChange).not.toHaveBeenCalled();
   });
 
   it("omits result metadata in dense density", () => {
