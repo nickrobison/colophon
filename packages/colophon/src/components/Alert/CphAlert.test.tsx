@@ -62,4 +62,23 @@ describe("CphAlert", () => {
     render(<CphAlert message="Queued" className="mt-4" />);
     expect(screen.getByRole("status")).toHaveClass("mt-4");
   });
+  it("renders the exact default class list when no className is passed", () => {
+    render(<CphAlert message="Queued" />);
+    expect(screen.getByRole("status")).toHaveAttribute(
+      "class",
+      "flex items-start gap-cph-3 border-cph-line p-cph-3 font-cph-mono text-[0.62rem] leading-normal tracking-[0.03em] text-cph-ink border-l-cph-line-dark bg-cph-paper-deep rounded-cph-sm border-y border-r border-l-[3px]",
+    );
+  });
+  it("renders no header element when no header is given", () => {
+    const { container } = render(<CphAlert message="Queued" />);
+    expect(container.querySelector("strong")).toBeNull();
+  });
+  it("renders the header inside a strong element", () => {
+    const { container } = render(<CphAlert header="Export failed" message="Try again" />);
+    expect(container.querySelector("strong")).not.toBeNull();
+  });
+  it("renders no message element when no message is given", () => {
+    const { container } = render(<CphAlert tone="error" />);
+    expect(container.querySelector(".text-cph-ink-soft")).toBeNull();
+  });
 });

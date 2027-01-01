@@ -29,8 +29,6 @@ export function CphButton({
   };
   if (rest.isDisabled || isLoading) {
     baseProps.isDisabled = true;
-  } else if (rest.isDisabled === false) {
-    baseProps.isDisabled = false;
   }
   return (
     <Button {...baseProps}>

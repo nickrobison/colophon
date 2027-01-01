@@ -19,4 +19,8 @@ describe("CphBadge", () => {
     );
     expect(screen.getByRole("status")).toHaveClass("mt-4");
   });
+  it("renders only the base class when no className is passed", () => {
+    render(<CphBadge>Alpha</CphBadge>);
+    expect(screen.getByText("Alpha")).toHaveAttribute("class", "cph-badge");
+  });
 });

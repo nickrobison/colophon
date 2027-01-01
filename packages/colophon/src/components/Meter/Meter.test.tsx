@@ -78,4 +78,42 @@ describe("CphMeter", () => {
       "cph-meter--neutral",
     );
   });
+
+  it("renders the signed value without a suffix when none is provided", () => {
+    render(<CphMeter value={2.3} />);
+
+    expect(screen.getByText("+2.3")).toBeInTheDocument();
+  });
+
+  it("does not prefix zero with a plus sign", () => {
+    render(<CphMeter value={0} />);
+
+    expect(screen.getByText("0")).toBeInTheDocument();
+  });
+
+  it("keeps the default class list free of compact and extra entries", () => {
+    render(<CphMeter value={2.3} />);
+
+    expect(screen.getByRole("meter")).toHaveAttribute("class", "cph-meter cph-meter--positive");
+  });
+
+  it("renders the compact class only when compact is enabled", () => {
+    const { rerender } = render(<CphMeter value={2.3} />);
+    expect(screen.getByRole("meter")).toHaveAttribute("class", "cph-meter cph-meter--positive");
+
+    rerender(<CphMeter value={2.3} compact />);
+    expect(screen.getByRole("meter")).toHaveAttribute(
+      "class",
+      "cph-meter cph-meter--positive cph-meter--compact",
+    );
+  });
+
+  it("filters falsy entries when merging a custom className", () => {
+    render(<CphMeter value={2.3} className="mt-4" />);
+
+    expect(screen.getByRole("meter")).toHaveAttribute(
+      "class",
+      "cph-meter cph-meter--positive mt-4",
+    );
+  });
 });

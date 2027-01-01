@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CphMetroProgress } from "./CphMetroProgress";
 
@@ -29,5 +29,31 @@ describe("CphMetroProgress", () => {
     expect(container.firstElementChild?.classList.contains("cph-metro-progress")).toBe(true);
     expect(container.firstElementChild?.classList.contains("mt-4")).toBe(true);
     expect(container.querySelectorAll(".cph-metro-progress__stop")).toHaveLength(0);
+  });
+
+  it("omits the animated modifier by default", () => {
+    const { container } = render(<CphMetroProgress label="New" stages={["done", "todo"]} />);
+    expect(container.firstElementChild).toHaveAttribute("class", "cph-metro-progress");
+  });
+
+  it("filters falsy entries when animated is disabled", () => {
+    const { container } = render(
+      <CphMetroProgress label="New" stages={["done", "todo"]} className="mt-4" />,
+    );
+    expect(container.firstElementChild).toHaveAttribute("class", "cph-metro-progress mt-4");
+  });
+
+  it("keeps React keys unique for distinct stages", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<CphMetroProgress label="New" stages={["done", "todo"]} />);
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it("keeps React keys unique for repeated stages", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<CphMetroProgress label="New" stages={["done", "done"]} />);
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 });

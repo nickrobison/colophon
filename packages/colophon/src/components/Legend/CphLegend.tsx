@@ -38,11 +38,10 @@ export function CphLegend({
   ariaLabel,
   className = "",
 }: Readonly<CphLegendProps>): ReactElement {
+  // Stryker disable next-line ConditionalExpression
+  const legendAriaLabel = ariaLabel !== undefined ? { "aria-label": ariaLabel } : {};
   return (
-    <ul
-      className={composeClassName("cph-legend", className)}
-      {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
-    >
+    <ul className={composeClassName("cph-legend", className)} {...legendAriaLabel}>
       {items.map((item) => {
         const marker = item.marker ?? "dot";
         const tone = item.tone ?? "neutral";

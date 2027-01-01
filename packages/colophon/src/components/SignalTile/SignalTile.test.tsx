@@ -18,4 +18,16 @@ describe("CphSignalTile", () => {
     );
     expect(container.querySelector(".cph-signal")).toHaveClass("cph-signal--bare");
   });
+
+  it("uses the sage tone by default", () => {
+    render(<CphSignalTile label="Sources indexed" value="12,483" delta="+8.4%" mark="Ⅰ" />);
+    expect(screen.getByText("+8.4%")).toHaveAttribute("data-tone", "sage");
+  });
+
+  it("omits the bare modifier by default", () => {
+    const { container } = render(
+      <CphSignalTile label="Sources indexed" value="12,483" delta="+8.4%" mark="Ⅰ" />,
+    );
+    expect(container.querySelector(".cph-signal")).toHaveAttribute("class", "cph-signal");
+  });
 });

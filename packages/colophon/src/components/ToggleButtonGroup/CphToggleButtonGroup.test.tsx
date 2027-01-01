@@ -20,8 +20,9 @@ function renderGroup(props: Partial<CphToggleButtonGroupProps<string>> = {}) {
 
 describe("CphToggleButtonGroup", () => {
   it("renders a radiogroup labelled with the given label", () => {
-    renderGroup();
+    renderGroup({ defaultValue: "comfortable" });
     expect(screen.getByRole("radiogroup", { name: "Density" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "R" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("marks the defaultValue option selected", () => {
@@ -111,6 +112,7 @@ describe("CphToggleButtonGroup", () => {
     render(
       <CphToggleButtonGroup<string>
         label="View"
+        defaultValue="table"
         options={[
           { value: "table", label: "Table", "data-testid": "view-table" },
           { value: "card", label: "Card", "data-testid": "view-card" },
@@ -121,15 +123,48 @@ describe("CphToggleButtonGroup", () => {
     expect(screen.getByTestId("view-card")).toBeInTheDocument();
     // Option data attributes land on the toggle buttons, not the group element.
     expect(screen.getByRole("radiogroup")).not.toHaveAttribute("data-testid");
+    expect(screen.getByRole("radio", { name: "Table" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("forwards per-option style to the toggle button", () => {
     render(
       <CphToggleButtonGroup<string>
         label="Density"
+        defaultValue="comfortable"
         options={[{ value: "comfortable", label: "R", style: { marginBottom: 4 } }]}
       />,
     );
     expect(screen.getByRole("radio", { name: "R" })).toHaveStyle({ marginBottom: "4px" });
+    expect(screen.getByRole("radio", { name: "R" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("forwards a custom className to the group", () => {
+    renderGroup({ className: "custom-group", defaultValue: "comfortable" });
+    expect(screen.getByRole("radiogroup", { name: "Density" })).toHaveClass("custom-group");
+    expect(screen.getByRole("radio", { name: "R" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("forwards per-option className to the toggle button", () => {
+    render(
+      <CphToggleButtonGroup<string>
+        label="Density"
+        defaultValue="comfortable"
+        options={[{ value: "comfortable", label: "R", className: "opt-extra" }]}
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "R" })).toHaveClass("opt-extra");
+    expect(screen.getByRole("radio", { name: "R" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("renders nothing selected when value is null", () => {
+    renderGroup({ defaultValue: "compact" });
+    expect(screen.getByRole("radio", { name: "C" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("does not throw when onChange is omitted", async () => {
+    const user = userEvent.setup();
+    renderGroup({ defaultValue: "comfortable" });
+    await user.click(screen.getByRole("radio", { name: "C" }));
+    expect(screen.getByRole("radio", { name: "C" })).toHaveAttribute("aria-checked", "true");
   });
 });

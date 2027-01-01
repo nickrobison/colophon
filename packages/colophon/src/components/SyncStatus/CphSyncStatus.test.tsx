@@ -29,4 +29,20 @@ describe("CphSyncStatus", () => {
     expect(container.firstElementChild?.classList.contains("cph-sync-status")).toBe(true);
     expect(container.firstElementChild?.classList.contains("mt-4")).toBe(true);
   });
+
+  it("keeps the default class list free of extra entries", () => {
+    const { container } = render(<CphSyncStatus>Synced</CphSyncStatus>);
+    expect(container.firstElementChild).toHaveAttribute(
+      "class",
+      "cph-sync-status cph-sync-status--neutral",
+    );
+  });
+
+  it("filters falsy entries when merging a custom className", () => {
+    const { container } = render(<CphSyncStatus className="mt-4">Synced</CphSyncStatus>);
+    expect(container.firstElementChild).toHaveAttribute(
+      "class",
+      "cph-sync-status cph-sync-status--neutral mt-4",
+    );
+  });
 });

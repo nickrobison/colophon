@@ -172,4 +172,64 @@ describe("CphInquiryCard", () => {
     expect(screen.getByText("Review note")).toBeVisible();
     expect(screen.getByRole("button", { name: "Review note" })).not.toHaveAttribute("aria-label");
   });
+
+  it("resolves stage tone for Complete, Synthesis and other stages", () => {
+    const { rerender } = render(<CphInquiryCard {...props} stageLabel="Complete" />);
+    expect(screen.getByText("Complete")).toHaveAttribute("data-tone", "sage");
+    rerender(<CphInquiryCard {...props} stageLabel="Synthesis" />);
+    expect(screen.getByText("Synthesis")).toHaveAttribute("data-tone", "orange");
+    rerender(<CphInquiryCard {...props} stageLabel="Review" />);
+    expect(screen.getByText("Review")).toHaveAttribute("data-tone", "neutral");
+  });
+
+  it("keeps the default card root free of modifier classes", () => {
+    const { container } = render(<CphInquiryCard {...props} />);
+    expect(container.querySelector(".cph-card")).not.toBeNull();
+    expect(container.querySelector(".cph-card")?.className).toBe("cph-card");
+  });
+
+  it("renders a folio span only when a folio or index is provided", () => {
+    const { container } = render(<CphInquiryCard {...props} />);
+    expect(container.querySelectorAll(".cph-card__folio > span").length).toBe(1);
+    const { container: indexed } = render(<CphInquiryCard {...props} index={0} />);
+    expect(indexed.querySelectorAll(".cph-card__folio > span").length).toBe(2);
+  });
+
+  it("omits the revision line when updated is not provided", () => {
+    render(<CphInquiryCard {...props} />);
+    expect(screen.queryByText(/Revised/)).toBeNull();
+  });
+
+  it("omits the open inquiry action when onOpenInquiry is not provided", () => {
+    render(<CphInquiryCard {...props} defaultExpanded />);
+    expect(screen.queryByRole("button", { name: "Open full inquiry" })).toBeNull();
+  });
+
+  it("applies toggle classes based on expanded state", async () => {
+    const user = userEvent.setup();
+    render(<CphInquiryCard {...props} />);
+    const collapsed = screen.getByRole("button", { name: "Read note" });
+    expect(collapsed).toHaveClass("cph-card__toggle");
+    expect(collapsed).not.toHaveClass("cph-card__toggle--open");
+    expect(collapsed).not.toHaveClass("Stryker");
+    await user.click(collapsed);
+    const expanded = screen.getByRole("button", { name: "Close note" });
+    expect(expanded).toHaveClass("cph-card__toggle--open");
+  });
+
+  it("sets aria-label from the default action label", () => {
+    render(<CphInquiryCard {...props} />);
+    expect(screen.getByRole("button", { name: "Read note" })).toHaveAttribute(
+      "aria-label",
+      "Read note",
+    );
+  });
+
+  it("sets aria-label for a string action label", () => {
+    render(<CphInquiryCard {...props} actionLabel="Review note" />);
+    expect(screen.getByRole("button", { name: "Review note" })).toHaveAttribute(
+      "aria-label",
+      "Review note",
+    );
+  });
 });

@@ -32,4 +32,12 @@ describe("CphCountBadge", () => {
       "true",
     );
   });
+  it("renders only the base class when no className is passed", () => {
+    render(<CphCountBadge>Notifications</CphCountBadge>);
+    expect(screen.getByText("Notifications")).toHaveAttribute("class", "cph-count-badge");
+  });
+  it("displays 99 without the plus for a count of exactly 99", () => {
+    render(<CphCountBadge count={99}>Notifications</CphCountBadge>);
+    expect(screen.getByText("99")).toHaveClass("cph-count-badge__value");
+  });
 });

@@ -36,4 +36,9 @@ describe("CphRule", () => {
     const { container } = render(<CphRule className="cph-test-custom-rule" />);
     expect(container.querySelector(".cph-rule.cph-test-custom-rule")).not.toBeNull();
   });
+
+  it("keeps the base class only when no className is provided", () => {
+    const { container } = render(<CphRule />);
+    expect(container.querySelector("hr")?.className).toBe("cph-rule");
+  });
 });

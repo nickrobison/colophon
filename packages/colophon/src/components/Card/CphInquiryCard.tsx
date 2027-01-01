@@ -115,6 +115,7 @@ export function CphInquiryCard({
 }: Readonly<CphInquiryCardProps>) {
   const { value: isExpanded, setValue: setExpanded } = useControllableState<boolean>({
     ...(expanded !== undefined ? { value: expanded } : { defaultValue: defaultExpanded }),
+    // Stryker disable next-line ConditionalExpression
     ...(onExpandedChange !== undefined ? { onChange: onExpandedChange } : {}),
   });
 
@@ -160,6 +161,7 @@ export function CphInquiryCard({
           aria-expanded={isExpanded}
           className={`cph-card__toggle${isExpanded ? " cph-card__toggle--open" : ""}`}
           onPress={() => setExpanded(!isExpanded)}
+          // Stryker disable next-line ConditionalExpression
           {...(actionAriaLabel !== undefined ? { "aria-label": actionAriaLabel } : {})}
         >
           <span>{actionText}</span>

@@ -29,7 +29,7 @@ export function CphPageHeading({
   title,
   description,
   actions,
-  size = "default",
+  size,
   className = "",
 }: Readonly<CphPageHeadingProps>): ReactElement {
   const Title = `h${level}` as const;
