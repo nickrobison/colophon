@@ -203,4 +203,237 @@ describe("CphDialog", () => {
     unmount();
     expect(document.body.style.overflow).toBe("");
   });
+
+  it("defaults size to md", () => {
+    render(
+      <CphDialog isOpen title="Default size">
+        Body
+      </CphDialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Default size" })).toHaveClass("cph-dialog--md");
+  });
+
+  it("trims the dialog class list", () => {
+    render(
+      <CphDialog isOpen title="Trimmed">
+        Body
+      </CphDialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Trimmed" })).toHaveAttribute(
+      "class",
+      "cph-dialog cph-dialog--modal cph-dialog--md",
+    );
+  });
+
+  it("applies a custom className", () => {
+    render(
+      <CphDialog isOpen className="flex" title="Custom">
+        Body
+      </CphDialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Custom" })).toHaveAttribute(
+      "class",
+      "cph-dialog cph-dialog--modal cph-dialog--md flex",
+    );
+  });
+
+  it("renders closed by default without defaultOpen", () => {
+    render(<CphDialog title="Closed">Body</CphDialog>);
+    expect(screen.queryByRole("dialog", { name: "Closed" })).toBeNull();
+  });
+
+  it("traps focus by default for right placement", () => {
+    render(
+      <CphDialog isOpen placement="right" title="Right">
+        Body
+      </CphDialog>,
+    );
+    expect(document.querySelector(".cph-dialog__overlay")).not.toBeNull();
+  });
+
+  it("does not trap focus by default for fullscreen placement", () => {
+    render(
+      <CphDialog isOpen placement="fullscreen" title="Full">
+        Body
+      </CphDialog>,
+    );
+    expect(document.querySelector(".cph-dialog__overlay")).toBeNull();
+  });
+
+  it("honors focusTrap false even for modal placement", () => {
+    render(
+      <CphDialog isOpen focusTrap={false} title="Untrapped modal">
+        Body
+      </CphDialog>,
+    );
+    expect(document.querySelector(".cph-dialog__overlay")).toBeNull();
+  });
+
+  it("omits the heading when no title is provided", () => {
+    render(
+      <CphDialog isOpen aria-label="No title">
+        Body
+      </CphDialog>,
+    );
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+
+  it("does not set aria-label when a title is provided", () => {
+    render(
+      <CphDialog isOpen title="Titled">
+        Body
+      </CphDialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Titled" })).not.toHaveAttribute("aria-label");
+  });
+
+  it("sets aria-label when supplied", () => {
+    render(
+      <CphDialog isOpen aria-label="Named">
+        Body
+      </CphDialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Named" })).toHaveAttribute("aria-label", "Named");
+  });
+
+  it("omits description markup when not provided", () => {
+    render(
+      <CphDialog isOpen title="No desc">
+        Body
+      </CphDialog>,
+    );
+    expect(document.querySelector(".cph-dialog__description")).toBeNull();
+    expect(screen.getByRole("dialog", { name: "No desc" })).not.toHaveAttribute("aria-describedby");
+  });
+
+  it("omits footer markup when not provided", () => {
+    render(
+      <CphDialog isOpen title="No footer">
+        Body
+      </CphDialog>,
+    );
+    expect(document.querySelector(".cph-dialog__footer")).toBeNull();
+  });
+
+  it("applies the modal placement class to the modal wrapper", () => {
+    render(
+      <CphDialog isOpen title="Modal">
+        Body
+      </CphDialog>,
+    );
+    expect(document.querySelector(".cph-dialog__modal")).toHaveClass("cph-dialog__modal--modal");
+  });
+
+  it("applies inline style", () => {
+    render(
+      <CphDialog isOpen title="Styled" style={{ color: "rgb(255, 0, 0)" }}>
+        Body
+      </CphDialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Styled" })).toHaveStyle({ color: "rgb(255, 0, 0)" });
+  });
+
+  it("omits style when not provided", () => {
+    render(
+      <CphDialog isOpen title="Unstyled">
+        Body
+      </CphDialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Unstyled" })).not.toHaveAttribute("style");
+  });
+
+  it("closes an uncontrolled non-modal dialog on Escape", () => {
+    const onClose = vi.fn();
+    render(
+      <CphDialog defaultOpen focusTrap={false} placement="bottom" onClose={onClose} title="Sheet">
+        Body
+      </CphDialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Sheet" })).toBeDefined();
+    fireEvent.keyDown(screen.getByRole("dialog", { name: "Sheet" }), { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Sheet" })).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not crash when Escape dismisses without callbacks", () => {
+    render(
+      <CphDialog defaultOpen focusTrap={false} placement="bottom" title="Sheet2">
+        Body
+      </CphDialog>,
+    );
+    expect(() =>
+      fireEvent.keyDown(screen.getByRole("dialog", { name: "Sheet2" }), { key: "Escape" }),
+    ).not.toThrow();
+    expect(screen.queryByRole("dialog", { name: "Sheet2" })).toBeNull();
+  });
+
+  it("closes via close button without callbacks", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphDialog defaultOpen title="Minutes2">
+        Body
+      </CphDialog>,
+    );
+    await user.click(screen.getByRole("button", { name: "Close dialog" }));
+    expect(screen.queryByRole("dialog", { name: "Minutes2" })).toBeNull();
+  });
+
+  it("closes on outside press without callbacks", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphDialog isOpen title="Feedback2">
+        Body
+      </CphDialog>,
+    );
+    const overlay = document.querySelector(".cph-dialog__overlay") as Element;
+    expect(() => user.click(overlay)).not.toThrow();
+  });
+
+  it("re-subscribes Escape handler when onClose changes", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(
+      <CphDialog isOpen focusTrap={false} placement="bottom" onClose={first} title="Review">
+        Body
+      </CphDialog>,
+    );
+    rerender(
+      <CphDialog isOpen focusTrap={false} placement="bottom" onClose={second} title="Review">
+        Body
+      </CphDialog>,
+    );
+    fireEvent.keyDown(screen.getByRole("dialog", { name: "Review" }), { key: "Escape" });
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+  });
+
+  it("locks body scroll when opened after mount", () => {
+    const { rerender } = render(
+      <CphDialog isOpen={false} focusTrap={false} placement="bottom" title="Scroll">
+        Body
+      </CphDialog>,
+    );
+    expect(document.body.style.overflow).toBe("");
+    rerender(
+      <CphDialog isOpen focusTrap={false} placement="bottom" title="Scroll">
+        Body
+      </CphDialog>,
+    );
+    expect(document.body.style.overflow).toBe("hidden");
+  });
+
+  it("reacts to scrollLock changes after mount", () => {
+    const { rerender } = render(
+      <CphDialog isOpen focusTrap={false} placement="bottom" scrollLock title="Scroll2">
+        Body
+      </CphDialog>,
+    );
+    expect(document.body.style.overflow).toBe("hidden");
+    rerender(
+      <CphDialog isOpen focusTrap={false} placement="bottom" scrollLock={false} title="Scroll2">
+        Body
+      </CphDialog>,
+    );
+    expect(document.body.style.overflow).toBe("");
+  });
 });

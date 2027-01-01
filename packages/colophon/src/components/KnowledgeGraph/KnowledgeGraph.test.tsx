@@ -34,4 +34,39 @@ describe("CphKnowledgeGraph", () => {
     render(<CphKnowledgeGraph nodes={[primary]} edges={[]} label="g" />);
     expect(screen.getByRole("img", { name: /highlighted cluster/ })).toBeVisible();
   });
+
+  it("renders an edge path for each edge", () => {
+    const { container } = render(
+      <CphKnowledgeGraph nodes={[node]} edges={["M100 100 200 200", "M0 0 10 10"]} label="g" />,
+    );
+    expect(container.querySelectorAll("path")).toHaveLength(2);
+  });
+
+  it("applies base and highlighted classes to dots and labels", () => {
+    const { container } = render(
+      <CphKnowledgeGraph nodes={[node, primary]} edges={[]} label="g" />,
+    );
+    const dots = Array.from(container.querySelectorAll("circle.cph-graph__dot, circle"));
+    const nonPrimaryDot = container.querySelector("circle:nth-of-type(2)") ?? null;
+    const dotClasses = Array.from(container.querySelectorAll("circle")).map((c) =>
+      c.getAttribute("class"),
+    );
+    expect(dotClasses).toContain("cph-graph__dot");
+    expect(dotClasses).toContain("cph-graph__dot cph-graph__dot--primary");
+    const primaryDot = Array.from(container.querySelectorAll("circle")).find((c) =>
+      c.getAttribute("class")?.includes("cph-graph__dot--primary"),
+    );
+    expect(primaryDot).not.toBeUndefined();
+    const nonPrimaryDotClass = Array.from(container.querySelectorAll("circle"))
+      .map((c) => c.getAttribute("class"))
+      .find((c) => c === "cph-graph__dot");
+    expect(nonPrimaryDotClass).toBe("cph-graph__dot");
+    const labelClasses = Array.from(container.querySelectorAll("text")).map((t) =>
+      t.getAttribute("class"),
+    );
+    expect(labelClasses).toContain("cph-graph__label");
+    expect(labelClasses).toContain("cph-graph__label cph-graph__label--primary");
+    const nonPrimaryLabelClass = labelClasses.find((c) => c === "cph-graph__label");
+    expect(nonPrimaryLabelClass).toBe("cph-graph__label");
+  });
 });

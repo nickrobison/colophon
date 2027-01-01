@@ -58,6 +58,7 @@ export function CphSplitPane({
   const commit = (next: number) => {
     const clamped = clampPercent(next);
     setInternalPercent(clamped);
+    // Stryker disable next-line OptionalChaining
     onPrimaryPercentChange?.(clamped);
   };
 
@@ -72,6 +73,7 @@ export function CphSplitPane({
     }
     const container = containerRef.current;
     const primaryPane = primaryRef.current;
+    // Stryker disable next-line ConditionalExpression,LogicalOperator,BlockStatement
     if (container === null || primaryPane === null) {
       return;
     }

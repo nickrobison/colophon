@@ -58,4 +58,15 @@ describe("CphProcessingBadge", () => {
     render(<CphProcessingBadge status="available" label="KPL-041" className="mt-4" />);
     expect(screen.getByRole("status")).toHaveClass("mt-4");
   });
+  it("renders only the base class when no className is passed", () => {
+    render(<CphProcessingBadge status="pending" label="KPL-041" />);
+    expect(screen.getByRole("status")).toHaveAttribute(
+      "class",
+      "cph-badge gap-cph-2 whitespace-nowrap",
+    );
+  });
+  it("renders only the pending spinner, not the available check, while pending", () => {
+    const { container } = render(<CphProcessingBadge status="pending" label="KPL-041" />);
+    expect(container.querySelectorAll("svg")).toHaveLength(1);
+  });
 });

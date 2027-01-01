@@ -28,4 +28,24 @@ describe("CphPanel", () => {
     expect(container.querySelector(".cph-panel__description")).not.toBeNull();
     expect(container.querySelector(".cph-panel__actions")).not.toBeNull();
   });
+
+  it("omits description, actions and footer when not provided", () => {
+    const { container } = render(
+      <CphPanel heading={<h2>Inquiry register</h2>}>
+        <p>Rows</p>
+      </CphPanel>,
+    );
+    expect(container.querySelector(".cph-panel__description")).toBeNull();
+    expect(container.querySelector(".cph-panel__actions")).toBeNull();
+    expect(container.querySelector(".cph-panel__footer")).toBeNull();
+  });
+
+  it("uses the empty default className", () => {
+    const { container } = render(
+      <CphPanel heading={<h2>Inquiry register</h2>}>
+        <p>Rows</p>
+      </CphPanel>,
+    );
+    expect(container.firstElementChild?.className).toBe("cph-panel");
+  });
 });

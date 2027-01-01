@@ -63,8 +63,8 @@ function runFull(pkg) {
 
 function runMutate(pkg, files) {
   console.log(`== ${pkg} mutate`);
-  const args = ["--filter", pkg, "stryker", "--mutate", files.join(",")];
-  execFileSync("pnpm", args, { cwd: REPO, stdio: "inherit" });
+  const strykerArgs = ["--filter", pkg, "stryker", "--mutate", files.join(",")];
+  execFileSync("pnpm", strykerArgs, { cwd: REPO, stdio: "inherit" });
 }
 
 for (const [pkg, info] of packages) {

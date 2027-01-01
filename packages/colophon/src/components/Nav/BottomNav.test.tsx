@@ -20,4 +20,16 @@ describe("CphBottomNav", () => {
     await user.click(screen.getByRole("option", { name: "Explore" }));
     expect(onSelect).toHaveBeenCalledWith("explore");
   });
+  it("marks the selected item", () => {
+    render(<CphBottomNav items={items} aria-label="Primary navigation" selectedId="explore" />);
+    expect(screen.getByRole("option", { name: "Explore" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+  it("does not throw when selecting without onSelect", async () => {
+    const user = userEvent.setup();
+    render(<CphBottomNav items={items} aria-label="Primary navigation" />);
+    await user.click(screen.getByRole("option", { name: "Explore" }));
+  });
 });

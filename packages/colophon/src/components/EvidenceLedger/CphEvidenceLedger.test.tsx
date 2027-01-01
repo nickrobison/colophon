@@ -45,4 +45,41 @@ describe("CphEvidenceLedger", () => {
     expect(container.firstElementChild?.classList.contains("cph-evidence-ledger")).toBe(true);
     expect(container.firstElementChild?.classList.contains("mt-4")).toBe(true);
   });
+  it("renders the default empty message when none is provided", () => {
+    render(<CphEvidenceLedger items={[]} />);
+    expect(screen.getByText("No recently connected evidence.")).toBeVisible();
+  });
+
+  it("merges a custom className on the root", () => {
+    const { container } = render(<CphEvidenceLedger items={[]} className="mt-4" />);
+    expect(container.firstElementChild).toHaveAttribute("class", "cph-evidence-ledger mt-4");
+  });
+
+  it("uses the default root class without a custom className", () => {
+    const { container } = render(<CphEvidenceLedger items={items} />);
+    expect(container.firstElementChild).toHaveAttribute("class", "cph-evidence-ledger");
+  });
+
+  it("does not set aria-label when none is provided", () => {
+    const { container } = render(<CphEvidenceLedger items={items} />);
+    const list = container.querySelector("ul");
+    expect(list).not.toHaveAttribute("aria-label");
+  });
+
+  it("applies the base row class to tagged entries", () => {
+    const { container } = render(<CphEvidenceLedger items={items} />);
+    const taggedRow = container.querySelectorAll("li")[0];
+    expect(taggedRow).toHaveClass("cph-evidence-ledger__row");
+    expect(taggedRow).not.toHaveClass("cph-evidence-ledger__row--without-tag");
+  });
+
+  it("renders meta only when provided", () => {
+    const { container } = render(<CphEvidenceLedger items={items} />);
+    expect(container.querySelectorAll(".cph-evidence-ledger__meta")).toHaveLength(2);
+  });
+
+  it("renders a tag badge for tagged entries", () => {
+    render(<CphEvidenceLedger items={items} />);
+    expect(screen.getByText("REVIEWED")).toBeInTheDocument();
+  });
 });

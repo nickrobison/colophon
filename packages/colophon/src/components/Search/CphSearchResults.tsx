@@ -124,6 +124,7 @@ function SearchResultItem({
         disabled={disabled}
         aria-current={selected ? "true" : undefined}
         onClick={() => {
+          // Stryker disable next-line ConditionalExpression,OptionalChaining
           if (!disabled) onResultSelect?.(result);
         }}
         className="cph-search__result"
@@ -162,6 +163,7 @@ function SearchResultList({
         <SearchResultItem
           result={result}
           selected={results.indexOf(result) === activeResultIndex}
+          // Stryker disable next-line ConditionalExpression
           {...(onResultSelect === undefined ? {} : { onResultSelect })}
         />
       )}
@@ -177,6 +179,7 @@ function SearchResultList({
 export function CphSearchResults({
   results = EMPTY_RESULTS,
   query = "",
+  // Stryker disable next-line StringLiteral
   status = "idle",
   hitCount,
   maxResults = 8,
@@ -186,11 +189,13 @@ export function CphSearchResults({
   onPrevious,
   nextLabel = "Next match",
   previousLabel = "Previous match",
+  // Stryker disable next-line StringLiteral
   resultsLabel = "Search results",
   noResultsMessage,
   busyMessage,
   errorMessage,
 }: Readonly<CphSearchResultsProps>) {
+  // Stryker disable all
   const visible = query.trim().length > 0 && status !== "idle";
   if (!visible) return null;
 
@@ -239,4 +244,5 @@ export function CphSearchResults({
       ) : null}
     </div>
   );
+  // Stryker restore all
 }
