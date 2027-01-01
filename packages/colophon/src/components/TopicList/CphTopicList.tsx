@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
+import { GridList, GridListItem } from "react-aria-components";
 
 import { useCphDensityValue } from "../../theme/cphContext";
 import { composeClassName } from "../../utils/composeClassName";
@@ -41,15 +42,20 @@ export function CphTopicList({
 }: Readonly<CphTopicListProps>): ReactElement {
   const density = useCphDensityValue();
   return (
-    <ol
+    <GridList
       className={composeClassName("cph-topic-list", className)}
       {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
+      items={items}
+      selectionMode="none"
+      dependencies={[items, max, density]}
     >
-      {items.map((item, index) => {
+      {(item) => {
+        const index = items.findIndex((candidate) => candidate.id === item.id);
         const width = clampPercent(item.value, max);
         const percent = Math.round(width);
+        const textValue = typeof item.name === "string" ? item.name : item.id;
         return (
-          <li key={item.id} className="cph-topic-list__row">
+          <GridListItem id={item.id} textValue={textValue} className="cph-topic-list__row">
             {density !== "dense" && (
               <span aria-hidden="true" className="cph-topic-list__rank">
                 {String(index + 1).padStart(2, "0")}
@@ -65,9 +71,9 @@ export function CphTopicList({
               </span>
             </span>
             <span className="cph-topic-list__value">{percent}%</span>
-          </li>
+          </GridListItem>
         );
-      })}
-    </ol>
+      }}
+    </GridList>
   );
 }
