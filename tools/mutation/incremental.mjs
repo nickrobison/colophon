@@ -1,36 +1,7 @@
 #!/usr/bin/env node
-/**
- * Incremental mutation runner.
- *
- * Stryker's built-in `--incremental` flag only skips already-killed mutants
- * within a single package's report. It does not detect which packages changed
- * or select `--mutate` file lists across the workspace, so this script wraps
- * it: it diffs the current branch against the base, groups changed files by
- * package, and runs either a full Stryker pass (test/config/other changes) or
- * a targeted `--mutate <files>` run (source-only changes).
- *
- * Usage: pnpm run stryker:incremental [--base <ref>]  (default base: origin/master)
- */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
+import { readFileSync } from "node:fs";
 import process from "node:process";
-
-// Resolve a binary to an absolute path so we do not rely on PATH resolution
-// at exec time (SonarCloud S4036). Falls back to the bare name if not found.
-function resolveBin(name) {
-  const sep = process.platform === "win32" ? ";" : ":";
-  for (const dir of (process.env.PATH || "").split(sep)) {
-    if (!dir) continue;
-    const candidate = path.join(dir, name);
-    if (existsSync(candidate)) return candidate;
-  }
-  return name;
-}
-
-const GIT = resolveBin("git");
-const PNPM = resolveBin("pnpm");
-const FIXED_PATH = "/usr/local/bin:/usr/bin:/bin";
 
 const REPO = process.cwd();
 const args = process.argv.slice(2);
@@ -39,10 +10,9 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === "--base") base = args[++i];
 }
 
-const diffOutput = execFileSync(GIT, ["diff", "--name-only", `${base}...HEAD`], {
+const diffOutput = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], {
   cwd: REPO,
   encoding: "utf8",
-  env: { ...process.env, PATH: FIXED_PATH },
 });
 const changed = diffOutput
   .split("\n")
@@ -62,11 +32,7 @@ function ensure(pkg) {
 
 for (const file of changed) {
   try {
-    execFileSync(GIT, ["cat-file", "-e", `${base}:${file}`], {
-      cwd: REPO,
-      stdio: "ignore",
-      env: { ...process.env, PATH: FIXED_PATH },
-    });
+    execFileSync("git", ["cat-file", "-e", `${base}:${file}`], { cwd: REPO, stdio: "ignore" });
   } catch {
     continue; // deleted file
   }
@@ -92,21 +58,13 @@ function hasStrykerScript(pkg) {
 
 function runFull(pkg) {
   console.log(`== ${pkg} full`);
-  execFileSync(PNPM, ["--filter", pkg, "stryker"], {
-    cwd: REPO,
-    stdio: "inherit",
-    env: { ...process.env, PATH: FIXED_PATH },
-  });
+  execFileSync("pnpm", ["--filter", pkg, "stryker"], { cwd: REPO, stdio: "inherit" });
 }
 
 function runMutate(pkg, files) {
   console.log(`== ${pkg} mutate`);
   const strykerArgs = ["--filter", pkg, "stryker", "--mutate", files.join(",")];
-  execFileSync(PNPM, strykerArgs, {
-    cwd: REPO,
-    stdio: "inherit",
-    env: { ...process.env, PATH: FIXED_PATH },
-  });
+  execFileSync("pnpm", strykerArgs, { cwd: REPO, stdio: "inherit" });
 }
 
 for (const [pkg, info] of packages) {

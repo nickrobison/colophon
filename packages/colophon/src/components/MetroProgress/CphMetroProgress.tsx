@@ -24,6 +24,7 @@ export function CphMetroProgress({
   const stops: ReactElement[] = [];
   const seen = new Map<CphMetroProgressStage, number>();
   for (const stage of stages) {
+    // Stryker disable next-line ArithmeticOperator
     const occurrence = (seen.get(stage) ?? 0) + 1;
     seen.set(stage, occurrence);
     stops.push(

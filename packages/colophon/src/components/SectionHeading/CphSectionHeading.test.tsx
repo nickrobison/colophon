@@ -36,4 +36,9 @@ describe("CphSectionHeading", () => {
     expect(container.firstElementChild?.classList.contains("cph-section-heading")).toBe(true);
     expect(container.firstElementChild?.classList.contains("mt-4")).toBe(true);
   });
+
+  it("keeps the base class only when no className is provided", () => {
+    const { container } = render(<CphSectionHeading title="Title" />);
+    expect(container.firstElementChild?.className).toBe("cph-section-heading");
+  });
 });

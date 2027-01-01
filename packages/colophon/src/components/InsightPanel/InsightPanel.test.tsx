@@ -4,6 +4,14 @@ import { describe, expect, it } from "vitest";
 
 import { CphInsightPanel } from "./InsightPanel";
 describe("CphInsightPanel", () => {
+  it("renders the default eyebrow when none is provided", () => {
+    const { container } = render(
+      <CphInsightPanel title="An emerging connection">
+        <p>Body</p>
+      </CphInsightPanel>,
+    );
+    expect(container.querySelector(".cph-insight__folio")?.textContent).toBe("FIELD NOTE · 017");
+  });
   it("reveals evidence brief on action and exposes disclosure state", async () => {
     const user = userEvent.setup();
     render(

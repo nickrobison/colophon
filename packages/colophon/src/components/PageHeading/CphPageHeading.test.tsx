@@ -26,8 +26,26 @@ describe("CphPageHeading", () => {
     render(<CphPageHeading title="A closer reading." />);
 
     expect(screen.getByRole("heading", { level: 1, name: "A closer reading." })).toBeVisible();
+    expect(document.querySelector(".cph-eyebrow")).toBeNull();
     expect(document.querySelector(".cph-page-heading__actions")).toBeNull();
     expect(document.querySelector(".cph-page-heading__description")).toBeNull();
+  });
+
+  it("omits the eyebrow span when eyebrow is not provided", () => {
+    render(<CphPageHeading title="Title" />);
+    expect(document.querySelector(".cph-eyebrow")).toBeNull();
+  });
+
+  it("uses the empty default className", () => {
+    const { container } = render(<CphPageHeading title="Title" />);
+    expect(container.firstElementChild?.className).toBe("cph-page-heading");
+  });
+
+  it("composes hero and custom className as separate tokens", () => {
+    const { container } = render(<CphPageHeading title="Title" size="hero" className="mt-4" />);
+    expect(container.firstElementChild?.className).toBe(
+      "cph-page-heading cph-page-heading--hero mt-4",
+    );
   });
 
   it("renders the title at the requested heading level", () => {

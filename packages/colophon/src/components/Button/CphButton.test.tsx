@@ -78,4 +78,51 @@ describe("CphButton", () => {
     expect(btn).toBeDisabled();
     expect(btn).not.toHaveAttribute("data-hovered");
   });
+
+  it("applies the base and default variant class names", () => {
+    render(<CphButton>Alpha</CphButton>);
+    expect(screen.getByRole("button", { name: "Alpha" })).toHaveAttribute(
+      "class",
+      "cph-btn cph-btn--primary",
+    );
+  });
+
+  it("does not append an empty className token", () => {
+    render(<CphButton className="">Alpha</CphButton>);
+    expect(screen.getByRole("button", { name: "Alpha" })).toHaveAttribute(
+      "class",
+      "cph-btn cph-btn--primary",
+    );
+  });
+
+  it("appends a custom className", () => {
+    render(<CphButton className="mt-4">Alpha</CphButton>);
+    expect(screen.getByRole("button", { name: "Alpha" })).toHaveAttribute(
+      "class",
+      "cph-btn cph-btn--primary mt-4",
+    );
+  });
+
+  it("adds the loading class and keeps the default when loading", () => {
+    render(
+      <CphButton isLoading loadingText="Saving...">
+        Save
+      </CphButton>,
+    );
+    const btn = screen.getByRole("button");
+    expect(btn).toHaveClass("cph-btn--loading");
+    expect(btn).toHaveAttribute("class", expect.stringContaining("cph-btn cph-btn--primary"));
+  });
+
+  it("does not add a loading class when not loading", () => {
+    render(<CphButton>Alpha</CphButton>);
+    expect(screen.getByRole("button", { name: "Alpha" })).not.toHaveClass("cph-btn--loading");
+  });
+
+  it("renders the loader icon with aria-hidden", () => {
+    render(<CphButton isLoading>Alpha</CphButton>);
+    const svg = screen.getByRole("button").querySelector("svg");
+    expect(svg).not.toBeNull();
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+  });
 });

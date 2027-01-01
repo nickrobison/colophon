@@ -63,7 +63,7 @@ export function CphInsightPanel({
           <CphIcon name={open ? "chevron" : "arrow"} size={15} />
         </CphButton>
       )}
-      {open && brief !== undefined && (
+      {open && (
         <div className="cph-insight__disclosure" id={briefId}>
           <strong>{briefHeading}</strong>
           <p>{brief}</p>

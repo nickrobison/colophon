@@ -14,16 +14,19 @@ describe("CphLegend", () => {
           { id: "done", label: "Done", marker: "stop", tone: "done" },
           { id: "progress", label: "In progress", marker: "stop", tone: "progress" },
           { id: "todo", label: "To do", marker: "stop", tone: "todo" },
+          { id: "default", label: "Default marker" },
         ]}
       />,
     );
 
     expect(screen.getByRole("list", { name: "Progress legend" })).toBeVisible();
-    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    expect(screen.getAllByRole("listitem")).toHaveLength(6);
     expect(screen.getByText("Highlighted cluster")).toBeVisible();
     expect(screen.getByText("In progress")).toBeVisible();
+    expect(container.firstElementChild?.className).toBe("cph-legend");
+    expect(container.firstElementChild).toHaveAttribute("aria-label", "Progress legend");
     const markers = container.querySelectorAll(".cph-legend__marker");
-    expect(markers).toHaveLength(5);
+    expect(markers).toHaveLength(6);
     markers.forEach((marker) => expect(marker).toHaveAttribute("aria-hidden", "true"));
     expect(
       container.querySelector(".cph-legend__marker--dot.cph-legend__marker--primary"),
@@ -31,6 +34,9 @@ describe("CphLegend", () => {
     expect(
       container.querySelector(".cph-legend__marker--stop.cph-legend__marker--progress"),
     ).not.toBeNull();
+    expect(
+      container.querySelectorAll(".cph-legend__marker--dot.cph-legend__marker--neutral"),
+    ).toHaveLength(2);
   });
 
   it("supports line markers and custom className", () => {
