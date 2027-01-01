@@ -16,8 +16,8 @@ describe("CphTopicList", () => {
       />,
     );
 
-    expect(screen.getByRole("grid", { name: "Dominant fields" })).toBeVisible();
-    expect(screen.getAllByRole("row")).toHaveLength(2);
+    expect(screen.getByRole("list", { name: "Dominant fields" })).toBeVisible();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(screen.getByText("01")).toHaveClass("cph-topic-list__rank");
     expect(screen.getByText("Scientific method")).toBeVisible();
     expect(screen.getByText("842 sources")).toBeVisible();
@@ -64,10 +64,32 @@ describe("CphTopicList", () => {
   });
 
   it("merges a custom className", () => {
-    render(<CphTopicList ariaLabel="Topics" items={[]} className="mt-4" />);
-    const grid = screen.getByRole("grid", { name: "Topics" });
-    expect(grid.classList.contains("cph-topic-list")).toBe(true);
-    expect(grid.classList.contains("mt-4")).toBe(true);
+    render(<CphTopicList items={[]} className="mt-4" />);
+    const list = screen.getByRole("list");
+    expect(list.classList.contains("cph-topic-list")).toBe(true);
+    expect(list.classList.contains("mt-4")).toBe(true);
+    expect(list.getAttribute("aria-label")).toBeNull();
+  });
+
+  it("keeps semantic list items with rich names and no grid keyboard behavior", () => {
+    render(
+      <CphTopicList
+        ariaLabel="Topics"
+        items={[
+          { id: "rich", name: <span>Rich name</span>, count: "12 sources", value: 50 },
+          { id: "plain", name: "Plain name", value: 25 },
+        ]}
+      />,
+    );
+    const list = screen.getByRole("list", { name: "Topics" });
+    expect(list.tagName).toBe("OL");
+    expect(list).not.toHaveAttribute("tabindex");
+    const rows = screen.getAllByRole("listitem");
+    expect(rows[0]).not.toHaveAttribute("tabindex");
+    expect(rows[0]).not.toHaveAttribute("aria-label");
+    expect(rows[0]).toHaveTextContent("Rich name");
+    expect(rows[0]).toHaveTextContent("12 sources");
+    expect(rows[0]).toHaveTextContent("50%");
   });
 
   it("updates meters when max changes over a stable items array", () => {
@@ -104,10 +126,10 @@ describe("CphTopicList", () => {
     const alpha = { id: "alpha", name: "Alpha", value: 10 };
     const beta = { id: "beta", name: "Beta", value: 20 };
     const { rerender } = render(<CphTopicList ariaLabel="Topics" items={[alpha, beta]} />);
-    expect(within(screen.getAllByRole("row")[0]!).getByText("01")).toBeVisible();
+    expect(within(screen.getAllByRole("listitem")[0]!).getByText("01")).toBeVisible();
 
     rerender(<CphTopicList ariaLabel="Topics" items={[beta, alpha]} />);
-    const rows = screen.getAllByRole("row");
+    const rows = screen.getAllByRole("listitem");
     expect(within(rows[0]!).getByText("Beta")).toBeVisible();
     expect(within(rows[0]!).getByText("01")).toBeVisible();
     expect(within(rows[1]!).getByText("Alpha")).toBeVisible();
