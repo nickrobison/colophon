@@ -47,6 +47,18 @@ import { CphPdfViewer, CphPdfStage } from "@nickrobison/colophon-pdf";
 The viewer mounts the annotation provider and save state itself; swap the
 persistence backend with the viewer's `annotationAdapter` prop.
 
+## Search
+
+`CphPdfSearch` delegates query debouncing to core `CphSearch`. Pass a Luxon
+`Duration` via `debounce` to tune it; default 150ms, zero disables.
+
+```tsx
+import { CphPdfSearch } from "@nickrobison/colophon-pdf";
+import { Duration } from "luxon";
+
+<CphPdfSearch debounce={Duration.fromMillis(150)} />;
+```
+
 ## Annotation persistence
 
 `CphPdfAnnotationsProvider` (mounted by the viewer) loads via the adapter on open

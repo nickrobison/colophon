@@ -1,5 +1,6 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Duration } from "luxon";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CphPdfSearch } from "./CphPdfSearch";
@@ -92,15 +93,15 @@ describe("CphPdfSearch", () => {
   it("debounces query changes before searching", async () => {
     const onQueryChange = vi.fn();
     const user = userEvent.setup();
-    render(<CphPdfSearch onQueryChange={onQueryChange} debounceMs={0} />);
+    render(<CphPdfSearch onQueryChange={onQueryChange} debounce={Duration.fromMillis(0)} />);
     await user.type(screen.getByPlaceholderText("Search concepts, sources, people…"), "in");
     await waitFor(() => expect(mocks.search.search).toHaveBeenCalled());
     expect(mocks.search.search).toHaveBeenLastCalledWith(expect.objectContaining({ text: "in" }));
   });
 
-  it("clears the engine session on an empty query", () => {
+  it("clears the engine session on an empty query", async () => {
     render(<CphPdfSearch query="" status="idle" />);
-    expect(mocks.search.clear).toHaveBeenCalled();
+    await waitFor(() => expect(mocks.search.clear).toHaveBeenCalled());
   });
 
   it("jumps to the result page and clears on select", async () => {
@@ -117,7 +118,7 @@ describe("CphPdfSearch", () => {
   it("reports an error when the document disallows searching", async () => {
     mocks.search.canSearch.mockReturnValue(false);
     const user = userEvent.setup();
-    render(<CphPdfSearch debounceMs={0} />);
+    render(<CphPdfSearch debounce={Duration.fromMillis(0)} />);
     await user.type(screen.getByPlaceholderText("Search concepts, sources, people…"), "in");
     await waitFor(() =>
       expect(screen.getByText("Searching is not permitted for this document.")).toBeVisible(),
@@ -128,7 +129,7 @@ describe("CphPdfSearch", () => {
   it("reports an error when the engine search rejects", async () => {
     mocks.search.search.mockRejectedValue(new Error("scan failed"));
     const user = userEvent.setup();
-    render(<CphPdfSearch debounceMs={0} />);
+    render(<CphPdfSearch debounce={Duration.fromMillis(0)} />);
     await user.type(screen.getByPlaceholderText("Search concepts, sources, people…"), "in");
     await waitFor(() => expect(screen.getByText("scan failed")).toBeVisible());
   });
@@ -136,7 +137,7 @@ describe("CphPdfSearch", () => {
   it("ignores superseded and cancelled search outcomes", async () => {
     mocks.search.search.mockResolvedValue({ status: "superseded", hitCount: 0 });
     const user = userEvent.setup();
-    render(<CphPdfSearch debounceMs={0} />);
+    render(<CphPdfSearch debounce={Duration.fromMillis(0)} />);
     await user.type(screen.getByPlaceholderText("Search concepts, sources, people…"), "in");
     await waitFor(() => expect(mocks.search.search).toHaveBeenCalled());
     expect(screen.queryByText(/failed/i)).not.toBeInTheDocument();
@@ -145,7 +146,7 @@ describe("CphPdfSearch", () => {
   it("maps string rejections and non-Error objects to an Error", async () => {
     mocks.search.search.mockRejectedValue("boom");
     const user = userEvent.setup();
-    render(<CphPdfSearch debounceMs={0} />);
+    render(<CphPdfSearch debounce={Duration.fromMillis(0)} />);
     await user.type(screen.getByPlaceholderText("Search concepts, sources, people…"), "in");
     await waitFor(() => expect(screen.getByText("boom")).toBeVisible());
   });
@@ -175,7 +176,7 @@ describe("CphPdfSearch", () => {
   it("maps object rejections with a message to an Error", async () => {
     mocks.search.search.mockRejectedValue({ message: "object boom" });
     const user = userEvent.setup();
-    render(<CphPdfSearch debounceMs={0} />);
+    render(<CphPdfSearch debounce={Duration.fromMillis(0)} />);
     await user.type(screen.getByPlaceholderText("Search concepts, sources, people…"), "in");
     await waitFor(() => expect(screen.getByText("object boom")).toBeVisible());
   });
@@ -188,5 +189,31 @@ describe("CphPdfSearch", () => {
     await user.click(screen.getByPlaceholderText("Search concepts, sources, people…"));
     await user.keyboard("{ArrowDown}");
     expect(mocks.search.goToHit).toHaveBeenCalledWith(1);
+  });
+
+  it("reruns search when a match option changes", async () => {
+    const { rerender } = render(
+      <CphPdfSearch
+        query="invoice"
+        status="complete"
+        debounce={Duration.fromMillis(0)}
+        matchCase={false}
+      />,
+    );
+    await waitFor(() => expect(mocks.search.search).toHaveBeenCalled());
+    mocks.search.search.mockClear();
+    rerender(
+      <CphPdfSearch
+        query="invoice"
+        status="complete"
+        debounce={Duration.fromMillis(0)}
+        matchCase
+      />,
+    );
+    await waitFor(() =>
+      expect(mocks.search.search).toHaveBeenCalledWith(
+        expect.objectContaining({ matchCase: true }),
+      ),
+    );
   });
 });

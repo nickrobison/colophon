@@ -6,7 +6,8 @@ import {
   type CphSearchStatus,
   composeClassName,
 } from "@nickrobison/colophon";
-import { useEffect, useState } from "react";
+import type { Duration } from "luxon";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { usePdfPageState } from "../../pdf/pageStateContext";
 
@@ -28,8 +29,8 @@ export interface CphPdfSearchProps {
   matchDiacritics?: boolean;
   regex?: boolean;
   ignoreWhitespace?: boolean;
-  /** Debounce in ms; default `150`, `0` disables. */
-  debounceMs?: number;
+  /** Debounce delay; default `150ms`, zero disables. */
+  debounce?: Duration;
   /** Minimum query length before searching; default `1`. */
   minQueryLength?: number;
   /** Fire on result select; also clears the query unless `false`. */
@@ -68,7 +69,7 @@ export function CphPdfSearch({
   matchDiacritics,
   regex,
   ignoreWhitespace,
-  debounceMs = 150,
+  debounce,
   minQueryLength = 1,
   clearOnSelect = true,
   resultsPlacement = "external",
@@ -84,19 +85,28 @@ export function CphPdfSearch({
   const [internalQuery, setInternalQuery] = useState(() => defaultQuery);
   const [localError, setLocalError] = useState<Error | null>(null);
   const currentQuery = query ?? internalQuery;
+  const optionKey = [
+    matchCase,
+    wholeWord,
+    matchDiacritics,
+    regex,
+    ignoreWhitespace,
+    minQueryLength,
+  ].join("|");
+  const previousOptionKey = useRef(optionKey);
 
   const setQuery = (value: string) => {
     if (query === undefined) setInternalQuery(value);
     onQueryChange?.(value);
   };
 
-  useEffect(() => {
-    const text = currentQuery.trim();
-    if (text.length < minQueryLength) {
-      if (text.length === 0) search.clear();
-      return;
-    }
-    const runSearch = async () => {
+  const runSearch = useCallback(
+    async (rawQuery: string) => {
+      const text = rawQuery.trim();
+      if (text.length < minQueryLength) {
+        if (text.length === 0) search.clear();
+        return;
+      }
       const options: Record<string, boolean> = {
         ...(regex ? { regex: true } : {}),
         ...(matchCase ? { matchCase: true } : {}),
@@ -115,22 +125,17 @@ export function CphPdfSearch({
       } catch (cause) {
         setLocalError(toError(cause));
       }
-    };
-    const timer = setTimeout(() => {
-      void runSearch();
-    }, debounceMs);
-    return () => clearTimeout(timer);
-  }, [
-    currentQuery,
-    minQueryLength,
-    debounceMs,
-    search,
-    regex,
-    matchCase,
-    wholeWord,
-    matchDiacritics,
-    ignoreWhitespace,
-  ]);
+    },
+    [search, regex, matchCase, wholeWord, matchDiacritics, ignoreWhitespace, minQueryLength],
+  );
+
+  useEffect(() => {
+    if (previousOptionKey.current === optionKey) {
+      return;
+    }
+    previousOptionKey.current = optionKey;
+    void runSearch(currentQuery);
+  }, [currentQuery, optionKey, runSearch]);
 
   const results = hits.map((hit) => ({
     id: `${hit.pageIndex}:${hit.start}:${hit.count}`,
@@ -183,6 +188,10 @@ export function CphPdfSearch({
         {...(query !== undefined ? { query } : {})}
         defaultQuery={defaultQuery}
         onQueryChange={setQuery}
+        {...(debounce !== undefined ? { debounce } : {})}
+        onDebouncedQueryChange={(value) => {
+          void runSearch(value);
+        }}
         onClear={handleClear}
         results={results}
         resultsPlacement={resultsPlacement}

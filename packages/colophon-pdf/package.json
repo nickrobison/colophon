@@ -49,7 +49,9 @@
   "dependencies": {
     "@embedpdf/engine": "catalog:",
     "@embedpdf/react": "catalog:",
+    "@types/luxon": "catalog:",
     "lucide-react": "catalog:",
+    "luxon": "catalog:",
     "react-aria-components": "catalog:",
     "zod": "catalog:"
   },

@@ -1,4 +1,6 @@
+import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { Search } from "lucide-react";
+import type { Duration } from "luxon";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, Input, SearchField } from "react-aria-components";
 
@@ -28,6 +30,10 @@ export interface CphSearchProps {
   defaultQuery?: string;
   /** Fired on every query change. */
   onQueryChange?: (value: string) => void;
+  /** Debounce delay for `onDebouncedQueryChange`; default 150ms, zero disables. */
+  debounce?: Duration;
+  /** Fired after the query changes settle for `debounce`. */
+  onDebouncedQueryChange?: (value: string) => void;
   /** Fired on submit with the current query. */
   onSubmit?: (value: string) => void;
   /** Fired when the clear affordance is used. */
@@ -58,6 +64,16 @@ export interface CphSearchProps {
 }
 
 const DEFAULT_PLACEHOLDER = "Search concepts, sources, people…";
+const DEFAULT_DEBOUNCE_MS = 150;
+
+/** Convert a Luxon Duration to a non-negative Pacer wait in milliseconds. */
+function durationToWaitMs(duration: Duration | undefined): number {
+  if (duration === undefined) {
+    return DEFAULT_DEBOUNCE_MS;
+  }
+  const waitMs = duration.toMillis();
+  return Number.isFinite(waitMs) && waitMs > 0 ? waitMs : 0;
+}
 
 /** Clamp a result index into the valid range for `count` results. */
 function clampResultIndex(count: number, index: number): number {
@@ -110,6 +126,8 @@ export function CphSearch({
   query,
   defaultQuery = "",
   onQueryChange,
+  debounce,
+  onDebouncedQueryChange,
   onSubmit,
   onClear,
   disabled = false,
@@ -138,6 +156,17 @@ export function CphSearch({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const hadTriggerOpen = useRef(false);
+  const debounceWaitMs = durationToWaitMs(debounce);
+  const debouncedQueryChange = useDebouncedCallback(
+    (value: string) => {
+      onDebouncedQueryChange?.(value);
+    },
+    { wait: debounceWaitMs },
+  );
+
+  useEffect(() => {
+    debouncedQueryChange(currentQuery);
+  }, [currentQuery, debouncedQueryChange]);
 
   // Inline trigger -> field swap is not a dialog or popover, so there is no
   // React Aria overlay to manage focus. Move focus to the field on expand and
