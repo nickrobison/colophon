@@ -2,6 +2,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import type { ReactNode } from "react";
 import { GridList, GridListItem } from "react-aria-components";
 
+import { useCphDensityValue } from "../../theme/cphContext";
 import { CphButton } from "../Button/CphButton";
 
 const EMPTY_RESULTS: readonly CphSearchResult[] = [];
@@ -104,10 +105,12 @@ function MatchNavigation({
 function SearchResultItem({
   result,
   selected,
+  showMeta,
   onResultSelect,
 }: Readonly<{
   result: CphSearchResult;
   selected: boolean;
+  showMeta: boolean;
   onResultSelect?: (result: CphSearchResult) => void;
 }>) {
   const disabled = result.disabled === true;
@@ -130,7 +133,9 @@ function SearchResultItem({
       >
         <span className="cph-search__result-label">{result.label}</span>
         {renderExcerpt(result.excerpt)}
-        {result.meta ? <span className="cph-search__result-meta">{result.meta}</span> : null}
+        {result.meta && showMeta ? (
+          <span className="cph-search__result-meta">{result.meta}</span>
+        ) : null}
       </button>
     </GridListItem>
   );
@@ -142,12 +147,14 @@ function SearchResultList({
   shown,
   activeResultIndex,
   resultsLabel,
+  showMeta,
   onResultSelect,
 }: Readonly<{
   results: readonly CphSearchResult[];
   shown: readonly CphSearchResult[];
   activeResultIndex: number;
   resultsLabel: string;
+  showMeta: boolean;
   onResultSelect?: (result: CphSearchResult) => void;
 }>) {
   return (
@@ -156,12 +163,13 @@ function SearchResultList({
       aria-label={resultsLabel}
       items={shown}
       selectionMode="none"
-      dependencies={[results, activeResultIndex]}
+      dependencies={[results, activeResultIndex, showMeta]}
     >
       {(result) => (
         <SearchResultItem
           result={result}
           selected={results.indexOf(result) === activeResultIndex}
+          showMeta={showMeta}
           {...(onResultSelect === undefined ? {} : { onResultSelect })}
         />
       )}
@@ -191,6 +199,7 @@ export function CphSearchResults({
   busyMessage,
   errorMessage,
 }: Readonly<CphSearchResultsProps>) {
+  const density = useCphDensityValue();
   const visible = query.trim().length > 0 && status !== "idle";
   if (!visible) return null;
 
@@ -234,6 +243,7 @@ export function CphSearchResults({
           shown={shown}
           activeResultIndex={activeResultIndex}
           resultsLabel={resultsLabel}
+          showMeta={density !== "dense"}
           {...resultSelectProps}
         />
       ) : null}

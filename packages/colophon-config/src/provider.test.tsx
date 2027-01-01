@@ -52,6 +52,50 @@ function PreferenceProbe() {
   );
 }
 
+function PairProbe() {
+  const { current, setPreference } = useCphPreferences();
+  const setPairPreference = setPreference as (
+    domain: "table",
+    value: { density?: "compact" | "comfortable"; theme?: "light" | "dark" },
+  ) => void;
+  return (
+    <div>
+      <div data-testid="pair-preferences">{JSON.stringify(current.table)}</div>
+      <button onClick={() => setPairPreference("table", { density: "compact" })}>density</button>
+      <button onClick={() => setPairPreference("table", { theme: "dark" })}>theme</button>
+      <button
+        onClick={() => {
+          setPairPreference("table", { density: "compact" });
+          setPairPreference("table", { theme: "dark" });
+        }}
+      >
+        both
+      </button>
+    </div>
+  );
+}
+
+const pairDomain = defineConfigDomain({
+  name: "table",
+  schema: z.object({
+    density: z.enum(["compact", "comfortable"]).default("comfortable"),
+    theme: z.enum(["light", "dark"]).default("light"),
+  }),
+  preferences: z.object({
+    density: z.enum(["compact", "comfortable"]).optional(),
+    theme: z.enum(["light", "dark"]).optional(),
+  }),
+});
+const pairDomains: Record<keyof CphConfigRegistry, CphConfigDomain> = { table: pairDomain };
+
+function renderPairProbe() {
+  return render(
+    <CphConfigProvider domains={pairDomains}>
+      <PairProbe />
+    </CphConfigProvider>,
+  );
+}
+
 describe("CphConfigProvider", () => {
   it("applies schema defaults", () => {
     render(
@@ -144,6 +188,27 @@ describe("CphConfigProvider", () => {
     expect(screen.getByTestId("pref-density")).toHaveTextContent("none");
     fireEvent.click(screen.getByRole("button", { name: "set" }));
     expect(screen.getByTestId("pref-density")).toHaveTextContent("compact");
+  });
+
+  it("setPreference merges sibling preferences", () => {
+    renderPairProbe();
+    fireEvent.click(screen.getByRole("button", { name: "density" }));
+    fireEvent.click(screen.getByRole("button", { name: "theme" }));
+    expect(screen.getByTestId("pair-preferences")).toHaveTextContent(
+      JSON.stringify({ density: "compact", theme: "dark" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "density" }));
+    expect(screen.getByTestId("pair-preferences")).toHaveTextContent(
+      JSON.stringify({ density: "compact", theme: "dark" }),
+    );
+  });
+
+  it("preserves sibling preferences in batched writes", () => {
+    renderPairProbe();
+    fireEvent.click(screen.getByRole("button", { name: "both" }));
+    expect(screen.getByTestId("pair-preferences")).toHaveTextContent(
+      JSON.stringify({ density: "compact", theme: "dark" }),
+    );
   });
 });
 

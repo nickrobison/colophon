@@ -6,12 +6,8 @@ const meta: Meta<typeof CphPanel> = {
   title: "Colophon/Panel",
   component: CphPanel,
   args: {
-    heading: (
-      <div>
-        <span className="cph-eyebrow">Corpus composition</span>
-        <h2>Dominant fields</h2>
-      </div>
-    ),
+    eyebrow: "Corpus composition",
+    heading: <h2>Dominant fields</h2>,
     children: <p>Panel body content.</p>,
     footer: <span>4 of 18</span>,
   },

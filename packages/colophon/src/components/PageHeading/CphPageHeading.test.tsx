@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { CphProvider } from "../../theme/CphProvider";
 import { CphPageHeading } from "./CphPageHeading";
 
 describe("CphPageHeading", () => {
@@ -20,6 +21,21 @@ describe("CphPageHeading", () => {
     ).toBeVisible();
     expect(screen.getByText("Trace ideas, people, and evidence.")).toBeVisible();
     expect(screen.getByRole("button", { name: "30 days" })).toBeVisible();
+  });
+
+  it("omits the description outside comfortable density", () => {
+    const { rerender } = render(
+      <CphProvider defaultDensity="compact">
+        <CphPageHeading title="Title" description="Supporting prose." />
+      </CphProvider>,
+    );
+    expect(screen.queryByText("Supporting prose.")).toBeNull();
+    rerender(
+      <CphProvider defaultDensity="dense">
+        <CphPageHeading title="Title" description="Supporting prose." />
+      </CphProvider>,
+    );
+    expect(screen.queryByText("Supporting prose.")).toBeNull();
   });
 
   it("renders without the optional eyebrow, description and actions", () => {

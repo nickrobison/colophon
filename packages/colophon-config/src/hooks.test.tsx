@@ -1,17 +1,28 @@
 import { render, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useCphConfig, useCphConfigDomain, useCphPreferences, useOptionalCphConfig } from "./hooks";
+import {
+  useCphConfig,
+  useCphConfigDomain,
+  useCphPreferences,
+  useOptionalCphConfig,
+  useOptionalCphPreferences,
+} from "./hooks";
 
 function NoProviderProbe() {
   const config = useOptionalCphConfig();
-  return <div data-testid="config">{config === null ? "null" : "present"}</div>;
+  const preferences = useOptionalCphPreferences();
+  return (
+    <div data-testid="config">
+      {config === null ? "null" : "present"}:{preferences === null ? "null" : "present"}
+    </div>
+  );
 }
 
 describe("hooks outside provider", () => {
-  it("useOptionalCphConfig returns null", () => {
+  it("optional hooks return null", () => {
     render(<NoProviderProbe />);
-    expect(document.body.textContent).toContain("null");
+    expect(document.body.textContent).toContain("null:null");
   });
 
   it("useCphConfig throws", () => {

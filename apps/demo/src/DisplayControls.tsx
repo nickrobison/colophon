@@ -2,18 +2,6 @@ import { CphDensitySelection, CphIcon } from "@nickrobison/colophon";
 import { useCphConfigDomain, useCphPreferences } from "@nickrobison/colophon-config";
 import { ToggleButton } from "react-aria-components";
 
-function DensityControl() {
-  const { density } = useCphConfigDomain("core");
-  const { setPreference } = useCphPreferences();
-  return (
-    <CphDensitySelection
-      label="Display density"
-      density={density}
-      onDensityChange={(next) => setPreference("core", { density: next })}
-    />
-  );
-}
-
 function ThemeControl() {
   const { theme } = useCphConfigDomain("core");
   const { setPreference } = useCphPreferences();
@@ -30,7 +18,7 @@ function ThemeControl() {
 }
 
 export function DisplayDensityControl() {
-  return <DensityControl />;
+  return <CphDensitySelection label="Display density" />;
 }
 
 export function DisplayThemeControl() {

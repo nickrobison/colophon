@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { CphProvider } from "../../theme/CphProvider";
 import { CphEvidenceLedger } from "./CphEvidenceLedger";
 
 const items = [
@@ -32,6 +33,17 @@ describe("CphEvidenceLedger", () => {
     expect(screen.getByText("Isaac Newton · Primary text")).toBeVisible();
     expect(screen.getByText("FOUNDATIONAL")).toHaveAttribute("data-tone", "orange");
     expect(container.querySelector(".cph-evidence-ledger__row--without-tag")).not.toBeNull();
+  });
+
+  it("omits metadata in dense density", () => {
+    render(
+      <CphProvider defaultDensity="dense">
+        <CphEvidenceLedger items={items} />
+      </CphProvider>,
+    );
+    expect(screen.queryByText("Isaac Newton · Primary text")).toBeNull();
+    expect(screen.getByText("Principia Mathematica")).toBeVisible();
+    expect(screen.getByText("FOUNDATIONAL")).toBeVisible();
   });
 
   it("renders an empty message when no items are supplied", () => {

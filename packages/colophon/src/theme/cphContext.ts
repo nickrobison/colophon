@@ -31,3 +31,11 @@ export function useCphDensity() {
   }
   return value;
 }
+
+/**
+ * Reads the effective density for content decisions. Components rendered
+ * outside a provider default to comfortable so isolated usage keeps detail.
+ */
+export function useCphDensityValue(): CphDensity {
+  return useContext(DensityContext)?.density ?? "comfortable";
+}

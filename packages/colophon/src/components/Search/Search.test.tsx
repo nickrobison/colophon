@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import { CphProvider } from "../../theme/CphProvider";
 import { CphSearch } from "./CphSearch";
 import { CphSearchResults, type CphSearchResult } from "./CphSearchResults";
 
@@ -52,6 +53,20 @@ describe("CphSearch", () => {
     render(<CphSearch onQueryChange={onQueryChange} />);
     await user.type(screen.getByPlaceholderText("Search concepts, sources, people…"), "in");
     expect(onQueryChange).toHaveBeenCalledWith("in");
+  });
+
+  it("omits result metadata in dense density", () => {
+    render(
+      <CphProvider defaultDensity="dense">
+        <CphSearchResults
+          query="invoice"
+          status="complete"
+          results={[{ ...result, meta: "Page 2 · PDF" }]}
+        />
+      </CphProvider>,
+    );
+    expect(screen.queryByText("Page 2 · PDF")).toBeNull();
+    expect(screen.getByText("Page 2")).toBeVisible();
   });
 
   it("renders external results via CphSearchResults when placement is external", () => {

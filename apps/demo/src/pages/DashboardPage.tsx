@@ -17,6 +17,7 @@ import {
   CphSyncStatus,
   CphInquiryRegister,
   CphTopicList,
+  useCphDensity,
 } from "@nickrobison/colophon";
 import {
   CphNotificationCenter,
@@ -95,8 +96,12 @@ const INITIAL_NOTIFICATIONS = [
   },
 ];
 
-function readInquiryView(): "cards" | "table" {
-  return new URLSearchParams(window.location.search).get("view") === "table" ? "table" : "cards";
+type InquiryView = "cards" | "table";
+type InquiryViewChoice = InquiryView | null;
+
+function readInquiryView(): InquiryViewChoice {
+  const view = new URLSearchParams(window.location.search).get("view");
+  return view === "table" || view === "cards" ? view : null;
 }
 
 function PageHeading({
@@ -148,15 +153,11 @@ function Signals() {
   );
 }
 
-function GraphPanel() {
+function GraphPanel({ compact }: Readonly<{ compact: boolean }>) {
   return (
     <CphPanel
-      heading={
-        <div>
-          <span className="cph-eyebrow">Concept topology</span>
-          <h2>Intellectual lineages</h2>
-        </div>
-      }
+      eyebrow="Concept topology"
+      heading={<h2>Intellectual lineages</h2>}
       actions={
         <CphLegend
           ariaLabel="Graph legend"
@@ -190,17 +191,19 @@ function GraphPanel() {
           edges={graphEdges}
           label="Knowledge graph: intellectual lineages connecting Empiricism, Bacon, Rationalism, Enlightenment, Hume, Skepticism, Rousseau, Social Contract, Deism, and Kant"
         />
-        <div
-          className="absolute top-cph-5 right-cph-5 flex items-center gap-cph-2 border border-cph-line bg-cph-paper-raised px-cph-3 py-cph-2 text-[0.72rem] text-cph-ink-soft italic"
-          data-testid="graph-annotation"
-        >
-          <span className="text-cph-accent-dark">
-            <CphIcon name="spark" size={15} />
-          </span>
-          <span>
-            <strong className="font-medium text-cph-ink">12 new links</strong> inferred this week
-          </span>
-        </div>
+        {!compact && (
+          <div
+            className="absolute top-cph-5 right-cph-5 flex items-center gap-cph-2 border border-cph-line bg-cph-paper-raised px-cph-3 py-cph-2 text-[0.72rem] text-cph-ink-soft italic"
+            data-testid="graph-annotation"
+          >
+            <span className="text-cph-accent-dark">
+              <CphIcon name="spark" size={15} />
+            </span>
+            <span>
+              <strong className="font-medium text-cph-ink">12 new links</strong> inferred this week
+            </span>
+          </div>
+        )}
       </div>
     </CphPanel>
   );
@@ -209,12 +212,8 @@ function GraphPanel() {
 function TopicsPanel() {
   return (
     <CphPanel
-      heading={
-        <div>
-          <span className="cph-eyebrow">Corpus composition</span>
-          <h2>Dominant fields</h2>
-        </div>
-      }
+      eyebrow="Corpus composition"
+      heading={<h2>Dominant fields</h2>}
       actions={<CphBadge>4 of 18</CphBadge>}
     >
       <CphTopicList ariaLabel="Dominant fields" items={topics} />
@@ -225,12 +224,8 @@ function TopicsPanel() {
 function EvidencePanel() {
   return (
     <CphPanel
-      heading={
-        <div>
-          <span className="cph-eyebrow">Recently connected</span>
-          <h2>Evidence ledger</h2>
-        </div>
-      }
+      eyebrow="Recently connected"
+      heading={<h2>Evidence ledger</h2>}
       actions={
         <CphButton
           aria-label="Open full evidence ledger"
@@ -260,18 +255,14 @@ function InquiryPanel({
 }: Readonly<{
   expandedIds: readonly string[];
   onToggleRow: (id: string, expanded: boolean) => void;
-  view: "cards" | "table";
-  onViewChange: (view: "cards" | "table") => void;
+  view: InquiryView;
+  onViewChange: (view: InquiryView) => void;
 }>) {
   return (
     <CphPanel
       className="cph-panel--full"
-      heading={
-        <div>
-          <span className="cph-eyebrow">Active scholarship</span>
-          <h2>Inquiry register</h2>
-        </div>
-      }
+      eyebrow="Active scholarship"
+      heading={<h2>Inquiry register</h2>}
       description="A working ledger of research moving from collection to publication."
       actions={
         <div className="flex flex-wrap items-end gap-cph-6">
@@ -432,11 +423,32 @@ function NotificationLab({
   );
 }
 
+function DensitySummary() {
+  return (
+    <section
+      aria-label="Dashboard summary"
+      className="mt-cph-4 border border-l-2 border-cph-line border-l-cph-accent bg-cph-paper-raised px-cph-4 py-cph-3 text-[0.82rem] leading-relaxed text-cph-ink-soft"
+    >
+      <strong className="mr-cph-2 font-cph-mono text-[0.68rem] font-medium tracking-[0.08em] text-cph-ink uppercase">
+        Summary
+      </strong>
+      <span>
+        2,941 concepts across 4 dominant fields · 17 open inquiries (3 urgent) · 12 new links
+        inferred this week.
+      </span>
+    </section>
+  );
+}
+
 export function DashboardPage() {
+  const { density } = useCphDensity();
+  const compact = density !== "comfortable";
+  const dense = density === "dense";
   const [period, setPeriod] = useState<Period>("All time");
   const [expandedIds, setExpandedIds] = useState<string[]>(["KPL-041"]);
-  const [inquiryView, setInquiryView] = useState<"cards" | "table">(readInquiryView);
+  const [inquiryView, setInquiryView] = useState<InquiryViewChoice>(readInquiryView);
   const [notificationMode, setNotificationMode] = useState<"auto" | "manual">("auto");
+  const activeInquiryView = inquiryView ?? (dense ? "table" : "cards");
 
   useEffect(() => {
     for (let index = INITIAL_NOTIFICATIONS.length - 1; index >= 0; index -= 1) {
@@ -533,27 +545,30 @@ export function DashboardPage() {
       }
     >
       <PageHeading period={period} onPeriodChange={setPeriod} />
+      {compact && <DensitySummary />}
       <Signals />
       <div className="cph-dashboard-grid">
-        <GraphPanel />
-        <CphInsightPanel
-          title="An emerging connection"
-          actionLabel="Examine 24 connections"
-          brief="16 citations share vocabulary around order, utility, and observable cause."
-          connection={{ from: "Epistemology", to: "Political economy" }}
-        >
-          <p>
-            References to <em>natural order</em> increasingly bridge your work on Enlightenment
-            epistemology and early political economy.
-          </p>
-        </CphInsightPanel>
-        <TopicsPanel />
-        <EvidencePanel />
+        {!dense && <GraphPanel compact={compact} />}
+        {!compact && (
+          <CphInsightPanel
+            title="An emerging connection"
+            actionLabel="Examine 24 connections"
+            brief="16 citations share vocabulary around order, utility, and observable cause."
+            connection={{ from: "Epistemology", to: "Political economy" }}
+          >
+            <p>
+              References to <em>natural order</em> increasingly bridge your work on Enlightenment
+              epistemology and early political economy.
+            </p>
+          </CphInsightPanel>
+        )}
+        {!dense && <TopicsPanel />}
+        {!dense && <EvidencePanel />}
         <InquiryPanel
           expandedIds={expandedIds}
           onToggleRow={handleToggleRow}
-          view={inquiryView}
-          onViewChange={setInquiryView}
+          view={activeInquiryView}
+          onViewChange={(view) => setInquiryView(view)}
         />
       </div>
     </CphAppShell>

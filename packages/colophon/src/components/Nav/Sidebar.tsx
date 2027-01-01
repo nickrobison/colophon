@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "react-aria-components";
 
+import { useCphDensityValue } from "../../theme/cphContext";
 import { CphFieldNote } from "../FieldNote/FieldNote";
 import { CphIcon } from "../Icon/CphIcon";
 import { CphNavMenu } from "./NavMenu";
@@ -35,10 +36,11 @@ export function CphSidebar({
   onSelect,
   children,
 }: Readonly<CphSidebarProps>) {
+  const density = useCphDensityValue();
   const [selectedId, setSelectedId] = useState<string | undefined>(defaultSelectedId);
 
   let noteNode: ReactNode = null;
-  if (note !== undefined) {
+  if (note !== undefined && density === "comfortable") {
     noteNode = <CphFieldNote index={note.index} quote={note.quote} />;
     if (note.caption !== undefined) {
       noteNode = <CphFieldNote index={note.index} quote={note.quote} caption={note.caption} />;
