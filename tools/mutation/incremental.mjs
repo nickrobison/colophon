@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import process from "node:process";
 
-const REPO = execFileSync("git", ["rev-parse", "--show-toplevel"]).toString().trim();
+const REPO = process.cwd();
 const args = process.argv.slice(2);
 let base = "origin/master";
 for (let i = 0; i < args.length; i++) {
