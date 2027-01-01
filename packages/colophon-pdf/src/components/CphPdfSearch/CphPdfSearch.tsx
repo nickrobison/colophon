@@ -2,6 +2,7 @@ import { useSearch, useSearchHits, useSearchState } from "@embedpdf/react";
 import {
   CphSearch,
   CphSearchResults,
+  type CphSearchHandle,
   type CphSearchResult,
   type CphSearchStatus,
   composeClassName,
@@ -85,6 +86,8 @@ export function CphPdfSearch({
   const [internalQuery, setInternalQuery] = useState(() => defaultQuery);
   const [localError, setLocalError] = useState<Error | null>(null);
   const currentQuery = query ?? internalQuery;
+  const searchRef = useRef<CphSearchHandle>(null);
+  const clearedEmptyRef = useRef(false);
   const optionKey = [
     matchCase,
     wholeWord,
@@ -93,18 +96,30 @@ export function CphPdfSearch({
     ignoreWhitespace,
     minQueryLength,
   ].join("|");
-  const previousOptionKey = useRef(optionKey);
+  const previousOptionKey = useRef<string | null>(null);
+  const previousSearchRef = useRef(search);
 
   const setQuery = (value: string) => {
     if (query === undefined) setInternalQuery(value);
     onQueryChange?.(value);
   };
 
+  const clearEngine = useCallback(() => {
+    if (clearedEmptyRef.current) {
+      return;
+    }
+    clearedEmptyRef.current = true;
+    search.clear();
+  }, [search]);
+
   const runSearch = useCallback(
     async (rawQuery: string) => {
       const text = rawQuery.trim();
+      if (text.length === 0) {
+        clearEngine();
+        return;
+      }
       if (text.length < minQueryLength) {
-        if (text.length === 0) search.clear();
         return;
       }
       const options: Record<string, boolean> = {
@@ -118,6 +133,7 @@ export function CphPdfSearch({
         setLocalError(new Error("Searching is not permitted for this document."));
         return;
       }
+      clearedEmptyRef.current = false;
       try {
         const found = await search.search({ text, ...options });
         if (found.status === "superseded" || found.status === "cancelled") return;
@@ -126,16 +142,37 @@ export function CphPdfSearch({
         setLocalError(toError(cause));
       }
     },
-    [search, regex, matchCase, wholeWord, matchDiacritics, ignoreWhitespace, minQueryLength],
+    [
+      clearEngine,
+      search,
+      regex,
+      matchCase,
+      wholeWord,
+      matchDiacritics,
+      ignoreWhitespace,
+      minQueryLength,
+    ],
   );
 
   useEffect(() => {
-    if (previousOptionKey.current === optionKey) {
+    if (currentQuery.trim().length === 0) {
+      clearEngine();
+    }
+  }, [clearEngine, currentQuery]);
+
+  useEffect(() => {
+    const optionChanged = previousOptionKey.current !== optionKey;
+    const searchChanged = previousSearchRef.current !== search;
+    if (!optionChanged && !searchChanged) {
       return;
     }
     previousOptionKey.current = optionKey;
-    void runSearch(currentQuery);
-  }, [currentQuery, optionKey, runSearch]);
+    previousSearchRef.current = search;
+    if (currentQuery.trim().length === 0) {
+      return;
+    }
+    searchRef.current?.scheduleDebouncedQueryChange();
+  }, [currentQuery, optionKey, search]);
 
   const results = hits.map((hit) => ({
     id: `${hit.pageIndex}:${hit.start}:${hit.count}`,
@@ -144,7 +181,7 @@ export function CphPdfSearch({
   }));
 
   const handleClear = () => {
-    search.clear();
+    clearEngine();
     setQuery("");
   };
 
@@ -189,10 +226,11 @@ export function CphPdfSearch({
         defaultQuery={defaultQuery}
         onQueryChange={setQuery}
         {...(debounce !== undefined ? { debounce } : {})}
+        ref={searchRef}
         onDebouncedQueryChange={(value) => {
           void runSearch(value);
         }}
-        onClear={handleClear}
+        onClear={clearEngine}
         results={results}
         resultsPlacement={resultsPlacement}
         maxResults={maxResults}

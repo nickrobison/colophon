@@ -26,7 +26,10 @@ import { CphSearch } from "@nickrobison/colophon";
 
 `onQueryChange` fires on every keystroke. For search work, pass
 `onDebouncedQueryChange`; `CphSearch` debounces it with TanStack Pacer after a
-Luxon `Duration` (default 150ms, zero disables).
+Luxon `Duration` (default 150ms, zero disables). Clearing the query fires
+immediately and cancels a pending call. The initial query does not fire on
+mount; call `ref.scheduleDebouncedQueryChange()` for an initial programmatic
+search or after external search options change.
 
 ```tsx
 import { CphSearch } from "@nickrobison/colophon";

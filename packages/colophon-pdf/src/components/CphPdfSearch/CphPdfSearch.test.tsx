@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Duration } from "luxon";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -54,6 +54,7 @@ vi.mock("../../pdf/pageStateContext", () => ({
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 beforeEach(() => {
@@ -99,9 +100,9 @@ describe("CphPdfSearch", () => {
     expect(mocks.search.search).toHaveBeenLastCalledWith(expect.objectContaining({ text: "in" }));
   });
 
-  it("clears the engine session on an empty query", async () => {
+  it("clears the engine session on an empty query", () => {
     render(<CphPdfSearch query="" status="idle" />);
-    await waitFor(() => expect(mocks.search.clear).toHaveBeenCalled());
+    expect(mocks.search.clear).toHaveBeenCalledTimes(1);
   });
 
   it("jumps to the result page and clears on select", async () => {
@@ -215,5 +216,58 @@ describe("CphPdfSearch", () => {
         expect.objectContaining({ matchCase: true }),
       ),
     );
+  });
+
+  it("coalesces query and option changes through one debounce", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<CphPdfSearch defaultQuery="invoice" matchCase={false} />);
+    act(() => vi.advanceTimersByTime(150));
+    mocks.search.search.mockClear();
+
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    fireEvent.change(input, { target: { value: "invo" } });
+    act(() => vi.advanceTimersByTime(75));
+    expect(mocks.search.search).not.toHaveBeenCalled();
+
+    rerender(<CphPdfSearch defaultQuery="invoice" matchCase />);
+    act(() => vi.advanceTimersByTime(75));
+    expect(mocks.search.search).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(75));
+    expect(mocks.search.search).toHaveBeenCalledTimes(1);
+    expect(mocks.search.search).toHaveBeenLastCalledWith(
+      expect.objectContaining({ text: "invo", matchCase: true }),
+    );
+  });
+
+  it("clears immediately when the query is emptied and cancels the pending search", () => {
+    vi.useFakeTimers();
+    render(<CphPdfSearch defaultQuery="invoice" />);
+    act(() => vi.advanceTimersByTime(150));
+    mocks.search.search.mockClear();
+    mocks.search.clear.mockClear();
+
+    const input = screen.getByPlaceholderText("Search concepts, sources, people…");
+    fireEvent.change(input, { target: { value: "inv" } });
+    act(() => vi.advanceTimersByTime(100));
+    expect(mocks.search.search).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "" } });
+    expect(mocks.search.clear).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(300));
+    expect(mocks.search.clear).toHaveBeenCalledTimes(1);
+    expect(mocks.search.search).not.toHaveBeenCalled();
+  });
+
+  it("clears the engine once from the clear affordance", () => {
+    vi.useFakeTimers();
+    render(<CphPdfSearch defaultQuery="invoice" />);
+    act(() => vi.advanceTimersByTime(150));
+    mocks.search.clear.mockClear();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(mocks.search.clear).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(300));
+    expect(mocks.search.clear).toHaveBeenCalledTimes(1);
   });
 });

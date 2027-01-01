@@ -50,7 +50,9 @@ persistence backend with the viewer's `annotationAdapter` prop.
 ## Search
 
 `CphPdfSearch` delegates query debouncing to core `CphSearch`. Pass a Luxon
-`Duration` via `debounce` to tune it; default 150ms, zero disables.
+`Duration` via `debounce` to tune it; default 150ms, zero disables. Match-option
+changes rerun through the same debounce, and emptying the query clears the
+engine immediately.
 
 ```tsx
 import { CphPdfSearch } from "@nickrobison/colophon-pdf";
