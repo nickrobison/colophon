@@ -1,3 +1,4 @@
+import { useCphDensityValue } from "../../theme/cphContext";
 import { composeClassName } from "../../utils/composeClassName";
 import { CphBadge } from "../Badge/Badge";
 
@@ -22,12 +23,15 @@ export function CphSignalTile({
   urgent = false,
   bare = false,
 }: Readonly<CphSignal>) {
+  const density = useCphDensityValue();
   return (
     <article className={composeClassName("cph-signal", bare ? "cph-signal--bare" : undefined)}>
       <div className="cph-signal__top">
-        <span aria-hidden="true" className="cph-signal__mark">
-          {mark}
-        </span>
+        {density === "comfortable" && (
+          <span aria-hidden="true" className="cph-signal__mark">
+            {mark}
+          </span>
+        )}
         <CphBadge tone={urgent ? "orange" : "sage"}>{delta}</CphBadge>
       </div>
       <strong>{value}</strong>

@@ -101,11 +101,36 @@ Error/urgent red rules:
 
 ## 5. Density modes
 
-Modes (Comfortable, Compact, Dense) are named settings that scale spacing, row
-height, and text size **together**. Between modes, never change: visual
-hierarchy, minimum text size (12px), contrast, focus rings. Density is
-remembered per table, not globally. Density never changes motion timing,
-depth levels, or shadow strength.
+Modes (Comfortable, Compact, Dense) are named settings that scale spacing and
+row height **and** change how much supporting detail is shown:
+
+- **Comfortable:** full detail — supporting descriptions, legends, concept
+  chips, metadata, ornaments, and rich context panels.
+- **Compact:** summary plus primary content. Supporting prose, card concept
+  chips, signal ornaments, panel descriptions, page descriptions, and sidebar
+  field notes are omitted. Narrative panels are replaced by a compact summary.
+- **Dense:** summary-first data view. Primary values, status, and actions stay;
+  rich visual/narrative panels and secondary metadata (owner/source meta,
+  progress graphics, timestamps, eyebrows, counts/ranks) are omitted, and
+  registers render their table view.
+
+Ownership: components own their built-in content policy. They read the
+nearest density context and conditionally render secondary slots rather than
+hiding them in CSS; `[data-density]` rules adjust layout and spacing only.
+App-level composition (summary strips, whole panels, default register views)
+uses `useCphDensity()` in the app. Under `CphConfigProvider`, the `core` domain
+owns density defaults and preferences, including storage hydration and
+persistence; `CphProvider` falls back to local state without a config provider,
+and components outside a provider render comfortable. A
+`CphConfigOverride domain="core"` affects resolved config above a
+`CphProvider`; to scope density inside a provider, nest another provider.
+Table density remains a separate `table` domain preference.
+
+Between modes, never change: visual hierarchy, minimum text size (12px),
+contrast, focus rings. Omission removes secondary detail only — never the
+label or status needed to understand a primary value, and never the action
+needed to proceed. Density never changes motion timing, depth levels, or
+shadow strength.
 
 ## 6. Depth and layering
 

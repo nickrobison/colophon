@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { CphProvider } from "../../theme/CphProvider";
 import { CphInsightPanel } from "./InsightPanel";
 describe("CphInsightPanel", () => {
   it("reveals evidence brief on action and exposes disclosure state", async () => {
@@ -69,6 +70,26 @@ describe("CphInsightPanel", () => {
     await user.click(button);
     expect(screen.getByText("Evidence brief")).toBeVisible();
     expect(screen.getByRole("button", { name: "Close evidence brief" })).toBeVisible();
+  });
+
+  it("omits the folio eyebrow outside comfortable density", () => {
+    const { rerender } = render(
+      <CphProvider defaultDensity="compact">
+        <CphInsightPanel title="A">
+          <p>Body</p>
+        </CphInsightPanel>
+      </CphProvider>,
+    );
+    expect(screen.queryByText("FIELD NOTE · 017")).toBeNull();
+    expect(screen.getByRole("heading", { name: "A" })).toBeVisible();
+    rerender(
+      <CphProvider defaultDensity="comfortable">
+        <CphInsightPanel title="A">
+          <p>Body</p>
+        </CphInsightPanel>
+      </CphProvider>,
+    );
+    expect(screen.getByText("FIELD NOTE · 017")).toBeVisible();
   });
 
   it("uses the default aside name and accepts a label override", () => {

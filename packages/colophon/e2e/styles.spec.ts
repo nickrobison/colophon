@@ -171,6 +171,42 @@ test.describe("Core style contracts", () => {
     await expectStyle(darkButton, "background-color", "rgb(240, 120, 69)");
   });
 
+  test("density modes adjust layout through CSS tokens", async ({ page }) => {
+    await page.goto(STORY("colophon-signaltile--default"));
+    const signalTop = page.locator(".cph-signal__top");
+    await page.locator(".cph-root").evaluate((root) => {
+      root.setAttribute("data-density", "compact");
+    });
+    await expectStyle(signalTop, "justify-content", "flex-end");
+
+    await page.goto(STORY("colophon-topiclist--default"));
+    const firstRow = page.locator(".cph-topic-list__row").first();
+    const columnsBefore = await styleOf(firstRow, "grid-template-columns");
+    expect(columnsBefore.split(" ")).toHaveLength(3);
+    await page.locator(".cph-root").evaluate((root) => {
+      root.setAttribute("data-density", "dense");
+    });
+    const columnsAfter = await styleOf(firstRow, "grid-template-columns");
+    expect(columnsAfter.split(" ")).toHaveLength(2);
+    await page.locator(".cph-topic-list").evaluate((list) => {
+      const nested = document.createElement("div");
+      nested.className = "cph-root";
+      nested.dataset.density = "comfortable";
+      list.parentNode?.insertBefore(nested, list);
+      nested.appendChild(list);
+    });
+    expect((await styleOf(firstRow, "grid-template-columns")).split(" ")).toHaveLength(3);
+
+    await page.goto(STORY("colophon-inquirycard--default"));
+    const heading = page.locator(".cph-card__heading").first();
+    const minHeightBefore = await styleOf(heading, "min-height");
+    await page.locator(".cph-root").evaluate((root) => {
+      root.setAttribute("data-density", "compact");
+    });
+    const minHeightAfter = await styleOf(heading, "min-height");
+    expect(minHeightAfter).not.toBe(minHeightBefore);
+  });
+
   test("badge and alert recipes keep their component-layer styling", async ({ page }) => {
     await page.goto(STORY("colophon-badge--neutral"));
     const badge = page.locator(".cph-badge").first();

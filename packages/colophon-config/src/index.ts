@@ -16,6 +16,12 @@ export {
 export { createConfiguredComponent } from "./factory";
 export { CphConfigProvider, CphConfigOverride } from "./provider";
 export type { CphConfigProviderProps, CphConfigOverrideProps } from "./provider";
-export { useCphConfig, useCphConfigDomain, useCphPreferences, useOptionalCphConfig } from "./hooks";
+export {
+  useCphConfig,
+  useCphConfigDomain,
+  useCphPreferences,
+  useOptionalCphConfig,
+  useOptionalCphPreferences,
+} from "./hooks";
 export type { CphPreferenceStorage } from "./preferences";
 export { CphLocalStorageAdapter } from "./preferences";

@@ -1,4 +1,5 @@
 import {
+  CphConfigOverride,
   CphConfigProvider,
   useCphPreferences,
   type CphConfigDomain,
@@ -9,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { accessibilityDomain, coreDomain, interactionDomain } from "../config/domains";
-import { useCphTheme } from "./cphContext";
+import { useCphDensity, useCphTheme } from "./cphContext";
 import { CphProvider } from "./CphProvider";
 function Probe() {
   const { theme, setTheme } = useCphTheme();
@@ -59,6 +60,17 @@ describe("CphProvider without a config provider (provider-less regression)", () 
 function PrefProbe() {
   const { setPreference } = useCphPreferences();
   return <button onClick={() => setPreference("core", { density: "compact" })}>set compact</button>;
+}
+
+function DensityProbe() {
+  const { density, setDensity } = useCphDensity();
+  const { current } = useCphPreferences();
+  return (
+    <>
+      <div data-testid="density-preference">{current.core?.density ?? "none"}</div>
+      <button onClick={() => setDensity("compact")}>density:{density}</button>
+    </>
+  );
 }
 
 describe("CphProvider with a config provider", () => {
@@ -129,5 +141,51 @@ describe("CphProvider with a config provider", () => {
     expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "dense");
     await user.click(screen.getByRole("button", { name: "set compact" }));
     expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "dense");
+  });
+
+  it("writes context density changes through core preferences", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphConfigProvider domains={allDomains}>
+        <CphProvider>
+          <DensityProbe />
+        </CphProvider>
+      </CphConfigProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "density:comfortable" }));
+    expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "compact");
+    expect(screen.getByTestId("density-preference")).toHaveTextContent("compact");
+  });
+
+  it("in-app density overrides a scoped config override and persists", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphConfigProvider domains={allDomains}>
+        <CphConfigOverride domain="core" value={{ density: "dense" }}>
+          <CphProvider>
+            <DensityProbe />
+          </CphProvider>
+        </CphConfigOverride>
+      </CphConfigProvider>,
+    );
+    expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "dense");
+    await user.click(screen.getByRole("button", { name: "density:dense" }));
+    expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "compact");
+    expect(screen.getByTestId("density-preference")).toHaveTextContent("compact");
+  });
+
+  it("in-app density overrides an explicit prop and writes the preference", async () => {
+    const user = userEvent.setup();
+    render(
+      <CphConfigProvider domains={allDomains}>
+        <CphProvider defaultDensity="dense">
+          <DensityProbe />
+        </CphProvider>
+      </CphConfigProvider>,
+    );
+    expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "dense");
+    await user.click(screen.getByRole("button", { name: "density:dense" }));
+    expect(document.querySelector(".cph-root")).toHaveAttribute("data-density", "compact");
+    expect(screen.getByTestId("density-preference")).toHaveTextContent("compact");
   });
 });

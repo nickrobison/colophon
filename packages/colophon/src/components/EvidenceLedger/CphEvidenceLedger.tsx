@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { useCphDensityValue } from "../../theme/cphContext";
 import { composeClassName } from "../../utils/composeClassName";
 import { CphBadge, type CphBadgeTone } from "../Badge/Badge";
 
@@ -29,6 +30,7 @@ export function CphEvidenceLedger({
   emptyMessage = "No recently connected evidence.",
   className = "",
 }: Readonly<CphEvidenceLedgerProps>): ReactElement {
+  const density = useCphDensityValue();
   return (
     <div className={composeClassName("cph-evidence-ledger", className)}>
       {items.length === 0 ? (
@@ -48,7 +50,7 @@ export function CphEvidenceLedger({
                 <span className="cph-evidence-ledger__year">{item.year}</span>
                 <span className="cph-evidence-ledger__title">
                   <strong>{item.title}</strong>
-                  {item.meta !== undefined && (
+                  {item.meta !== undefined && density !== "dense" && (
                     <small className="cph-evidence-ledger__meta">{item.meta}</small>
                   )}
                 </span>

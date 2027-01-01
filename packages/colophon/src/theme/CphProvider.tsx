@@ -1,4 +1,4 @@
-import { useOptionalCphConfig } from "@nickrobison/colophon-config";
+import { useOptionalCphConfig, useOptionalCphPreferences } from "@nickrobison/colophon-config";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { DensityContext, ThemeContext, type CphDensity, type CphTheme } from "./cphContext";
@@ -16,10 +16,10 @@ export interface CphProviderProps {
  * Precedence for the effective theme/density: an in-app `setTheme` /
  * `setDensity` call, then the explicit `defaultTheme` / `defaultDensity`
  * prop, then the `core` domain of the config system (when a config
- * provider is present), then the builtin defaults. Values flow through
- * during render, so config and preference changes live-sync whenever
- * nothing above them in the chain sets the value — the provider never
- * duplicates config state.
+ * provider is present), then the builtin defaults. Under a config
+ * provider, `setDensity` writes the `core` preference so storage and
+ * cross-provider changes live-sync; without one it stays provider-local.
+ * The provider never duplicates config state.
  */
 export function CphProvider({
   children,
@@ -27,6 +27,7 @@ export function CphProvider({
   defaultDensity,
 }: Readonly<CphProviderProps>) {
   const config = useOptionalCphConfig();
+  const setPreference = useOptionalCphPreferences()?.setPreference;
 
   // In-app overrides start unset; props, config, and the builtin defaults
   // remain the ambient fallbacks.
@@ -37,7 +38,15 @@ export function CphProvider({
   const density = localDensity ?? defaultDensity ?? config?.core.density ?? "comfortable";
 
   const setTheme = useCallback((next: CphTheme) => setLocalTheme(next), []);
-  const setDensity = useCallback((next: CphDensity) => setLocalDensity(next), []);
+  const setDensity = useCallback(
+    (next: CphDensity) => {
+      setLocalDensity(next);
+      if (setPreference !== undefined) {
+        setPreference("core", { density: next });
+      }
+    },
+    [setPreference],
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

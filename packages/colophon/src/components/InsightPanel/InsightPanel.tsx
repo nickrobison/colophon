@@ -1,5 +1,6 @@
 import { useId, useState, type ReactElement, type ReactNode } from "react";
 
+import { useCphDensityValue } from "../../theme/cphContext";
 import { CphButton } from "../Button/CphButton";
 import { CphIcon } from "../Icon/CphIcon";
 
@@ -35,11 +36,12 @@ export function CphInsightPanel({
   briefHeading = "Evidence brief",
   connection,
 }: Readonly<CphInsightPanelProps>): ReactElement {
+  const density = useCphDensityValue();
   const [open, setOpen] = useState(false);
   const briefId = useId();
   return (
     <aside aria-label={label} className="cph-insight">
-      <div className="cph-insight__folio">{eyebrow}</div>
+      {density === "comfortable" && <div className="cph-insight__folio">{eyebrow}</div>}
       <span aria-hidden="true" className="cph-insight__icon">
         <CphIcon name="spark" size={22} />
       </span>

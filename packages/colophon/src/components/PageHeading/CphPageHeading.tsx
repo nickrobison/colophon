@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { useCphDensityValue } from "../../theme/cphContext";
 import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphPageHeadingProps {
@@ -32,6 +33,7 @@ export function CphPageHeading({
   size = "default",
   className = "",
 }: Readonly<CphPageHeadingProps>): ReactElement {
+  const density = useCphDensityValue();
   const Title = `h${level}` as const;
   const sizeClass = size === "hero" ? "cph-page-heading--hero" : undefined;
   const headerClassName = [sizeClass, className].filter(Boolean).join(" ");
@@ -40,7 +42,7 @@ export function CphPageHeading({
       <div className="cph-page-heading__body">
         {eyebrow !== undefined && <span className="cph-eyebrow">{eyebrow}</span>}
         <Title className="cph-page-heading__title">{title}</Title>
-        {description !== undefined && (
+        {description !== undefined && density === "comfortable" && (
           <p className="cph-page-heading__description">{description}</p>
         )}
       </div>

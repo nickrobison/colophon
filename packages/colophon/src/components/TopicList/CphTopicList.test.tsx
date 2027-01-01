@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { CphProvider } from "../../theme/CphProvider";
 import { CphTopicList } from "./CphTopicList";
 
 describe("CphTopicList", () => {
@@ -22,6 +23,20 @@ describe("CphTopicList", () => {
     expect(screen.getByText("842 sources")).toBeVisible();
     expect(screen.getByText("92%")).toBeVisible();
     expect(container.querySelector(".cph-topic-list__fill")).toHaveStyle({ width: "92%" });
+  });
+
+  it("omits rank and count in dense density", () => {
+    render(
+      <CphProvider defaultDensity="dense">
+        <CphTopicList
+          items={[{ id: "method", name: "Scientific method", count: "842 sources", value: 92 }]}
+        />
+      </CphProvider>,
+    );
+    expect(screen.queryByText("01")).toBeNull();
+    expect(screen.queryByText("842 sources")).toBeNull();
+    expect(screen.getByText("Scientific method")).toBeVisible();
+    expect(screen.getByText("92%")).toBeVisible();
   });
 
   it("scales every bar against the shared list max and clamps out-of-range values", () => {

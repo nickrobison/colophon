@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { useCphDensityValue } from "../../theme/cphContext";
 import { composeClassName } from "../../utils/composeClassName";
 
 export interface CphTopicListItem {
@@ -38,6 +39,7 @@ export function CphTopicList({
   ariaLabel,
   className = "",
 }: Readonly<CphTopicListProps>): ReactElement {
+  const density = useCphDensityValue();
   return (
     <ol
       className={composeClassName("cph-topic-list", className)}
@@ -48,13 +50,15 @@ export function CphTopicList({
         const percent = Math.round(width);
         return (
           <li key={item.id} className="cph-topic-list__row">
-            <span aria-hidden="true" className="cph-topic-list__rank">
-              {String(index + 1).padStart(2, "0")}
-            </span>
+            {density !== "dense" && (
+              <span aria-hidden="true" className="cph-topic-list__rank">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            )}
             <span className="cph-topic-list__body">
               <span className="cph-topic-list__meta">
                 <strong>{item.name}</strong>
-                {item.count !== undefined && <small>{item.count}</small>}
+                {item.count !== undefined && density !== "dense" && <small>{item.count}</small>}
               </span>
               <span aria-hidden="true" className="cph-topic-list__track">
                 <i className="cph-topic-list__fill" style={{ width: `${width}%` }} />

@@ -172,4 +172,52 @@ describe("CphInquiryCard", () => {
     expect(screen.getByText("Review note")).toBeVisible();
     expect(screen.getByRole("button", { name: "Review note" })).not.toHaveAttribute("aria-label");
   });
+
+  it("omits secondary card content by density", () => {
+    const extraProps = {
+      index: 0,
+      stages: ["done", "progress", "todo"] as const,
+      updated: "12 min ago",
+    };
+    const { rerender } = render(
+      <CphProvider defaultDensity="compact">
+        <CphInquiryCard {...props} {...extraProps} />
+      </CphProvider>,
+    );
+    expect(screen.queryByText("Empiricism")).toBeNull();
+    expect(screen.getByText("Ada Mercer · 128 indexed sources")).toBeVisible();
+    expect(screen.getByText("CASE 01")).toBeVisible();
+    expect(screen.getByText("Revised 12 min ago")).toBeVisible();
+    expect(document.querySelector(".cph-metro-progress")).not.toBeNull();
+
+    rerender(
+      <CphProvider defaultDensity="dense">
+        <CphInquiryCard {...props} {...extraProps} />
+      </CphProvider>,
+    );
+    expect(screen.queryByText("Empiricism")).toBeNull();
+    expect(screen.queryByText("Ada Mercer · 128 indexed sources")).toBeNull();
+    expect(screen.queryByText("CASE 01")).toBeNull();
+    expect(screen.queryByText("Revised 12 min ago")).toBeNull();
+    expect(document.querySelector(".cph-metro-progress")).toBeNull();
+    expect(screen.getByText("Synthesis")).toBeVisible();
+    expect(screen.getByRole("heading", { name: props.title })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Read note" })).toBeVisible();
+  });
+
+  it("uses the nearest provider density for nested cards", () => {
+    const extraProps = {
+      stages: ["done", "progress", "todo"] as const,
+    };
+    render(
+      <CphProvider defaultDensity="dense">
+        <CphProvider defaultDensity="compact">
+          <CphInquiryCard {...props} {...extraProps} />
+        </CphProvider>
+      </CphProvider>,
+    );
+    expect(screen.queryByText("Empiricism")).toBeNull();
+    expect(screen.getByText("Ada Mercer · 128 indexed sources")).toBeVisible();
+    expect(document.querySelector(".cph-metro-progress")).not.toBeNull();
+  });
 });

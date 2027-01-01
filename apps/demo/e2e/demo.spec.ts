@@ -93,6 +93,50 @@ test("orange surfaces use the accessible Figma-hue terracotta fill", async ({ pa
   await expectStyle(insight, "color", "rgb(44, 42, 37)");
 });
 
+test("density modes change information density", async ({ page }) => {
+  await page.goto("/");
+  const summary = page.getByRole("region", { name: "Dashboard summary" });
+  const insight = page.getByRole("complementary", { name: "Insight panel" });
+  const description = page.locator(".cph-page-heading__description");
+  await expect(insight).toBeVisible();
+  await expect(summary).toHaveCount(0);
+  await expect(description).toBeVisible();
+
+  await page.getByRole("radio", { name: "Compact density" }).click();
+  await expect(summary).toBeVisible();
+  await expect(insight).toHaveCount(0);
+  await expect(page.getByTestId("graph-annotation")).toHaveCount(0);
+  await expect(description).toHaveCount(0);
+
+  await page.getByRole("radio", { name: "Dense density" }).click();
+  await expect(summary).toBeVisible();
+  await expect(page.getByTestId("graph-wrap")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Dominant fields" })).toHaveCount(0);
+  await expect(page.getByRole("grid", { name: "Inquiries" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cards view" })).toBeVisible();
+});
+
+test("dense inquiry table scrolls inside a mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/?density=dense");
+  await expect(page.getByRole("grid", { name: "Inquiries" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cards view" })).toBeVisible();
+  const wrapper = page.locator(".cph-inquiry-table-wrap");
+  await expect(wrapper).toBeVisible();
+  const metrics = await wrapper.evaluate((element) => ({
+    overflowX: getComputedStyle(element).overflowX,
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  expect(metrics.overflowX).toBe("auto");
+  expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
+  const pageMetrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    viewport: window.innerWidth,
+  }));
+  expect(pageMetrics.scrollWidth).toBeLessThanOrEqual(pageMetrics.viewport);
+});
+
 test("density selection is visibly styled", async ({ page }) => {
   await page.goto("/");
 

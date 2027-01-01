@@ -9,8 +9,9 @@ Most relevant sections for this package:
 - **Theming** — the terracotta accent is fixed across apps; light/dark are
   runtime, role-based tokens. The plain/printed finish is a build-time
   configuration setting, never a runtime toggle.
-- **Density modes** — modes scale spacing, row height, and text size together
-  and never change hierarchy, minimum text size, contrast, focus rings,
-  motion timing, or depth levels.
+- **Density modes** — components own content omission through density context;
+  `core` config and preferences persist the active mode and merge sibling
+  settings. Modes never change hierarchy, minimum text size, contrast, focus
+  rings, motion timing, or depth levels.
 - **Color** — token roles and the severity ladder; dark-tuned status values,
   not reused light hex values.

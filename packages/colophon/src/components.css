@@ -1,6 +1,24 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
+  /* Density layout variables live on each density boundary so nested
+     providers reset ancestor layout along with component content policy. */
+  [data-density] {
+    --cph-density-signal-top-justify: space-between;
+    --cph-density-card-heading-min-height: 8.2rem;
+    --cph-density-profile-margin-top: 0;
+    --cph-density-topic-row-columns: 2rem minmax(0, 1fr) auto;
+  }
+  [data-density="compact"],
+  [data-density="dense"] {
+    --cph-density-signal-top-justify: flex-end;
+    --cph-density-card-heading-min-height: 0;
+    --cph-density-profile-margin-top: auto;
+  }
+  [data-density="dense"] {
+    --cph-density-topic-row-columns: minmax(0, 1fr) auto;
+  }
+
   /* Colophon component layer — L0/L1/L2 depth, hairlines, no nested shadows */
   .cph-badge {
     display: inline-flex;
@@ -170,7 +188,7 @@
     letter-spacing: 0.12em;
   }
   .cph-card__heading {
-    min-height: 8.2rem;
+    min-height: var(--cph-density-card-heading-min-height, 8.2rem);
     padding: var(--cph-space-6) 0 var(--cph-space-5);
   }
   .cph-card__heading > span {
@@ -472,6 +490,7 @@
     color: var(--cph-orange);
   }
   .cph-panel {
+    min-width: 0;
     border: 1px solid var(--cph-line);
     background: var(--cph-paper-raised);
     box-shadow: var(--cph-shadow-l1);
@@ -698,6 +717,7 @@
     align-items: center;
     gap: var(--cph-space-3);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: var(--cph-density-profile-margin-top, 0);
     padding: var(--cph-space-4) var(--cph-space-5);
   }
   .cph-profile__avatar {
@@ -1016,7 +1036,7 @@
   .cph-signal__top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: var(--cph-density-signal-top-justify, space-between);
   }
   .cph-signal > strong {
     display: block;
@@ -1202,7 +1222,8 @@
       grid-template-columns: 1fr;
     }
     .cph-inquiry-table-wrap {
-      overflow-x: visible;
+      max-width: 100%;
+      overflow-x: auto;
     }
   }
 
@@ -2170,7 +2191,7 @@
   }
   .cph-topic-list__row {
     display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-columns: var(--cph-density-topic-row-columns, 2rem minmax(0, 1fr) auto);
     align-items: center;
     gap: var(--cph-space-3);
     border-bottom: 1px solid var(--cph-line);
@@ -2389,4 +2410,8 @@
     font-size: 0.6rem;
     font-style: normal;
   }
+
+  /* ─── Information density: layout-only adjustments ───
+     Content omission is component policy via useCphDensityValue(); the
+     density-boundary custom properties above scope spacing and alignment. */
 }

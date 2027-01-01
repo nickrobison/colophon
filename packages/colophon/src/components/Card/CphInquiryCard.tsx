@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 
 import { useControllableState } from "../../hooks/useControllableState";
+import { useCphDensityValue } from "../../theme/cphContext";
 import { composeClassName } from "../../utils/composeClassName";
 import { CphBadge } from "../Badge/Badge";
 import { CphButton } from "../Button/CphButton";
@@ -113,6 +114,7 @@ export function CphInquiryCard({
   className = "",
   featured = false,
 }: Readonly<CphInquiryCardProps>) {
+  const density = useCphDensityValue();
   const { value: isExpanded, setValue: setExpanded } = useControllableState<boolean>({
     ...(expanded !== undefined ? { value: expanded } : { defaultValue: defaultExpanded }),
     ...(onExpandedChange !== undefined ? { onChange: onExpandedChange } : {}),
@@ -127,30 +129,34 @@ export function CphInquiryCard({
   return (
     <article className={composeClassName("cph-card", modifiers)}>
       <div className="cph-card__folio">
-        {folioLabel !== undefined && <span>{folioLabel}</span>}
+        {folioLabel !== undefined && density !== "dense" && <span>{folioLabel}</span>}
         <CphBadge tone={resolveStageTone(stageLabel)}>{stageLabel}</CphBadge>
       </div>
       <div className="cph-card__heading">
         <span>{id}</span>
         <h3>{title}</h3>
-        <p>
-          {owner}
-          {metaSeparator}
-          {sources} {sourcesSuffix}
-        </p>
+        {density !== "dense" && (
+          <p>
+            {owner}
+            {metaSeparator}
+            {sources} {sourcesSuffix}
+          </p>
+        )}
       </div>
-      {stages !== undefined && (
+      {stages !== undefined && density !== "dense" && (
         <div className="cph-card__progress">
           <CphMetroProgress animated stages={stages} label={stageLabel} />
         </div>
       )}
-      <div className="cph-card__concepts">
-        {concepts.map((concept) => (
-          <CphBadge key={concept}>{concept}</CphBadge>
-        ))}
-      </div>
+      {density === "comfortable" && (
+        <div className="cph-card__concepts">
+          {concepts.map((concept) => (
+            <CphBadge key={concept}>{concept}</CphBadge>
+          ))}
+        </div>
+      )}
       <div className="cph-card__footer">
-        {updated !== undefined && (
+        {updated !== undefined && density !== "dense" && (
           <span>
             {revisedLabel} {updated}
           </span>

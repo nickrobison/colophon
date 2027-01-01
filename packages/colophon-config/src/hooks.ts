@@ -49,3 +49,16 @@ export function useCphPreferences() {
     setPreference: context.setPreference,
   };
 }
+
+/**
+ * Optional variant for packages that integrate with preferences when a
+ * `CphConfigProvider` is present and keep a local fallback otherwise.
+ */
+export function useOptionalCphPreferences() {
+  const context = useContext(CphConfigContext);
+  if (context === null) return null;
+  return {
+    current: context.preferences,
+    setPreference: context.setPreference,
+  };
+}
