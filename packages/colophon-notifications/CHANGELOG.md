@@ -1,5 +1,25 @@
 # @nickrobison/colophon-notifications
 
+## 0.3.0
+
+### Minor Changes
+
+- [#476](https://github.com/nickrobison/colophon/pull/476) [`cbe9baa`](https://github.com/nickrobison/colophon/commit/cbe9baaaeb49a2cca0896b3f9909cab34578d931) Thanks [@nickrobison](https://github.com/nickrobison)! - Release 0.3.0
+
+### Patch Changes
+
+- [#447](https://github.com/nickrobison/colophon/pull/447) [`595359a`](https://github.com/nickrobison/colophon/commit/595359a068a0933799e3177944679b67d290e97a) Thanks [@nickrobison](https://github.com/nickrobison)! - Declare the canonical CSS cascade layer order in every package stylesheet so component styles stay below utilities regardless of import order.
+
+- [#448](https://github.com/nickrobison/colophon/pull/448) [`acdb655`](https://github.com/nickrobison/colophon/commit/acdb655be76c96b04bc6b03dd1e3433d8b043d6a) Thanks [@nickrobison](https://github.com/nickrobison)! - Move shared Vitest/Vite/Playwright config helpers and Playwright CSS assertions into the private `@nickrobison/colophon-tools` workspace package; update consumer configs to import via package specifiers.
+
+- [#452](https://github.com/nickrobison/colophon/pull/452) [`cfa0639`](https://github.com/nickrobison/colophon/commit/cfa0639e9a9f9d20ba3ca2f223b5b3d47bef6be8) Thanks [@nickrobison](https://github.com/nickrobison)! - Wire up the shared Stryker mutation-testing config and `stryker` script across all publishable packages.
+
+- [#450](https://github.com/nickrobison/colophon/pull/450) [`419320c`](https://github.com/nickrobison/colophon/commit/419320c1dfdf5b6e76ac1a0b160e5324b5b3af7f) Thanks [@nickrobison](https://github.com/nickrobison)! - Compile each package stylesheet's Tailwind source scan independently against the exported core theme in the lower-priority utilities.package sublayer, keep canonical cascade layers across all packages, and document the styling and Storybook lock conventions.
+
+- [#455](https://github.com/nickrobison/colophon/pull/455) [`9aaba7d`](https://github.com/nickrobison/colophon/commit/9aaba7d2b943d4f0cb5046be29b808ffb644a677) Thanks [@nickrobison](https://github.com/nickrobison)! - Add dedicated semantic success status tokens (`--cph-success`, `--cph-success-soft`, `--cph-success-border`, `--cph-success-dot`) tuned for light and dark contrast, keep decorative sage separate, remap legacy `cph-done` utilities to the success role, and migrate success alerts, badges, form receipts, step markers, and notification states to the new tokens.
+- Updated dependencies [[`595359a`](https://github.com/nickrobison/colophon/commit/595359a068a0933799e3177944679b67d290e97a), [`c6a0550`](https://github.com/nickrobison/colophon/commit/c6a0550bca3cc9dec647864d2f4996f850a097b5), [`7589e4d`](https://github.com/nickrobison/colophon/commit/7589e4db94fc246038b31fe5f317ada1dfca8b9c), [`bd5c930`](https://github.com/nickrobison/colophon/commit/bd5c93065b452c6213e8df85efebb9e86a73be91), [`acdb655`](https://github.com/nickrobison/colophon/commit/acdb655be76c96b04bc6b03dd1e3433d8b043d6a), [`cbe9baa`](https://github.com/nickrobison/colophon/commit/cbe9baaaeb49a2cca0896b3f9909cab34578d931), [`c1c100b`](https://github.com/nickrobison/colophon/commit/c1c100b8164b3f817a4004afdfe6ae254943ccbb), [`583aa5b`](https://github.com/nickrobison/colophon/commit/583aa5bb297e4a81285df3030a5c7ed9ca88d826), [`cfa0639`](https://github.com/nickrobison/colophon/commit/cfa0639e9a9f9d20ba3ca2f223b5b3d47bef6be8), [`419320c`](https://github.com/nickrobison/colophon/commit/419320c1dfdf5b6e76ac1a0b160e5324b5b3af7f), [`9aaba7d`](https://github.com/nickrobison/colophon/commit/9aaba7d2b943d4f0cb5046be29b808ffb644a677)]:
+  - @nickrobison/colophon@0.3.0
+
 ## 0.2.2
 
 ### Patch Changes
