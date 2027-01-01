@@ -1,4 +1,10 @@
 import type { ReactElement, ReactNode } from "react";
+import {
+  Collection,
+  CollectionBuilder,
+  DefaultCollectionRenderer,
+  createLeafComponent,
+} from "react-aria-components";
 
 import { useCphDensityValue } from "../../theme/cphContext";
 import { composeClassName } from "../../utils/composeClassName";
@@ -32,6 +38,21 @@ function clampPercent(value: number, max: number): number {
   return Math.max(0, Math.min(100, (value / max) * 100));
 }
 
+interface TopicRowProps {
+  id: string;
+  className: string;
+  children?: ReactNode;
+}
+
+/**
+ * Static item for the topic collection. A plain `<li>` keeps this display list
+ * out of the tab order and leaves arrow keys to page scrolling, unlike an
+ * interactive `GridList`.
+ */
+const TopicRow = createLeafComponent("item", (props: TopicRowProps) => (
+  <li className={props.className}>{props.children}</li>
+));
+
 /** Ranked topic list with decorative meter bars and percentage values. */
 export function CphTopicList({
   items,
@@ -41,33 +62,44 @@ export function CphTopicList({
 }: Readonly<CphTopicListProps>): ReactElement {
   const density = useCphDensityValue();
   return (
-    <ol
-      className={composeClassName("cph-topic-list", className)}
-      {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
+    <CollectionBuilder
+      content={
+        <Collection items={items} dependencies={[items, max, density]}>
+          {(item) => {
+            const index = items.findIndex((candidate) => candidate.id === item.id);
+            const width = clampPercent(item.value, max);
+            const percent = Math.round(width);
+            return (
+              <TopicRow id={item.id} className="cph-topic-list__row">
+                {density !== "dense" && (
+                  <span aria-hidden="true" className="cph-topic-list__rank">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                )}
+                <span className="cph-topic-list__body">
+                  <span className="cph-topic-list__meta">
+                    <strong>{item.name}</strong>
+                    {item.count !== undefined && density !== "dense" && <small>{item.count}</small>}
+                  </span>
+                  <span aria-hidden="true" className="cph-topic-list__track">
+                    <i className="cph-topic-list__fill" style={{ width: `${width}%` }} />
+                  </span>
+                </span>
+                <span className="cph-topic-list__value">{percent}%</span>
+              </TopicRow>
+            );
+          }}
+        </Collection>
+      }
     >
-      {items.map((item, index) => {
-        const width = clampPercent(item.value, max);
-        const percent = Math.round(width);
-        return (
-          <li key={item.id} className="cph-topic-list__row">
-            {density !== "dense" && (
-              <span aria-hidden="true" className="cph-topic-list__rank">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-            )}
-            <span className="cph-topic-list__body">
-              <span className="cph-topic-list__meta">
-                <strong>{item.name}</strong>
-                {item.count !== undefined && density !== "dense" && <small>{item.count}</small>}
-              </span>
-              <span aria-hidden="true" className="cph-topic-list__track">
-                <i className="cph-topic-list__fill" style={{ width: `${width}%` }} />
-              </span>
-            </span>
-            <span className="cph-topic-list__value">{percent}%</span>
-          </li>
-        );
-      })}
-    </ol>
+      {(collection) => (
+        <ol
+          className={composeClassName("cph-topic-list", className)}
+          {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
+        >
+          <DefaultCollectionRenderer.CollectionRoot collection={collection} />
+        </ol>
+      )}
+    </CollectionBuilder>
   );
 }
