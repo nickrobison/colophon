@@ -43,6 +43,7 @@
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "es-git": "^0.8.1",
     "playwright": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

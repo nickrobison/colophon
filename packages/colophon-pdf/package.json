@@ -45,7 +45,8 @@
     "playwright:install:macos": "playwright install firefox webkit",
     "test:e2e": "playwright test",
     "stryker": "stryker run",
-    "stryker:incremental": "stryker run stryker.incremental.config.mjs"
+    "stryker:incremental": "stryker run stryker.incremental.config.mjs",
+    "stryker:ci": "sh -c 'M=$(node --experimental-strip-types ../../packages/colophon-tools/mutation/changed-mutate.ts); if [ -z \"$M\" ]; then echo \"No changed files\"; exit 0; fi; exec stryker run stryker.incremental.config.mjs --mutate \"$M\"'"
   },
   "dependencies": {
     "@embedpdf/engine": "catalog:",
