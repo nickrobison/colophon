@@ -33,11 +33,10 @@ export function fromRacDate(
 }
 
 export function fromRacTime(value: CalendarDateTime, timeZone: string = "local"): CphDateTime {
-  const targetZone = timeZone;
-  const jsDate = value.toDate(targetZone);
-  const candidate = DateTime.fromJSDate(jsDate, { zone: targetZone });
+  const jsDate = value.toDate(timeZone);
+  const candidate = DateTime.fromJSDate(jsDate, { zone: timeZone });
   if (!candidate.isValid) {
-    throw new RangeError(`Invalid time value for time zone: ${targetZone}`);
+    throw new RangeError(`Invalid time value for time zone: ${timeZone}`);
   }
   return candidate;
 }
