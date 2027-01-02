@@ -1,5 +1,12 @@
 # @nickrobison/colophon-notifications
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [[`272c3c1`](https://github.com/nickrobison/colophon/commit/272c3c12366446ea3791761afe556970def13b1b), [`7e63534`](https://github.com/nickrobison/colophon/commit/7e63534d0133416e3d3967c6a1ede57d0fe04d6d)]:
+  - @nickrobison/colophon@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

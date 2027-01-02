@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [[`b4ca50d`](https://github.com/nickrobison/colophon/commit/b4ca50d0dda203e36fe7b11323ec0ba918878df1), [`272c3c1`](https://github.com/nickrobison/colophon/commit/272c3c12366446ea3791761afe556970def13b1b), [`7e63534`](https://github.com/nickrobison/colophon/commit/7e63534d0133416e3d3967c6a1ede57d0fe04d6d)]:
+  - @nickrobison/colophon-config@0.4.0
+  - @nickrobison/colophon@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

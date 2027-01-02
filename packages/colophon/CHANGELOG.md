@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- [#478](https://github.com/nickrobison/colophon/pull/478) [`7e63534`](https://github.com/nickrobison/colophon/commit/7e63534d0133416e3d3967c6a1ede57d0fe04d6d) Thanks [@nickrobison](https://github.com/nickrobison)! - Move search debouncing into core `CphSearch` using TanStack Pacer and Luxon `Duration`. `CphSearch` keeps `onQueryChange` immediate and adds `debounce`, `onDebouncedQueryChange`, and a ref handle to reschedule the debounced query after external search options change. Empty queries clear immediately and cancel pending work, and the initial query does not fire on mount. `CphPdfSearch` replaces the numeric `debounceMs` prop with `debounce: Duration`, uses the shared debounced callback, and runs option changes through the same debounce.
+
+### Patch Changes
+
+- [#479](https://github.com/nickrobison/colophon/pull/479) [`272c3c1`](https://github.com/nickrobison/colophon/commit/272c3c12366446ea3791761afe556970def13b1b) Thanks [@nickrobison](https://github.com/nickrobison)! - Render `CphTopicList` through a React Aria collection while keeping its semantic list markup, so rows, scale, and density updates stay in sync.
+- Updated dependencies [[`b4ca50d`](https://github.com/nickrobison/colophon/commit/b4ca50d0dda203e36fe7b11323ec0ba918878df1)]:
+  - @nickrobison/colophon-config@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
