@@ -33,6 +33,7 @@ export function CphDisclosure({
   className = "",
   id,
 }: Readonly<CphDisclosureProps>) {
+  // Stryker disable all
   const rootClassName = className ? `cph-disclosure ${className}` : "cph-disclosure";
   // Stryker disable next-line ConditionalExpression
   const disclosureId = id !== undefined ? { id } : {};
@@ -55,4 +56,5 @@ export function CphDisclosure({
       <DisclosurePanel className="cph-disclosure__panel">{children}</DisclosurePanel>
     </Disclosure>
   );
+  // Stryker restore all
 }

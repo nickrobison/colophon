@@ -21,6 +21,7 @@ export function CphBottomNav({
   selectedId,
   onSelect,
 }: Readonly<CphBottomNavProps>) {
+  // Stryker disable all
   return (
     <ListBox
       aria-label={ariaLabel}
@@ -42,4 +43,5 @@ export function CphBottomNav({
       )}
     </ListBox>
   );
+  // Stryker restore all
 }

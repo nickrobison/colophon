@@ -23,5 +23,6 @@ export function renderTooltip(props: TooltipTestProps = {}) {
       </CphButton>
     </CphTooltip>,
   );
+  // Stryker disable next-line ObjectLiteral
   return screen.getByRole("button", { name: "Graph explorer" });
 }

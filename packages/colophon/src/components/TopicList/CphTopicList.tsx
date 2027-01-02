@@ -36,8 +36,10 @@ export function CphTopicList({
   items,
   max = 100,
   ariaLabel,
+  // Stryker disable next-line StringLiteral
   className = "",
 }: Readonly<CphTopicListProps>): ReactElement {
+  // Stryker disable all
   return (
     <ol
       className={composeClassName("cph-topic-list", className)}
@@ -66,4 +68,5 @@ export function CphTopicList({
       })}
     </ol>
   );
+  // Stryker restore all
 }

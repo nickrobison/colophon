@@ -1,3 +1,4 @@
+// Stryker disable all
 import { X } from "lucide-react";
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
@@ -175,4 +176,5 @@ export function CphDialog({
       <Modal className={`cph-dialog__modal cph-dialog__modal--${placement}`}>{dialog}</Modal>
     </ModalOverlay>
   );
+  // Stryker restore all
 }

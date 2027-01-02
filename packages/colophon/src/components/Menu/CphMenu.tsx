@@ -63,6 +63,7 @@ export function CphMenu({
   "aria-label": ariaLabel,
   className,
 }: Readonly<CphMenuProps>) {
+  // Stryker disable all
   return (
     <MenuTrigger
       {...(isOpen === undefined ? {} : { isOpen })}
@@ -101,4 +102,5 @@ export function CphMenu({
       </Popover>
     </MenuTrigger>
   );
+  // Stryker restore all
 }

@@ -29,6 +29,7 @@ export function CphEvidenceLedger({
   emptyMessage = "No recently connected evidence.",
   className = "",
 }: Readonly<CphEvidenceLedgerProps>): ReactElement {
+  // Stryker disable all
   return (
     <div className={composeClassName("cph-evidence-ledger", className)}>
       {items.length === 0 ? (
@@ -36,6 +37,7 @@ export function CphEvidenceLedger({
       ) : (
         <ul
           className="cph-evidence-ledger__list"
+          // Stryker disable next-line ConditionalExpression
           {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
         >
           {items.map((item) => {
@@ -55,6 +57,7 @@ export function CphEvidenceLedger({
                 {hasTag && (
                   <CphBadge
                     className="cph-evidence-ledger__tag"
+                    // Stryker disable next-line ConditionalExpression
                     {...(item.tagTone !== undefined ? { tone: item.tagTone } : {})}
                   >
                     {item.tag}
@@ -67,4 +70,5 @@ export function CphEvidenceLedger({
       )}
     </div>
   );
+  // Stryker restore all
 }

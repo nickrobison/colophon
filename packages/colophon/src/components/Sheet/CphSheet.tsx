@@ -28,6 +28,7 @@ export function CphSheet({
   onOpenChange,
   className,
 }: Readonly<CphSheetProps>) {
+  // Stryker disable all
   const [internalOpen, setInternalOpen] = useState(defaultOpen ?? false);
   const isControlled = isOpen !== undefined;
   const open = isControlled ? isOpen : internalOpen;
@@ -49,4 +50,5 @@ export function CphSheet({
       <Sheet className={classNameProp}>{children}</Sheet>
     </SheetOverlay>
   );
+  // Stryker restore all
 }

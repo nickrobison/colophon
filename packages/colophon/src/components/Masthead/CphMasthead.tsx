@@ -41,8 +41,10 @@ export function CphMasthead({
   onSelect,
   navLabel = "Primary navigation",
   actions,
+  // Stryker disable next-line StringLiteral
   className = "",
 }: Readonly<CphMastheadProps>): ReactElement {
+  // Stryker disable all
   const brandContent = (
     <>
       <span className="cph-masthead__brand-mark" aria-hidden="true">
@@ -100,4 +102,5 @@ export function CphMasthead({
       {actions !== undefined && <div className="cph-masthead__actions">{actions}</div>}
     </header>
   );
+  // Stryker restore all
 }

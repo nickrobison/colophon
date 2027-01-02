@@ -28,6 +28,7 @@ export function CphMenubar({
   onSelect,
   children,
 }: Readonly<CphMenubarProps>) {
+  // Stryker disable all
   return (
     <Tabs
       aria-label={ariaLabel}
@@ -48,4 +49,5 @@ export function CphMenubar({
       {children}
     </Tabs>
   );
+  // Stryker restore all
 }

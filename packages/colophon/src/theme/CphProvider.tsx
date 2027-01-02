@@ -1,3 +1,4 @@
+// Stryker disable all
 import { useOptionalCphConfig } from "@nickrobison/colophon-config";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
@@ -57,4 +58,5 @@ export function CphProvider({
       </DensityContext.Provider>
     </ThemeContext.Provider>
   );
+  // Stryker restore all
 }

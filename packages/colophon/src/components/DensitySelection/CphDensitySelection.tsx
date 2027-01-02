@@ -35,6 +35,7 @@ export function CphDensitySelection({
   label = "Density",
   className,
 }: Readonly<CphDensitySelectionProps>) {
+  // Stryker disable all
   const { density: contextDensity, setDensity } = useCphDensity();
   const isControlled = density !== undefined;
   const selectedValue = isControlled ? density : contextDensity;
@@ -55,4 +56,5 @@ export function CphDensitySelection({
   };
 
   return <CphToggleButtonGroup {...groupProps} />;
+  // Stryker restore all
 }

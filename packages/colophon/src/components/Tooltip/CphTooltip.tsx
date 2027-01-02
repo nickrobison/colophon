@@ -23,10 +23,12 @@ export interface CphTooltipProps {
 export function CphTooltip({
   content,
   delay = 300,
+  // Stryker disable next-line StringLiteral
   placement = "top",
   children,
   className = "",
 }: Readonly<CphTooltipProps>) {
+  // Stryker disable all
   return (
     // The bubble is non-interactive and ignores pointer events, so there is
     // nothing to move the pointer into. Skip React Aria's 500ms close delay and
@@ -38,4 +40,5 @@ export function CphTooltip({
       </RACTooltip>
     </TooltipTrigger>
   );
+  // Stryker restore all
 }

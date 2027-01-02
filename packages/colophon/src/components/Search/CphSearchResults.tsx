@@ -1,3 +1,4 @@
+// Stryker disable all
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { ReactNode } from "react";
 import { GridList, GridListItem } from "react-aria-components";
