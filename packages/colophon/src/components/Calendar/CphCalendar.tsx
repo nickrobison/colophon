@@ -36,8 +36,9 @@ export interface CphCalendarProps {
   readonly "aria-describedby"?: string;
 }
 
-
-function toOptionalRacValue(value: CphDateTime | null | undefined): CalendarDate | null | undefined {
+function toOptionalRacValue(
+  value: CphDateTime | null | undefined,
+): CalendarDate | null | undefined {
   if (value === undefined) return undefined;
   return value === null ? null : toRacDate(value);
 }
@@ -89,8 +90,14 @@ export function CphCalendar(props: Readonly<CphCalendarProps>): ReactElement {
     () => toOptionalRacValue(focusedValue === undefined ? defaultFocusedValue : undefined),
     [focusedValue, defaultFocusedValue],
   );
-  const racMinValue = useMemo(() => (minValue === undefined ? undefined : toRacDate(minValue)), [minValue]);
-  const racMaxValue = useMemo(() => (maxValue === undefined ? undefined : toRacDate(maxValue)), [maxValue]);
+  const racMinValue = useMemo(
+    () => (minValue === undefined ? undefined : toRacDate(minValue)),
+    [minValue],
+  );
+  const racMaxValue = useMemo(
+    () => (maxValue === undefined ? undefined : toRacDate(maxValue)),
+    [maxValue],
+  );
   const wrappedUnavailable = useMemo(
     () => createCalendarUnavailable(isDateUnavailable),
     [isDateUnavailable],
@@ -106,10 +113,7 @@ export function CphCalendar(props: Readonly<CphCalendarProps>): ReactElement {
     "aria-describedby": ariaDescribedBy,
     value: racValue,
     defaultValue: racDefaultValue,
-    onChange:
-      onChange === undefined
-        ? undefined
-        : (next: DateValue) => onChange(fromRacDate(next)),
+    onChange: onChange === undefined ? undefined : (next: DateValue) => onChange(fromRacDate(next)),
     focusedValue: racFocusedValue,
     defaultFocusedValue: racDefaultFocusedValue,
     onFocusChange:

@@ -38,13 +38,16 @@ export interface CphRangeCalendarProps {
   readonly "aria-describedby"?: string;
 }
 
-
-function toOptionalRacRangeValue(value: CphDateRange | null | undefined): { start: CalendarDate; end: CalendarDate } | null | undefined {
+function toOptionalRacRangeValue(
+  value: CphDateRange | null | undefined,
+): { start: CalendarDate; end: CalendarDate } | null | undefined {
   if (value === undefined) return undefined;
   return value === null ? null : { start: toRacDate(value.start), end: toRacDate(value.end) };
 }
 
-function toOptionalRacValue(value: CphDateTime | null | undefined): CalendarDate | null | undefined {
+function toOptionalRacValue(
+  value: CphDateTime | null | undefined,
+): CalendarDate | null | undefined {
   if (value === undefined) return undefined;
   return value === null ? null : toRacDate(value);
 }
@@ -88,8 +91,14 @@ export function CphRangeCalendar(props: Readonly<CphRangeCalendarProps>): ReactE
     [focusedValue, defaultFocusedValue],
   );
 
-  const racMinValue = useMemo(() => (minValue === undefined ? undefined : toRacDate(minValue)), [minValue]);
-  const racMaxValue = useMemo(() => (maxValue === undefined ? undefined : toRacDate(maxValue)), [maxValue]);
+  const racMinValue = useMemo(
+    () => (minValue === undefined ? undefined : toRacDate(minValue)),
+    [minValue],
+  );
+  const racMaxValue = useMemo(
+    () => (maxValue === undefined ? undefined : toRacDate(maxValue)),
+    [maxValue],
+  );
 
   const wrappedUnavailable = useMemo(
     () =>
@@ -140,7 +149,9 @@ export function CphRangeCalendar(props: Readonly<CphRangeCalendarProps>): ReactE
     firstDayOfWeek,
     weeksInMonth,
     className: composeClassName("cph-calendar cph-range-calendar", className),
-  } as Partial<ReactComponentProps<typeof RangeCalendar>> as ReactComponentProps<typeof RangeCalendar>;
+  } as Partial<ReactComponentProps<typeof RangeCalendar>> as ReactComponentProps<
+    typeof RangeCalendar
+  >;
 
   return (
     <RangeCalendar {...rangeCalendarProps}>
