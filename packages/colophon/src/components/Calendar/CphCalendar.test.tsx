@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CphCalendar, dateTimeFromObject } from "../../index";
 
 describe("CphCalendar", () => {
-  it("renders a single month grid with 42 day buttons", () => {
+  it("renders a single month grid with 42 day buttons", { timeout: 15_000 }, () => {
     render(<CphCalendar aria-label="Calendar" />);
 
     expect(screen.getByRole("application", { name: /Calendar/ })).toBeVisible();

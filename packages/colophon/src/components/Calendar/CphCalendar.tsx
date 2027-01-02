@@ -1,4 +1,3 @@
-import type { CalendarDate } from "@internationalized/date";
 import { TriangleAlert } from "lucide-react";
 import {
   useMemo,
@@ -11,6 +10,7 @@ import { Calendar, Text, type DateValue } from "react-aria-components";
 import { fromRacDate, toRacDate } from "../../datetime/rac";
 import type { CphDateTime } from "../../datetime/types";
 import { composeClassName } from "../../utils/composeClassName";
+import { createCalendarUnavailable, toOptionalRacValue } from "./calendarHelpers";
 import { CalendarHeaderBar, CalendarGridContent } from "./CalendarInternals";
 
 export interface CphCalendarProps {
@@ -34,26 +34,6 @@ export interface CphCalendarProps {
   readonly "aria-label"?: string;
   readonly "aria-labelledby"?: string;
   readonly "aria-describedby"?: string;
-}
-
-function toOptionalRacValue(
-  value: CphDateTime | null | undefined,
-): CalendarDate | null | undefined {
-  if (value === undefined) return undefined;
-  return value === null ? null : toRacDate(value);
-}
-
-function createCalendarUnavailable(
-  isDateUnavailable: ((date: CphDateTime) => boolean) | undefined,
-): ((date: CalendarDate) => boolean) | undefined {
-  if (isDateUnavailable === undefined) return undefined;
-  return (date: CalendarDate) => {
-    try {
-      return isDateUnavailable(fromRacDate(date));
-    } catch {
-      return false;
-    }
-  };
 }
 
 export function CphCalendar(props: Readonly<CphCalendarProps>): ReactElement {

@@ -3,60 +3,21 @@ import { TriangleAlert } from "lucide-react";
 import { useMemo, type ComponentProps, type ReactElement } from "react";
 import { DateField, FieldError, Group, Label, Text, type DateValue } from "react-aria-components";
 
-import { dateFromRac, dateToRac } from "../DateTime/bridge";
+import { dateFromRac } from "../DateTime/bridge";
+import {
+  createDateUnavailable,
+  createDateValidate,
+  toRacDefaultValue,
+  toRacMaxValue,
+  toRacMinValue,
+  toRacValue,
+} from "../DateTime/dateFieldHelpers";
 import { DateSegmentInput } from "../DateTime/DateSegmentInput";
-import type { CphFieldValidator, CphSharedDateFieldProps } from "../DateTime/types";
+import type { CphSharedDateFieldProps } from "../DateTime/types";
 
 export type CphDateValue = CphDateTime | null;
 
 export interface CphDateFieldProps extends CphSharedDateFieldProps {}
-
-function toRacValue(value: CphDateTime | null | undefined): DateValue | null | undefined {
-  if (value === undefined) return undefined;
-  return value === null ? null : dateToRac(value);
-}
-
-function toRacDefaultValue(
-  value: CphDateTime | null | undefined,
-  defaultValue: CphDateTime | null | undefined,
-): DateValue | null | undefined {
-  if (value !== undefined || defaultValue === undefined) return undefined;
-  return defaultValue === null ? null : dateToRac(defaultValue);
-}
-
-function toRacMinValue(value: CphDateTime | undefined): DateValue | undefined {
-  return value === undefined ? undefined : dateToRac(value);
-}
-
-function toRacMaxValue(value: CphDateTime | undefined): DateValue | undefined {
-  return value === undefined ? undefined : dateToRac(value);
-}
-
-function createDateValidate(
-  validate: CphFieldValidator<CphDateTime> | undefined,
-): ((value: DateValue) => string | string[] | true | null | undefined) | undefined {
-  if (validate === undefined) return undefined;
-  return (racValue: DateValue) => {
-    try {
-      return validate(dateFromRac(racValue));
-    } catch {
-      return "Enter a valid date.";
-    }
-  };
-}
-
-function createDateUnavailable(
-  isDateUnavailable: ((date: CphDateTime) => boolean) | undefined,
-): ((date: DateValue) => boolean) | undefined {
-  if (isDateUnavailable === undefined) return undefined;
-  return (date: DateValue) => {
-    try {
-      return isDateUnavailable(dateFromRac(date));
-    } catch {
-      return false;
-    }
-  };
-}
 
 export function CphDateField(props: Readonly<CphDateFieldProps>): ReactElement {
   const {

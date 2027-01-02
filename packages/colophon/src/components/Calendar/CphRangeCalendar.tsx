@@ -1,4 +1,3 @@
-import type { CalendarDate } from "@internationalized/date";
 import { TriangleAlert } from "lucide-react";
 import {
   useMemo,
@@ -11,6 +10,11 @@ import { RangeCalendar, Text, type DateValue } from "react-aria-components";
 import { fromRacDate, toRacDate } from "../../datetime/rac";
 import type { CphDateRange, CphDateTime } from "../../datetime/types";
 import { composeClassName } from "../../utils/composeClassName";
+import {
+  createRangeUnavailable,
+  toOptionalRacRangeValue,
+  toOptionalRacValue,
+} from "./calendarHelpers";
 import { CalendarHeaderBar, CalendarGridContent } from "./CalendarInternals";
 
 export interface CphRangeCalendarProps {
@@ -36,20 +40,6 @@ export interface CphRangeCalendarProps {
   readonly "aria-label"?: string;
   readonly "aria-labelledby"?: string;
   readonly "aria-describedby"?: string;
-}
-
-function toOptionalRacRangeValue(
-  value: CphDateRange | null | undefined,
-): { start: CalendarDate; end: CalendarDate } | null | undefined {
-  if (value === undefined) return undefined;
-  return value === null ? null : { start: toRacDate(value.start), end: toRacDate(value.end) };
-}
-
-function toOptionalRacValue(
-  value: CphDateTime | null | undefined,
-): CalendarDate | null | undefined {
-  if (value === undefined) return undefined;
-  return value === null ? null : toRacDate(value);
 }
 
 export function CphRangeCalendar(props: Readonly<CphRangeCalendarProps>): ReactElement {
@@ -101,19 +91,7 @@ export function CphRangeCalendar(props: Readonly<CphRangeCalendarProps>): ReactE
   );
 
   const wrappedUnavailable = useMemo(
-    () =>
-      isDateUnavailable === undefined
-        ? undefined
-        : (date: CalendarDate, anchorDate: CalendarDate | null) => {
-            try {
-              return isDateUnavailable(
-                fromRacDate(date),
-                anchorDate === null ? null : fromRacDate(anchorDate),
-              );
-            } catch {
-              return false;
-            }
-          },
+    () => createRangeUnavailable(isDateUnavailable),
     [isDateUnavailable],
   );
 
