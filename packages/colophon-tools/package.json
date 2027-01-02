@@ -28,7 +28,11 @@
       "types": "./playwright/css.ts",
       "import": "./playwright/css.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./mutation/changed-mutant": {
+      "types": "./mutation/changed-mutant.ts",
+      "import": "./mutation/changed-mutant.ts"
+    }
   },
   "scripts": {
     "format": "oxfmt",

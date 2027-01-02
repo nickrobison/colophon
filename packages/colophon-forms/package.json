@@ -43,7 +43,7 @@
     "test:e2e": "playwright test",
     "stryker": "stryker run",
     "stryker:incremental": "stryker run stryker.incremental.config.mjs",
-    "stryker:ci": "sh -c 'M=$(node --experimental-strip-types ../../packages/colophon-tools/mutation/changed-mutate.ts); if [ -z \"$M\" ]; then echo \"No changed files\"; exit 0; fi; exec stryker run stryker.incremental.config.mjs --mutate \"$M\"'"
+    "stryker:ci": "stryker run stryker.ci.config.mjs"
   },
   "dependencies": {
     "@tanstack/react-form": "^1.33.6",

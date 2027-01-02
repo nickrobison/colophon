@@ -36,7 +36,7 @@
     "typecheck:config-registry": "tsc --noEmit -p tests/config-registry/merged/tsconfig.json && tsc --noEmit -p tests/config-registry/core/tsconfig.json && tsc --noEmit -p tests/config-registry/forms/tsconfig.json && tsc --noEmit -p tests/config-registry/table/tsconfig.json && tsc --noEmit -p tests/config-registry/pdf/tsconfig.json",
     "stryker": "stryker run",
     "stryker:incremental": "stryker run stryker.incremental.config.mjs",
-    "stryker:ci": "sh -c 'M=$(node --experimental-strip-types ../../packages/colophon-tools/mutation/changed-mutate.ts); if [ -z \"$M\" ]; then echo \"No changed files\"; exit 0; fi; exec stryker run stryker.incremental.config.mjs --mutate \"$M\"'"
+    "stryker:ci": "stryker run stryker.ci.config.mjs"
   },
   "dependencies": {
     "@types/node": "catalog:",

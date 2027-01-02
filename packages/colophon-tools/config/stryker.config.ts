@@ -1,8 +1,18 @@
 import type { PartialStrykerOptions } from "@stryker-mutator/api/core";
 
+export const DEFAULT_MUTATE = [
+  "src/**/*.{ts,tsx}",
+  "!src/**/*.test.{ts,tsx}",
+  "!src/**/*.spec.{ts,tsx}",
+  "!src/**/*.stories.{ts,tsx}",
+  "!src/**/__tests__/**",
+  "!src/test/**",
+];
+
 export interface StrykerConfigOptions {
   pool?: string;
   incremental?: boolean;
+  mutate?: readonly string[];
 }
 
 /** Create shared Stryker config. */
@@ -25,18 +35,15 @@ export function createStrykerConfig(options?: StrykerConfigOptions): PartialStry
     ignoreStatic: true,
     thresholds: { break: 100 },
     concurrency,
-    mutate: [
-      "src/**/*.{ts,tsx}",
-      "!src/**/*.test.{ts,tsx}",
-      "!src/**/*.spec.{ts,tsx}",
-      "!src/**/*.stories.{ts,tsx}",
-      "!src/**/__tests__/**",
-      "!src/test/**",
-    ],
+    mutate: options?.mutate ? [...options.mutate] : DEFAULT_MUTATE,
     vitest: {
       pool: options?.pool ?? "vmThreads",
     },
   };
+
+  if (options?.mutate && options.mutate.length === 0) {
+    config.allowEmpty = true;
+  }
 
   if (options?.incremental) {
     config.incremental = true;
