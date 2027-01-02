@@ -1,5 +1,11 @@
 # @nickrobison/colophon-config
 
+## 0.4.0
+
+### Patch Changes
+
+- [#481](https://github.com/nickrobison/colophon/pull/481) [`b4ca50d`](https://github.com/nickrobison/colophon/commit/b4ca50d0dda203e36fe7b11323ec0ba918878df1) Thanks [@nickrobison](https://github.com/nickrobison)! - Move `@types/node` to devDependencies and remove the main-entry `process.env` type leak so browser consumers do not require Node types.
+
 ## 0.3.0
 
 ### Minor Changes

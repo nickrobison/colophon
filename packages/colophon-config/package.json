@@ -1,6 +1,6 @@
 {
   "name": "@nickrobison/colophon-config",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Colophon unified configuration: domain contracts, resolution, providers, hooks, preferences.",
   "keywords": [
     "colophon"
