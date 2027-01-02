@@ -332,6 +332,9 @@ importers:
       '@vitest/browser-playwright':
         specifier: 'catalog:'
         version: 5.1.2(playwright@1.66.1)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
+      es-git:
+        specifier: ^0.8.1
+        version: 0.8.1
       eslint-plugin-better-tailwindcss:
         specifier: ^4.12.0
         version: 4.12.0(oxlint@1.97.0)(tailwindcss@4.3.5)(typescript@7.1.2)
@@ -3434,6 +3437,74 @@ packages:
   es-errors@1.3.0:
     resolution: {integrity: sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw==}
     engines: {node: '>= 0.4'}
+
+  es-git-android-arm-eabi@0.8.1:
+    resolution: {integrity: sha512-uFInLZwqLaUCH0WuGgLFvbbLZ0cspsxk374nrwYKaITHvuqdXR0s6I9fvNVVzdIO/MzsffATzIOiVVoFD+UVhA==}
+    engines: {node: '>=20'}
+    cpu: [arm]
+    os: [android]
+
+  es-git-android-arm64@0.8.1:
+    resolution: {integrity: sha512-3+ieJ7utNcloOrOA97Uf6lr0o+E+aWYsX9g2CLoUcTcqo9a2qpVQpDR7rvQxE2Hw4JZ7ijQ8v0uPU/m+JHk0Tg==}
+    engines: {node: '>=20'}
+    cpu: [arm64]
+    os: [android]
+
+  es-git-darwin-arm64@0.8.1:
+    resolution: {integrity: sha512-6W8/LD+SOnoQQ9I227ie9qFin7bpnFNd72YkGvPT69dy9IeC+K6Z6hMYDqqr+wCrslfhn8SP6TfD6MgSToijJg==}
+    engines: {node: '>=20'}
+    cpu: [arm64]
+    os: [darwin]
+
+  es-git-darwin-x64@0.8.1:
+    resolution: {integrity: sha512-wLhoi6RDRZcGKrHlkFjUwey/mOlySZ8rHVIZLuFvT88zIZThj2Pxjq6gUOvCLnJNA2fBpvxIxUV7jIWQXwmGmQ==}
+    engines: {node: '>=20'}
+    cpu: [x64]
+    os: [darwin]
+
+  es-git-linux-arm64-gnu@0.8.1:
+    resolution: {integrity: sha512-x1/nwNZjWwOTry6dSB1HhFSECRKoNYKg3LV1ZsJb2/IblLg8/DzjyJw3PY/UZsuAeNAyEFYuBzGMgz3wZF0zkA==}
+    engines: {node: '>=20'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  es-git-linux-arm64-musl@0.8.1:
+    resolution: {integrity: sha512-ATfEiK/NIec+3ESg3w64DrN8DKl3hAMS5rl1jdvfmWt67xdtXuk7MR/oSSYuMqdJIHTqTrFUNv/Fr+xMFS+/yQ==}
+    engines: {node: '>=20'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  es-git-linux-x64-gnu@0.8.1:
+    resolution: {integrity: sha512-eGJotxhx6YLmG3rWijBuSJkH9hGnaiT/P2GqyTsAv7sFhrTBZRy3lX4/TYBxqoplu9qHoPEO+HeoIgoyE98N3A==}
+    engines: {node: '>=20'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  es-git-linux-x64-musl@0.8.1:
+    resolution: {integrity: sha512-od34fEQQgap/WZdT+jAZFE4hOnVnocoQUkeo6bqum5ZAk3ytzSUvjoBhDFOnUJyxYQiE/2xeULU6Aq/hsW4nYA==}
+    engines: {node: '>=20'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  es-git-win32-arm64-msvc@0.8.1:
+    resolution: {integrity: sha512-yGECabhiOBlQlzjFtPBr/wCVu89uByoEkJESEmihtpbZUb+mxpC2eJ7KK/At4KkWb7KGIT6autDNomUSiG+xgw==}
+    engines: {node: '>=20'}
+    cpu: [arm64]
+    os: [win32]
+
+  es-git-win32-x64-msvc@0.8.1:
+    resolution: {integrity: sha512-HyOA90soWfIVRh3hAGf24KllQeAxthFL0lohRTApSzoR8gbfPAib5IZaUqRRcn9lPT0buvPZQbga1TETVvTfMg==}
+    engines: {node: '>=20'}
+    cpu: [x64]
+    os: [win32]
+
+  es-git@0.8.1:
+    resolution: {integrity: sha512-UqledqHD9ZnOZOAuy27MEjJfRYSDiZ8bkhUdninGCEt3MoqNeYgiGut2sV7PKfYRgn5Jqqk+TNSRUVIpBdwMhg==}
+    engines: {node: '>=20'}
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
@@ -6548,6 +6619,49 @@ snapshots:
   es-define-property@1.0.1: {}
 
   es-errors@1.3.0: {}
+
+  es-git-android-arm-eabi@0.8.1:
+    optional: true
+
+  es-git-android-arm64@0.8.1:
+    optional: true
+
+  es-git-darwin-arm64@0.8.1:
+    optional: true
+
+  es-git-darwin-x64@0.8.1:
+    optional: true
+
+  es-git-linux-arm64-gnu@0.8.1:
+    optional: true
+
+  es-git-linux-arm64-musl@0.8.1:
+    optional: true
+
+  es-git-linux-x64-gnu@0.8.1:
+    optional: true
+
+  es-git-linux-x64-musl@0.8.1:
+    optional: true
+
+  es-git-win32-arm64-msvc@0.8.1:
+    optional: true
+
+  es-git-win32-x64-msvc@0.8.1:
+    optional: true
+
+  es-git@0.8.1:
+    optionalDependencies:
+      es-git-android-arm-eabi: 0.8.1
+      es-git-android-arm64: 0.8.1
+      es-git-darwin-arm64: 0.8.1
+      es-git-darwin-x64: 0.8.1
+      es-git-linux-arm64-gnu: 0.8.1
+      es-git-linux-arm64-musl: 0.8.1
+      es-git-linux-x64-gnu: 0.8.1
+      es-git-linux-x64-musl: 0.8.1
+      es-git-win32-arm64-msvc: 0.8.1
+      es-git-win32-x64-msvc: 0.8.1
 
   es-module-lexer@2.3.2: {}
 

@@ -7,16 +7,14 @@
  * fall back to a full package mutation run.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import fs from "node:fs";
 import path from "node:path";
+
+import { openRepository } from "es-git";
 
 interface PackageChanges {
   sources: string[];
   others: boolean;
-}
-
-function git(args: string[]): string {
-  return execFileSync("git", args, { encoding: "utf8" });
 }
 
 function parseArgs(argv: string[]): { base: string } {
@@ -36,7 +34,7 @@ function parseArgs(argv: string[]): { base: string } {
 
 function hasStrykerScript(pkgDir: string): boolean {
   try {
-    const manifest = JSON.parse(readFileSync(path.join(pkgDir, "package.json"), "utf8")) as {
+    const manifest = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8")) as {
       scripts?: Record<string, string>;
     };
     return typeof manifest.scripts?.stryker === "string";
@@ -45,14 +43,28 @@ function hasStrykerScript(pkgDir: string): boolean {
   }
 }
 
-function main(): void {
+async function changedFiles(repoDir: string, base: string): Promise<string[]> {
+  const repo = await openRepository(repoDir);
+  const head = repo.head().target();
+  if (!head) throw new Error("HEAD has no target");
+  const baseOid = repo.revparseSingle(base);
+  const mergeBase = repo.getMergeBase(head, baseOid);
+  const baseTree = repo.getCommit(mergeBase).tree();
+  const headTree = repo.getCommit(head).tree();
+  const diff = repo.diffTreeToTree(baseTree, headTree);
+
+  const files: string[] = [];
+  for (const delta of diff.deltas()) {
+    const file = delta.newFile().path() ?? delta.oldFile().path();
+    if (file) files.push(file);
+  }
+  return files;
+}
+
+async function main(): Promise<void> {
   const { base } = parseArgs(process.argv.slice(2));
   const repo = process.cwd();
-  const mergeBase = git(["merge-base", "HEAD", base]).trim();
-  const changed = git(["diff", "--name-only", `${mergeBase}...HEAD`])
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+  const changed = await changedFiles(repo, base);
 
   const packages = new Map<string, PackageChanges>();
   const sourceRe = /^packages\/([^/]+)\/(src\/.+)$/;
@@ -60,8 +72,7 @@ function main(): void {
 
   for (const file of changed) {
     if (!file.startsWith("packages/")) continue;
-    const abs = path.join(repo, file);
-    if (!existsSync(abs)) continue; // deleted
+    if (!fs.existsSync(path.join(repo, file))) continue; // deleted
     const match = file.match(sourceRe);
     const pkgMatch = file.match(/^packages\/([^/]+)\//);
     if (!pkgMatch) continue;
@@ -104,4 +115,4 @@ function main(): void {
   }
 }
 
-main();
+await main();
