@@ -1,5 +1,3 @@
-import os from "node:os";
-
 import type { PartialStrykerOptions } from "@stryker-mutator/api/core";
 
 export interface StrykerConfigOptions {
@@ -9,8 +7,13 @@ export interface StrykerConfigOptions {
 
 /** Create shared Stryker config. */
 export function createStrykerConfig(options?: StrykerConfigOptions): PartialStrykerOptions {
-  const concurrency =
-    Number(process.env.STRYKER_CONCURRENCY) || Math.max(1, Math.floor(os.cpus().length * 0.8));
+  const envConcurrency = process.env.STRYKER_CONCURRENCY;
+  const concurrency: number | `${number}%` =
+    envConcurrency === undefined || envConcurrency === ""
+      ? "80%"
+      : /^\d+$/.test(envConcurrency)
+        ? Number(envConcurrency)
+        : (envConcurrency as `${number}%`);
 
   const config: PartialStrykerOptions = {
     packageManager: "pnpm",
