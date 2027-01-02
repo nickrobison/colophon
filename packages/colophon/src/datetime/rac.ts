@@ -32,8 +32,8 @@ export function fromRacDate(
   return candidate.startOf("day");
 }
 
-export function fromRacTime(value: CalendarDateTime, timeZone?: string): CphDateTime {
-  const targetZone = timeZone ?? "local";
+export function fromRacTime(value: CalendarDateTime, timeZone: string = "local"): CphDateTime {
+  const targetZone = timeZone;
   const jsDate = value.toDate(targetZone);
   const candidate = DateTime.fromJSDate(jsDate, { zone: targetZone });
   if (!candidate.isValid) {

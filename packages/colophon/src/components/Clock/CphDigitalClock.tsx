@@ -97,9 +97,7 @@ export function CphDigitalClock(props: Readonly<CphDigitalClockProps>): ReactEle
   return (
     <div className={`cph-digital-clock ${className}`.trim()}>
       <div className="cph-digital-clock__display">
-        <span className="cph-digital-clock__eyebrow">
-          {timeZone === undefined ? localTimeLabel : timeZone}
-        </span>
+        <span className="cph-digital-clock__eyebrow">{timeZone ?? localTimeLabel}</span>
         <time className="cph-digital-clock__readout" dateTime={toIsoDateTime(displayTime)}>
           <span className="cph-digital-clock__digits">{readout.timeText}</span>
           {readout.period !== undefined ? (

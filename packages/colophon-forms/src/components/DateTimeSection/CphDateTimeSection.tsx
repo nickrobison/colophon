@@ -130,7 +130,7 @@ export function CphDateTimeSection(props: Readonly<CphDateTimeSectionProps>): Re
               aria-labelledby={calendarHeadingId}
               value={selected}
               onChange={handleDateChange}
-              focusedValue={value !== undefined && value !== null ? value : focused}
+              focusedValue={value ?? focused}
               onFocusChange={handleFocusChange}
             />
           </div>

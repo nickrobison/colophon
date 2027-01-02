@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
-import { CheckboxButton, CheckboxField, useLocale } from "react-aria-components";
+import { useLocale } from "react-aria-components";
+import { ClockOption } from "./ClockOption";
 
 import { clockAngles, formatClockTime, toIsoDateTime, useCphNow } from "../../datetime";
 import type { CphDateTime } from "../../datetime/types";
@@ -154,29 +155,9 @@ export function CphAnalogClock(props: Readonly<CphAnalogClockProps>): ReactEleme
       {showControls ? (
         <fieldset className="cph-clock-options">
           <legend className="cph-sr-only">{clockLabel} options</legend>
-          <CheckboxField
-            isSelected={showSeconds}
-            onChange={setShowSeconds}
-            isDisabled={isDisabled}
-            className="cph-clock-option-field"
-          >
-            <CheckboxButton className="cph-clock-option">
-              <span className="cph-clock-option-box" aria-hidden="true" />
-              <span className="cph-clock-option-label">{secondsLabel}</span>
-            </CheckboxButton>
-          </CheckboxField>
+          <ClockOption checked={showSeconds} disabled={isDisabled} label={secondsLabel} onChange={setShowSeconds} />
           {value === undefined ? (
-            <CheckboxField
-              isSelected={isLive}
-              onChange={setIsLive}
-              isDisabled={isDisabled}
-              className="cph-clock-option-field"
-            >
-              <CheckboxButton className="cph-clock-option">
-                <span className="cph-clock-option-box" aria-hidden="true" />
-                <span className="cph-clock-option-label">{liveLabel}</span>
-              </CheckboxButton>
-            </CheckboxField>
+            <ClockOption checked={isLive} disabled={isDisabled} label={liveLabel} onChange={setIsLive} />
           ) : null}
         </fieldset>
       ) : null}
