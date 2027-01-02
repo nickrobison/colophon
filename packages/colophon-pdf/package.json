@@ -44,7 +44,8 @@
     "playwright:install": "playwright install --with-deps firefox webkit",
     "playwright:install:macos": "playwright install firefox webkit",
     "test:e2e": "playwright test",
-    "stryker": "stryker run"
+    "stryker": "stryker run",
+    "stryker:incremental": "stryker run -c stryker.incremental.config.mjs"
   },
   "dependencies": {
     "@embedpdf/engine": "catalog:",

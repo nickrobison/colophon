@@ -114,6 +114,18 @@ describe("colophonBuildConfigPlugin", () => {
   });
 });
 
+function installPlugin(options: {
+  configFile: string;
+  outputDir: string;
+  descriptorModules?: readonly string[];
+}) {
+  const plugin = colophonBuildConfigPlugin(options);
+  const server = { watcher: { on: vi.fn(), add: vi.fn() } };
+  (plugin as unknown as { configureServer: (server: unknown) => void }).configureServer(server);
+  const onChange = server.watcher.on.mock.calls[0]?.[1] as (file: string) => Promise<void>;
+  return { plugin, server, onChange: onChange as (file: string) => Promise<void> };
+}
+
 describe("colophonBuildConfigPlugin watcher", () => {
   const dirs: string[] = [];
 
@@ -128,18 +140,6 @@ describe("colophonBuildConfigPlugin watcher", () => {
     await writeFile(configFile, JSON.stringify({ build: { density: "b" } }));
     const outputDir = path.join(dir, "out");
     return { configFile, outputDir };
-  }
-
-  function installPlugin(options: {
-    configFile: string;
-    outputDir: string;
-    descriptorModules?: readonly string[];
-  }) {
-    const plugin = colophonBuildConfigPlugin(options);
-    const server = { watcher: { on: vi.fn(), add: vi.fn() } };
-    (plugin as unknown as { configureServer: (server: unknown) => void }).configureServer(server);
-    const onChange = server.watcher.on.mock.calls[0]?.[1] as (file: string) => Promise<void>;
-    return { plugin, server, onChange: onChange as (file: string) => Promise<void> };
   }
 
   it("registers the change listener and watches descriptor modules", async () => {

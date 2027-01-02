@@ -1,16 +1,18 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
+import type * as FsPromises from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import type * as Vite from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("vite", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("vite")>();
+  const actual = await importOriginal<typeof Vite>();
   return { ...actual, createServer: vi.fn() };
 });
 
 vi.mock("node:fs/promises", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("node:fs/promises")>();
+  const actual = await importOriginal<typeof FsPromises>();
   return {
     ...actual,
     readFile: vi.fn(actual.readFile),

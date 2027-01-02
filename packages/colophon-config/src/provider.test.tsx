@@ -1,6 +1,5 @@
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { act } from "react";
-import type { ReactNode } from "react";
+import { act, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
@@ -380,10 +379,10 @@ describe("setPreference domain without preferences", () => {
     const noPrefDomains: Record<keyof CphConfigRegistry, CphConfigDomain> = {
       table: noPrefTableDomain,
     };
-    let setPreference: ((domain: "table", value: unknown) => void) | undefined;
+    const onReady = vi.fn();
     function Probe() {
-      const { setPreference: api } = useCphPreferences();
-      setPreference = api as unknown as (domain: "table", value: unknown) => void;
+      const { setPreference } = useCphPreferences();
+      onReady(setPreference);
       return null;
     }
     const view = render(
@@ -396,7 +395,11 @@ describe("setPreference domain without preferences", () => {
         <Probe />
       </CphConfigProvider>,
     );
-    expect(() => setPreference?.("table", undefined)).toThrow(
+    const setPreference = onReady.mock.calls.at(-1)?.[0] as (
+      domain: "table",
+      value: unknown,
+    ) => void;
+    expect(() => setPreference("table", undefined)).toThrow(
       /Domain "table" declares no preferences/,
     );
   });

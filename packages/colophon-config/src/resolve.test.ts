@@ -114,15 +114,15 @@ describe("resolveDomainValue required fields", () => {
   });
 });
 
-describe("formatZodError", () => {
-  function zodErrorOf(schema: z.ZodType, input: unknown) {
-    const result = schema.safeParse(input);
-    if (result.success || result.error === undefined) {
-      throw new Error("expected the parse to fail");
-    }
-    return result.error;
+function zodErrorOf(schema: z.ZodType, input: unknown) {
+  const result = schema.safeParse(input);
+  if (result.success || result.error === undefined) {
+    throw new Error("expected the parse to fail");
   }
+  return result.error;
+}
 
+describe("formatZodError", () => {
   it("joins nested property paths with dots", () => {
     const schema = z.object({ layout: z.object({ density: z.enum(["compact", "comfortable"]) }) });
     const error = zodErrorOf(schema, { layout: { density: "bogus" } });
@@ -199,12 +199,12 @@ describe("resolveConfig override scoping", () => {
       name: "other",
       schema: z.object({ density: z.enum(["compact", "comfortable"]).default("comfortable") }),
     } as CphConfigDomain;
-    const domains = { table: tableDomain, other: otherDomain } as unknown as Record<
+    const registry = { table: tableDomain, other: otherDomain } as unknown as Record<
       keyof CphConfigRegistry,
       CphConfigDomain
     >;
     const overrides: CphOverride[] = [{ domain: "table", value: { density: "compact" } }];
-    const resolved = resolveConfig(domains, undefined, {}, overrides);
+    const resolved = resolveConfig(registry, undefined, {}, overrides);
     expect(resolved.table).toEqual({ density: "compact" });
     const other = (resolved as unknown as { other: { density: string } }).other;
     expect(other).toEqual({ density: "comfortable" });

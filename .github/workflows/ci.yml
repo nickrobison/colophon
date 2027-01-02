@@ -60,13 +60,9 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          # Full history so stryker:incremental can diff against the base.
-          fetch-depth: 0
       - uses: ./.github/actions/setup
-      # Runs the root stryker:incremental command: it diffs against the
-      # default base (origin/master) and runs Stryker per changed package;
-      # source-only changes use --mutate, other changes run a full pass.
+      # Runs each package's incremental Stryker config (Stryker's built-in
+      # incremental mode) via pnpm -r --if-present.
       - run: pnpm run stryker:incremental
 
   consumer-typecheck:
