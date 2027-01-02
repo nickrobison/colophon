@@ -2,6 +2,11 @@
 name: forms
 description: Build Colophon forms with CphForm, useCphField, CphField, raw validators, and debounced autosave.
 sources:
+  - ../../src/components/DateField/CphDateField.tsx
+  - ../../src/components/DatePicker/CphDatePicker.tsx
+  - ../../src/components/DateRangePicker/CphDateRangePicker.tsx
+  - ../../src/components/TimeField/CphTimeField.tsx
+  - ../../src/components/DateTimeSection/CphDateTimeSection.tsx
   - ../../src/components/Form/CphForm.tsx
   - ../../src/components/Form/useCphForm.ts
   - ../../src/components/Form/useCphField.ts
@@ -66,6 +71,21 @@ inline autosave card, add `hideErrorSummary`, `hideActions`, and
 `hideSaveIndicator`, then render `CphSaveIndicator` from the second render-prop
 argument: `{(form, { autosave }) => ...}`. Use `useCphForm` / `useCphAutosave`
 directly for other custom compositions.
+
+## Date and time
+
+Date values are Luxon `CphDateTime` (`DateTime<true>`), not RAC `DateValue`
+or ISO strings. Use `dateTimeFromObject`, `parseIsoDate`, or
+`parseIsoDateTime` at boundaries. `CphDateField`, `CphDatePicker`,
+`CphDateRangePicker`, and `CphTimeField` can be bound with `useCphField`.
+
+- `CphDateRange` is an inclusive `{ start, end }` pair. Partial user typing
+  stays inside RAC segments; `onChange` only emits complete Luxon ranges or
+  `null`.
+- `dateRange(start)` now compares `CphDateTime` calendar dates, not strings.
+- `CphTimeField` edits time of day while preserving the Luxon date and zone.
+- `CphDateRangePicker` uses `startName`/`endName` for HTML form fields; it
+  does not accept `name`.
 
 ## Import order
 

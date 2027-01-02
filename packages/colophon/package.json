@@ -50,6 +50,7 @@
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/newsreader": "^5.3.1",
+    "@internationalized/date": "catalog:",
     "@tanstack/react-pacer": "catalog:",
     "@types/luxon": "catalog:",
     "lucide-react": "catalog:",

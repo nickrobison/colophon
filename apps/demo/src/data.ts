@@ -15,6 +15,7 @@ export const navItems: CphNavItem[] = [
   { id: "dashboard", label: "Dashboard" },
   { id: "forms", label: "Forms" },
   { id: "tables", label: "Tables" },
+  { id: "charts", label: "Charts" },
   { id: "document", label: "Document studio" },
 ];
 

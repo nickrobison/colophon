@@ -18,6 +18,7 @@ import {
   CphInquiryRegister,
   CphTopicList,
   useCphDensity,
+  durationFromMillis,
 } from "@nickrobison/colophon";
 import {
   CphNotificationCenter,
@@ -405,7 +406,7 @@ function NotificationLab({
               const copy = NOTIFICATION_COPY[tone];
               notify[tone](copy.title, {
                 description: copy.message,
-                duration: mode === "manual" ? "manual" : 5000,
+                duration: mode === "manual" ? "manual" : durationFromMillis(5000),
                 body: CphToastBody,
               });
             }}
@@ -528,6 +529,14 @@ export function DashboardPage() {
           >
             <CphIcon name="list" size={16} />
             <span>Data tables</span>
+          </CphButton>
+          <CphButton
+            className="max-[1100px]:hidden"
+            variant="secondary"
+            onPress={() => navigateToNavItem("charts")}
+          >
+            <CphIcon name="timeline" size={16} />
+            <span>Charts</span>
           </CphButton>
           <CphButton
             className="max-[820px]:hidden"

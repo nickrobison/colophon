@@ -27,6 +27,29 @@ duration utilities), so the tokens are available in the consuming app.
 Component- and layout-specific tokens (for example sidebar layout tokens)
 remain available through the raw CSS variables.
 
+## Date and time
+
+Colophon exports Luxon-based date/time primitives and helpers from
+`@nickrobison/colophon`: `CphAnalogClock`, `CphDigitalClock`,
+`CphCalendar`, `CphRangeCalendar`, `CphDateTime`, `CphDuration`,
+`CphDateRange`, `CphInterval`, `DateTime`, `Duration`, `Interval`, guarded
+parsers/factories, calendar arithmetic, and RAC bridge helpers.
+
+Date-only public values are `CphDateTime` (`DateTime<true>`) normalized to
+`startOf("day")`. Use `parseIsoDate`, `dateTimeFromObject`, or
+`dateTimeFromJSDate` at boundaries so raw strings or invalid Luxon objects
+cannot become component state. `CphDateTime` keeps its own zone for display
+and serialization; calendar cells convert through `toRacDate`/`fromRacDate`.
+
+`CphDateRange` is an inclusive `{ start, end }` pair. It is intentionally not
+Luxon `Interval`, because Luxon intervals are half-open and reject inverted
+draft ranges. Use `toHalfOpenInterval` only when a native Luxon `Interval`
+is required.
+
+`CphDuration` is `Duration<true>`; durations are validated for finite,
+non-negative milliseconds at construction. Negative or non-finite durations
+throw, and zero is persistent in notifications.
+
 ## Styling model
 
 Use Tailwind utilities first for layout, spacing, color, typography, and

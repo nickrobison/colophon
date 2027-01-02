@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 
 import { readAppearance } from "./appearance";
 import { domains } from "./domains";
+import { ChartsPage } from "./pages/ChartsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { DocumentPage } from "./pages/DocumentPage";
 import { FormsPage } from "./pages/FormsPage";
@@ -12,12 +13,13 @@ import { TablesPage } from "./pages/TablesPage";
 
 const storage = new CphLocalStorageAdapter();
 
-type Route = "dashboard" | "forms" | "tables" | "document";
+type Route = "dashboard" | "forms" | "tables" | "charts" | "document";
 
 function readRoute(current: Route): Route {
   const hash = window.location.hash.replace(/^#/, "");
   if (hash === "" || hash === "dashboard") return "dashboard";
-  if (hash === "forms" || hash === "tables" || hash === "document") return hash;
+  if (hash === "forms" || hash === "tables" || hash === "charts" || hash === "document")
+    return hash;
   return current;
 }
 
@@ -27,6 +29,8 @@ function renderPage(route: Route): ReactElement {
       return <FormsPage />;
     case "tables":
       return <TablesPage />;
+    case "charts":
+      return <ChartsPage />;
     case "document":
       return <DocumentPage />;
     case "dashboard":

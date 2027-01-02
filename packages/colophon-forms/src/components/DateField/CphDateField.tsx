@@ -1,34 +1,23 @@
+import { composeClassName, type CphDateTime } from "@nickrobison/colophon";
 import { TriangleAlert } from "lucide-react";
-import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { useMemo, type ComponentProps, type ReactElement } from "react";
+import { DateField, FieldError, Group, Label, Text, type DateValue } from "react-aria-components";
+
+import { dateFromRac } from "../DateTime/bridge";
 import {
-  DateField,
-  DateInput,
-  DateSegment,
-  FieldError,
-  Group,
-  Label,
-  Text,
-} from "react-aria-components";
+  createDateUnavailable,
+  createDateValidate,
+  toRacDefaultValue,
+  toRacMaxValue,
+  toRacMinValue,
+  toRacValue,
+} from "../DateTime/dateFieldHelpers";
+import { DateSegmentInput } from "../DateTime/DateSegmentInput";
+import type { CphSharedDateFieldProps } from "../DateTime/types";
 
-import type { CphFieldMarker } from "../Field/CphField";
+export type CphDateValue = CphDateTime | null;
 
-export type CphDateValue = NonNullable<ComponentProps<typeof DateField>["value"]> | null;
-
-export interface CphDateFieldProps extends Pick<ComponentProps<typeof DateField>, "id" | "onBlur"> {
-  label: string;
-  help?: ReactNode;
-  marker?: CphFieldMarker;
-  value?: CphDateValue;
-  defaultValue?: CphDateValue;
-  onChange?: (value: CphDateValue) => void;
-  validate?: ComponentProps<typeof DateField>["validate"];
-  isDisabled?: boolean;
-  isRequired?: boolean;
-  isInvalid?: boolean;
-  isReadOnly?: boolean;
-  name?: string;
-  className?: string;
-}
+export interface CphDateFieldProps extends CphSharedDateFieldProps {}
 
 export function CphDateField(props: Readonly<CphDateFieldProps>): ReactElement {
   const {
@@ -47,24 +36,57 @@ export function CphDateField(props: Readonly<CphDateFieldProps>): ReactElement {
     isReadOnly,
     name,
     className = "",
+    errorMessage,
+    minValue,
+    maxValue,
+    isDateUnavailable,
   } = props;
 
-  const forwarded: Partial<ComponentProps<typeof DateField>> = {
-    ...(value !== undefined && { value }),
-    ...(defaultValue !== undefined && { defaultValue }),
-    ...(onChange !== undefined && { onChange }),
-    ...(onBlur !== undefined && { onBlur }),
-    ...(id !== undefined && { id }),
-    ...(validate !== undefined && { validate }),
-    ...(isDisabled !== undefined && { isDisabled }),
-    ...(isRequired !== undefined && { isRequired }),
-    ...(isInvalid !== undefined && { isInvalid }),
-    ...(isReadOnly !== undefined && { isReadOnly }),
-    ...(name !== undefined && { name }),
-  };
+  const racValue = useMemo(() => toRacValue(value), [value]);
+  const racDefaultValue = useMemo(
+    () => toRacDefaultValue(value, defaultValue),
+    [value, defaultValue],
+  );
+  const racMinValue = useMemo(() => toRacMinValue(minValue), [minValue]);
+  const racMaxValue = useMemo(() => toRacMaxValue(maxValue), [maxValue]);
+  const wrappedValidate = useMemo(() => createDateValidate(validate), [validate]);
+  const wrappedUnavailable = useMemo(
+    () => createDateUnavailable(isDateUnavailable),
+    [isDateUnavailable],
+  );
+
+  const forwarded = {
+    value: racValue,
+    defaultValue: racDefaultValue,
+    onChange:
+      onChange === undefined
+        ? undefined
+        : (next: DateValue) => {
+            if (next === null) {
+              onChange(null);
+            } else {
+              onChange(dateFromRac(next));
+            }
+          },
+    onBlur,
+    id,
+    validate: wrappedValidate,
+    isDisabled,
+    isRequired,
+    isInvalid,
+    isReadOnly,
+    name,
+    minValue: racMinValue,
+    maxValue: racMaxValue,
+    isDateUnavailable: wrappedUnavailable,
+  } as Partial<ComponentProps<typeof DateField>>;
 
   return (
-    <DateField validationBehavior="aria" {...forwarded} className={`cph-field ${className}`}>
+    <DateField
+      validationBehavior="aria"
+      {...forwarded}
+      className={composeClassName("cph-field", className)}
+    >
       <div className="cph-field__label-line">
         <Label className="cph-field__label">{label}</Label>
         {marker && (
@@ -79,15 +101,13 @@ export function CphDateField(props: Readonly<CphDateFieldProps>): ReactElement {
         </Text>
       )}
       <Group className="cph-field__control cph-field__date-group">
-        <DateInput className="cph-field__date-input">
-          {(segment) => <DateSegment segment={segment} className="cph-field__date-segment" />}
-        </DateInput>
+        {id !== undefined ? <DateSegmentInput inputId={id} /> : <DateSegmentInput />}
       </Group>
       <FieldError className="cph-field__error">
         {({ validationErrors }) => (
           <span role="alert">
             <TriangleAlert size={14} aria-hidden="true" />{" "}
-            {validationErrors[0] ?? "Enter a valid date."}
+            {validationErrors[0] ?? errorMessage ?? "Enter a valid date."}
           </span>
         )}
       </FieldError>

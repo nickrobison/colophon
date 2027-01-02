@@ -1,3 +1,4 @@
+import { compareCalendarDates } from "@nickrobison/colophon";
 import type { CphDateValue, CphRadioOption, CphSelectOption } from "@nickrobison/colophon-forms";
 
 export interface Preferences {
@@ -61,5 +62,5 @@ export const inquirySteps = [{ label: "Origin" }, { label: "Details" }, { label:
 /** Whether both dates are present and the end falls before the start. */
 export function isEndBeforeStart(start: CphDateValue, end: CphDateValue): boolean {
   if (start === null || end === null) return false;
-  return end.compare(start) < 0;
+  return compareCalendarDates(end, start) < 0;
 }

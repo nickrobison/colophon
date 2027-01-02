@@ -3,13 +3,25 @@
 // consumers import the package.
 export * from "./config/domains";
 export { composeClassName } from "./utils/composeClassName";
+export { DateTime, Duration, Interval } from "luxon";
+export * from "./datetime/types";
+export * from "./datetime/construct";
+export * from "./datetime/calendar";
+export * from "./datetime/rac";
+export { useCphNow, type UseCphNowOptions } from "./datetime/useCphNow";
 export {
   useControllableState,
   type UseControllableStateOptions,
   type UseControllableStateResult,
 } from "./hooks/useControllableState";
 export { CphProvider, type CphProviderProps } from "./theme/CphProvider";
-export { type CphDensity, type CphTheme, useCphDensity, useCphTheme } from "./theme/cphContext";
+export {
+  type CphDensity,
+  type CphTheme,
+  useCphDensity,
+  useCphDensityValue,
+  useCphTheme,
+} from "./theme/cphContext";
 export * from "./components/Nav/types";
 export * from "./components/Nav/NavMenu";
 export * from "./components/Nav/NavSection";
@@ -57,3 +69,7 @@ export * from "./components/Disclosure/CphAccordion";
 export * from "./components/CollapsibleSidebar/CollapsibleSidebar";
 export * from "./components/Sheet/CphSheet";
 export * from "./components/CountBadge/CphCountBadge";
+export * from "./components/Calendar/CphCalendar";
+export * from "./components/Calendar/CphRangeCalendar";
+export * from "./components/Clock/CphAnalogClock";
+export * from "./components/Clock/CphDigitalClock";

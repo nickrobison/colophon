@@ -11,6 +11,7 @@ export {
   type CphNotificationCenterProps,
 } from "./components/NotificationCenter/CphNotificationCenter";
 export {
+  DEFAULT_TOAST_DURATION,
   notify,
   type CphNotifyAction,
   type CphNotifyOptions,

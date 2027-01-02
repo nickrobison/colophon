@@ -2,5 +2,5 @@ import { createLibViteConfig } from "@nickrobison/colophon-tools/config/vite-lib
 
 export default createLibViteConfig({
   dirname: import.meta.dirname,
-  external: ["react", "react-dom", "react-aria-components"],
+  external: ["react", "react-dom", "react-aria-components", "@internationalized/date", "luxon"],
 });

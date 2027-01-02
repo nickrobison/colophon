@@ -1,3 +1,4 @@
+import { durationFromMillis } from "@nickrobison/colophon";
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -63,13 +64,13 @@ describe("notify", () => {
 
   it("passes a numeric duration to the sonner toast", () => {
     const spy = vi.spyOn(toast, "success");
-    notify.success("Hello", { duration: 3000 });
+    notify.success("Hello", { duration: durationFromMillis(3000) });
     expect(spy).toHaveBeenCalledWith("Hello", expect.objectContaining({ duration: 3000 }));
   });
 
   it("treats duration zero as persistent instead of a zero-delay toast", () => {
     const spy = vi.spyOn(toast, "success");
-    notify.success("Persistent", { duration: 0 });
+    notify.success("Persistent", { duration: durationFromMillis(0) });
     expect(spy).toHaveBeenCalledWith("Persistent", expect.objectContaining({ duration: Infinity }));
   });
 
@@ -86,14 +87,14 @@ describe("notify", () => {
     notify.error("Broken", {
       id: "t10",
       description: "Retry later",
-      duration: 3000,
+      duration: durationFromMillis(3000),
       body: renderBody,
     });
     expect(renderBody).toHaveBeenCalledWith({
       tone: "error",
       title: "Broken",
       message: "Retry later",
-      duration: 3000,
+      duration: durationFromMillis(3000),
     });
     expect(spy).toHaveBeenCalledWith(
       "custom-body",
@@ -110,7 +111,11 @@ describe("notify", () => {
     const renderBody = vi.fn<CphToastBodyRenderer>(() => "body");
     notify.warning("Notice", { body: renderBody });
     const context = renderBody.mock.calls[0]?.[0];
-    expect(context).toEqual({ tone: "warning", title: "Notice", duration: 5000 });
+    expect(context).toEqual({
+      tone: "warning",
+      title: "Notice",
+      duration: durationFromMillis(5000),
+    });
     expect(context).not.toHaveProperty("message");
   });
 });

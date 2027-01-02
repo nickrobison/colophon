@@ -1,3 +1,4 @@
+import type { CphDuration } from "@nickrobison/colophon";
 import type { ReactElement, ReactNode } from "react";
 
 import type { CphToastContent } from "../../api/notify";
@@ -10,20 +11,19 @@ export interface CphToastBodyProps extends CphToastContent {
   /** Separator between the tone and the dismissal copy. Defaults to " · ". */
   metaSeparator?: string;
   /** Formats the dismissal copy for a duration. */
-  formatDuration?: (duration: number) => string;
+  formatDuration?: (duration: CphDuration | "manual") => string;
 }
 
-const PERSISTENT_DURATION = Number.POSITIVE_INFINITY;
-
-function isPersistent(duration: number): boolean {
-  return duration === PERSISTENT_DURATION || duration <= 0;
+function isPersistent(duration: CphDuration | "manual"): boolean {
+  return duration === "manual" || duration.toMillis() <= 0;
 }
 
 /** Human-readable dismissal copy for the meta line. */
-function defaultDurationCopy(duration: number): string {
+function defaultDurationCopy(duration: CphDuration | "manual"): string {
   if (isPersistent(duration)) return "Manual";
-  if (duration >= 1000 && duration % 1000 === 0) return `Closes in ${duration / 1000}s`;
-  return `Closes in ${duration}ms`;
+  const ms = duration === "manual" ? 0 : duration.toMillis();
+  if (ms >= 1000 && ms % 1000 === 0) return `Closes in ${ms / 1000}s`;
+  return `Closes in ${ms}ms`;
 }
 
 /**
@@ -41,6 +41,7 @@ export function CphToastBody({
   formatDuration = defaultDurationCopy,
 }: Readonly<CphToastBodyProps>): ReactElement {
   const persistent = isPersistent(duration);
+  const durationMs = duration === "manual" ? 0 : duration.toMillis();
   const content: ReactNode = (
     <>
       {showMeta && (
@@ -56,7 +57,7 @@ export function CphToastBody({
         <span
           aria-hidden="true"
           className="cph-toast__timer"
-          style={{ animationDuration: `${duration}ms` }}
+          style={{ animationDuration: `${durationMs}ms` }}
         />
       )}
     </>

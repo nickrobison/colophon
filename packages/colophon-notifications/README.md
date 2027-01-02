@@ -46,7 +46,9 @@ unstyled class wiring; sonner owns stacking (capped at four), timers,
 swipe, and ARIA. Toasts are plain sonner messages by default; pass
 `body: CphToastBody` in a `notify()` call to opt that toast into the tone and
 dismissal metadata line and the pause-aware auto-dismiss timer bar.
-`duration: "manual"` and `duration: 0` are persistent with no countdown.
+`duration: "manual"` and zero `Duration` values are persistent with no countdown.
+`notify` accepts `CphDuration | "manual"` and `DEFAULT_TOAST_DURATION` is a typed
+`CphDuration`.
 
 ## CphToastBody copy overrides
 

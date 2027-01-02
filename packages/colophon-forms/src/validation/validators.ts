@@ -8,6 +8,8 @@
  * These are pure functions with no React dependency.
  */
 
+import { compareCalendarDates, type CphDateTime } from "@nickrobison/colophon";
+
 /**
  * Presence: the field must have a non-whitespace value.
  *
@@ -109,13 +111,13 @@ export function maxLength(max: number, message?: string) {
  * Wrap it in `toValidator(dateRange(start))` for TanStack validators.
  */
 export function dateRange(
-  start: string | null | undefined,
+  start: CphDateTime | null | undefined,
   message = "Choose an end date that falls on or after the start date.",
 ) {
-  return (end: string | null | undefined): string | undefined => {
-    if (end === null || end === undefined || end === "") return undefined;
-    if (start === null || start === undefined || start === "") return undefined;
-    if (end < start) return message;
+  return (end: CphDateTime | null | undefined): string | undefined => {
+    if (end === null || end === undefined) return undefined;
+    if (start === null || start === undefined) return undefined;
+    if (compareCalendarDates(end, start) < 0) return message;
     return undefined;
   };
 }

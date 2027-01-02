@@ -85,6 +85,12 @@
   --cph-radius-md: 0.5rem;
   --cph-shadow-l1: 0 1px 2px rgba(43, 36, 28, 0.06);
   --cph-shadow-l2: 0 4px 12px rgba(43, 36, 28, 0.08);
+  /* Named stacking tokens (design principles §6). */
+  --cph-z-sticky: 10;
+  --cph-z-dock: 20;
+  --cph-z-popover: 30;
+  --cph-z-modal: 40;
+  --cph-z-tooltip: 50;
   --cph-motion-sm: 120ms;
   --cph-motion-md: 200ms;
   --cph-motion-lg: 300ms;
