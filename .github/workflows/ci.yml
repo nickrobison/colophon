@@ -52,6 +52,24 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm run build
 
+  mutation:
+    name: Mutation Testing
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Full history so stryker:ci can diff against the PR base.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # Runs Stryker only for changed packages/files (Stryker built-in
+      # incremental mode + changed-file selection).
+      - run: pnpm run stryker:ci
+        env:
+          STRYKER_BASE: origin/${{ github.base_ref || 'master' }}
+
   consumer-typecheck:
     name: Consumer Typecheck
     runs-on: ubuntu-latest

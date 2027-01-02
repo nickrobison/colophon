@@ -19,7 +19,9 @@
     "test:storybook": "pnpm --filter @nickrobison/colophon test-storybook",
     "demo": "pnpm --filter @nickrobison/colophon-demo dev",
     "release:check": "node tools/release/check-changesets.mjs",
-    "validate:skills": "intent validate"
+    "validate:skills": "intent validate",
+    "stryker:incremental": "pnpm -r --if-present run stryker:incremental",
+    "stryker:ci": "pnpm -r --if-present run stryker:ci"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",

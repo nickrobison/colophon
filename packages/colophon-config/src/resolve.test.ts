@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { defineConfigDomain, type CphConfigDomain } from "./domain";
+import { defineConfigDomain, type CphConfigDomain, type CphDomainPreferenceOutput } from "./domain";
 import type { CphConfigRegistry } from "./registry";
 import {
   resolveConfig,
   resolveDomainValue,
+  formatZodError,
   type CphOverride,
   type CphDomainInput,
 } from "./resolve";
@@ -110,5 +111,113 @@ describe("resolveDomainValue required fields", () => {
     const appValue = { mode: "a" } as unknown as CphDomainInput<"table">;
     const resolved = resolveDomainValue("table", requiredDomainDef, appValue, undefined, []);
     expect(resolved).toEqual({ mode: "a" });
+  });
+});
+
+function zodErrorOf(schema: z.ZodType, input: unknown) {
+  const result = schema.safeParse(input);
+  if (result.success || result.error === undefined) {
+    throw new Error("expected the parse to fail");
+  }
+  return result.error;
+}
+
+describe("formatZodError", () => {
+  it("joins nested property paths with dots", () => {
+    const schema = z.object({ layout: z.object({ density: z.enum(["compact", "comfortable"]) }) });
+    const error = zodErrorOf(schema, { layout: { density: "bogus" } });
+    const message = formatZodError("table", error);
+    expect(message).toContain("table: layout.density: ");
+  });
+
+  it("renders (root) for issues without a path", () => {
+    const schema = z.string();
+    const error = zodErrorOf(schema, 5);
+    const message = formatZodError("table", error);
+    expect(message).toContain("table: (root): ");
+  });
+
+  it('joins multiple issues with "; "', () => {
+    const schema = z.object({ a: z.string(), b: z.string() });
+    const error = zodErrorOf(schema, { a: 1, b: 2 });
+    const message = formatZodError("table", error);
+    expect(message).toContain("; ");
+    expect(message.match(/table: a: /g)).toHaveLength(1);
+    expect(message.match(/table: b: /g)).toHaveLength(1);
+  });
+});
+
+describe("resolveDomainValue input guards", () => {
+  it("ignores a non-record app value", () => {
+    const resolved = resolveDomainValue(
+      "table",
+      tableDomain,
+      "junk" as unknown as CphDomainInput<"table">,
+      undefined,
+      [],
+    );
+    expect(resolved).toEqual({ density: "comfortable" });
+  });
+
+  it("ignores a non-record preference value", () => {
+    const resolved = resolveDomainValue(
+      "table",
+      tableDomain,
+      undefined,
+      "junk" as unknown as CphDomainPreferenceOutput<"table">,
+      [],
+    );
+    expect(resolved).toEqual({ density: "comfortable" });
+  });
+
+  it("ignores a non-record override", () => {
+    const resolved = resolveDomainValue("table", tableDomain, undefined, undefined, [
+      "junk" as unknown as CphDomainInput<"table">,
+    ]);
+    expect(resolved).toEqual({ density: "comfortable" });
+  });
+});
+
+describe("resolveDomainValue base defaults", () => {
+  it("merges schema defaults from the base parse before app values", () => {
+    const domainDef: CphConfigDomain = {
+      name: "table",
+      schema: z.object({
+        layout: z.object({ density: z.enum(["compact", "comfortable"]) }).default({
+          density: "comfortable",
+        }),
+      }),
+    };
+    const resolved = resolveDomainValue("table", domainDef, undefined, undefined, []);
+    expect(resolved).toEqual({ layout: { density: "comfortable" } });
+  });
+});
+
+describe("resolveConfig override scoping", () => {
+  it("applies overrides only to the matching domain", () => {
+    const otherDomain = {
+      name: "other",
+      schema: z.object({ density: z.enum(["compact", "comfortable"]).default("comfortable") }),
+    } as CphConfigDomain;
+    const registry = { table: tableDomain, other: otherDomain } as unknown as Record<
+      keyof CphConfigRegistry,
+      CphConfigDomain
+    >;
+    const overrides: CphOverride[] = [{ domain: "table", value: { density: "compact" } }];
+    const resolved = resolveConfig(registry, undefined, {}, overrides);
+    expect(resolved.table).toEqual({ density: "compact" });
+    const other = (resolved as unknown as { other: { density: string } }).other;
+    expect(other).toEqual({ density: "comfortable" });
+  });
+});
+
+describe("resolveDomainValue base data guards", () => {
+  it("falls back to an empty base when the schema default is not a record", () => {
+    const domainDef: CphConfigDomain = {
+      name: "table",
+      schema: z.object({}).transform((): "not a record" => "not a record"),
+    };
+    const resolved = resolveDomainValue("table", domainDef, undefined, undefined, []);
+    expect(resolved).toBe("not a record");
   });
 });

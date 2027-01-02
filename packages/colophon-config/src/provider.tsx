@@ -141,6 +141,7 @@ export function CphConfigProvider(props: CphConfigProviderProps) {
   }, [storage, preferenceValues]);
 
   const resolved = useMemo(
+    // Stryker disable next-line ArrayDeclaration
     () => resolveConfig(domains, config, preferenceValues, []),
     [domains, config, preferenceValues],
   );

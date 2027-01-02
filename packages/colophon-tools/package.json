@@ -28,12 +28,17 @@
       "types": "./playwright/css.ts",
       "import": "./playwright/css.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./mutation/changed-mutant": {
+      "types": "./mutation/changed-mutant.ts",
+      "import": "./mutation/changed-mutant.ts"
+    }
   },
   "scripts": {
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "oxlint --deny-warnings"
+    "lint": "oxlint --deny-warnings",
+    "test": "vitest run --coverage"
   },
   "devDependencies": {
     "@storybook/addon-vitest": "catalog:",
@@ -41,6 +46,8 @@
     "@tailwindcss/vite": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "es-git": "^0.8.1",
     "playwright": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
