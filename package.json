@@ -21,7 +21,8 @@
     "demo": "pnpm --filter @nickrobison/colophon-demo dev",
     "release:check": "node tools/release/check-changesets.mjs",
     "validate:skills": "intent validate",
-    "stryker:incremental": "pnpm -r --if-present run stryker:incremental"
+    "stryker:incremental": "pnpm -r --if-present run stryker:incremental",
+    "stryker:ci": "node --experimental-strip-types tools/mutation/incremental.ts"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",

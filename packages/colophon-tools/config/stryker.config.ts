@@ -23,6 +23,7 @@ export function createStrykerConfig(options?: StrykerConfigOptions): PartialStry
     checkers: ["typescript"],
     plugins: ["@stryker-mutator/vitest-runner", "@stryker-mutator/typescript-checker"],
     ignoreStatic: true,
+    thresholds: { break: 100 },
     concurrency,
     mutate: [
       "src/**/*.{ts,tsx}",

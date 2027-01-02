@@ -13,6 +13,7 @@ describe("createStrykerConfig", () => {
     expect(config.packageManager).toBe("pnpm");
     expect(config.concurrency).toBe("80%");
     expect(config.checkers).toEqual(["typescript"]);
+    expect(config.thresholds).toEqual({ break: 100 });
     expect(config.vitest).toEqual({ pool: "vmThreads" });
     expect(config.incremental).toBeUndefined();
   });
