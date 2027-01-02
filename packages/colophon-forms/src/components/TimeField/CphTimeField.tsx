@@ -1,11 +1,64 @@
-import { composeClassName, timeOnReferenceDate } from "@nickrobison/colophon";
+import { composeClassName, timeOnReferenceDate, type CphDateTime } from "@nickrobison/colophon";
 import { TriangleAlert } from "lucide-react";
 import { useMemo, type ComponentProps, type ReactElement } from "react";
 import { FieldError, Group, Label, Text, TimeField, type DateValue } from "react-aria-components";
 
 import { dateTimeFromRac, dateTimeToRac } from "../DateTime/bridge";
 import { DateSegmentInput } from "../DateTime/DateSegmentInput";
-import type { CphTimeFieldProps } from "../DateTime/types";
+import type { CphFieldValidator, CphTimeFieldProps } from "../DateTime/types";
+
+function toRacTimeValue(
+  value: CphDateTime | null | undefined,
+): ReturnType<typeof dateTimeToRac> | null | undefined {
+  if (value === undefined) return undefined;
+  return value === null ? null : dateTimeToRac(value);
+}
+
+function toRacTimeDefaultValue(
+  value: CphDateTime | null | undefined,
+  defaultValue: CphDateTime | null | undefined,
+): ReturnType<typeof dateTimeToRac> | null | undefined {
+  if (value !== undefined || defaultValue === undefined) return undefined;
+  return defaultValue === null ? null : dateTimeToRac(defaultValue);
+}
+
+function toRacTimePlaceholder(
+  placeholderValue: CphDateTime | undefined,
+  referenceDate: CphDateTime | null,
+  targetZone: string,
+): ReturnType<typeof dateTimeToRac> | undefined {
+  if (placeholderValue === undefined) return undefined;
+  return dateTimeToRac(
+    referenceDate === null
+      ? placeholderValue
+      : timeOnReferenceDate(referenceDate, placeholderValue, targetZone),
+  );
+}
+
+function toRacTimeBound(
+  value: CphDateTime | undefined,
+  referenceDate: CphDateTime | null,
+  targetZone: string,
+): ReturnType<typeof dateTimeToRac> | undefined {
+  if (value === undefined) return undefined;
+  return dateTimeToRac(timeOnReferenceDate(referenceDate ?? value, value, targetZone));
+}
+
+function createTimeValidate(
+  validate: CphFieldValidator<CphDateTime> | undefined,
+  targetZone: string,
+): ((value: DateValue) => string | string[] | true | null | undefined) | undefined {
+  if (validate === undefined) return undefined;
+  return (racValue: DateValue) => {
+    try {
+      return validate(
+        dateTimeFromRac(racValue as Parameters<typeof dateTimeFromRac>[0], targetZone),
+      );
+    } catch {
+      return "Enter a valid time.";
+    }
+  };
+}
 
 export function CphTimeField(props: Readonly<CphTimeFieldProps>): ReactElement {
   const {
@@ -45,80 +98,61 @@ export function CphTimeField(props: Readonly<CphTimeFieldProps>): ReactElement {
     return "local";
   }, [timeZone, referenceDate]);
 
-  const racValue = useMemo(() => {
-    if (value === undefined) return undefined;
-    return value === null ? null : dateTimeToRac(value);
-  }, [value]);
+  const racValue = useMemo(() => toRacTimeValue(value), [value]);
+  const racDefaultValue = useMemo(
+    () => toRacTimeDefaultValue(value, defaultValue),
+    [value, defaultValue],
+  );
 
-  const racDefaultValue = useMemo(() => {
-    if (value !== undefined || defaultValue === undefined) return undefined;
-    return defaultValue === null ? null : dateTimeToRac(defaultValue);
-  }, [value, defaultValue]);
+  const racPlaceholderValue = useMemo(
+    () => toRacTimePlaceholder(placeholderValue, referenceDate, targetZone),
+    [placeholderValue, referenceDate, targetZone],
+  );
 
-  const racPlaceholderValue = useMemo(() => {
-    if (placeholderValue === undefined) return undefined;
-    return dateTimeToRac(
-      referenceDate === null
-        ? placeholderValue
-        : timeOnReferenceDate(referenceDate, placeholderValue, targetZone),
-    );
-  }, [placeholderValue, referenceDate, targetZone]);
+  const racMinValue = useMemo(
+    () => toRacTimeBound(props.minValue, referenceDate, targetZone),
+    [props.minValue, referenceDate, targetZone],
+  );
 
-  const racMinValue = useMemo(() => {
-    if (props.minValue === undefined) return undefined;
-    return dateTimeToRac(
-      timeOnReferenceDate(referenceDate ?? props.minValue, props.minValue, targetZone),
-    );
-  }, [props.minValue, referenceDate, targetZone]);
+  const racMaxValue = useMemo(
+    () => toRacTimeBound(props.maxValue, referenceDate, targetZone),
+    [props.maxValue, referenceDate, targetZone],
+  );
 
-  const racMaxValue = useMemo(() => {
-    if (props.maxValue === undefined) return undefined;
-    return dateTimeToRac(
-      timeOnReferenceDate(referenceDate ?? props.maxValue, props.maxValue, targetZone),
-    );
-  }, [props.maxValue, referenceDate, targetZone]);
-
-  const wrappedValidate = useMemo(() => {
-    if (validate === undefined) return undefined;
-    return (racInput: NonNullable<ComponentProps<typeof TimeField>["value"]>) => {
-      try {
-        return validate(
-          dateTimeFromRac(racInput as Parameters<typeof dateTimeFromRac>[0], targetZone),
-        );
-      } catch {
-        return "Enter a valid time.";
-      }
-    };
-  }, [validate, targetZone]);
+  const wrappedValidate = useMemo(
+    () => createTimeValidate(validate, targetZone),
+    [validate, targetZone],
+  );
 
   const inputId = id === undefined ? undefined : `${id}-input`;
 
   const forwarded = {
-    ...(racValue !== undefined && { value: racValue }),
-    ...(racDefaultValue !== undefined && { defaultValue: racDefaultValue }),
-    ...(onChange !== undefined && {
-      onChange: (next: DateValue) => {
-        if (next === null) {
-          onChange(null);
-        } else {
-          onChange(dateTimeFromRac(next as Parameters<typeof dateTimeFromRac>[0], targetZone));
-        }
-      },
-    }),
-    ...(onBlur !== undefined && { onBlur }),
-    ...(id !== undefined && { id }),
-    ...(validate !== undefined && wrappedValidate !== undefined && { validate: wrappedValidate }),
-    ...(isDisabled !== undefined && { isDisabled }),
-    ...(isRequired !== undefined && { isRequired }),
-    ...(isInvalid !== undefined && { isInvalid }),
-    ...(isReadOnly !== undefined && { isReadOnly }),
-    ...(name !== undefined && { name }),
-    ...(form !== undefined && { form }),
-    ...(racMinValue !== undefined && { minValue: racMinValue }),
-    ...(racMaxValue !== undefined && { maxValue: racMaxValue }),
-    ...(racPlaceholderValue !== undefined && { placeholderValue: racPlaceholderValue }),
-    ...(shouldForceLeadingZeros !== undefined && { shouldForceLeadingZeros }),
-    ...(hourCycle !== undefined && { hourCycle }),
+    value: racValue,
+    defaultValue: racDefaultValue,
+    onChange:
+      onChange === undefined
+        ? undefined
+        : (next: DateValue) => {
+            if (next === null) {
+              onChange(null);
+            } else {
+              onChange(dateTimeFromRac(next as Parameters<typeof dateTimeFromRac>[0], targetZone));
+            }
+          },
+    onBlur,
+    id,
+    validate: wrappedValidate,
+    isDisabled,
+    isRequired,
+    isInvalid,
+    isReadOnly,
+    name,
+    form,
+    minValue: racMinValue,
+    maxValue: racMaxValue,
+    placeholderValue: racPlaceholderValue,
+    shouldForceLeadingZeros,
+    hourCycle,
     granularity,
   } as Partial<ComponentProps<typeof TimeField>>;
 

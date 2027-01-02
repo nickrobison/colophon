@@ -1,9 +1,10 @@
-import { useState, type ReactElement } from "react";
-import { Checkbox, useLocale } from "react-aria-components";
+import type { ReactElement } from "react";
+import { CheckboxButton, CheckboxField, useLocale } from "react-aria-components";
 
 import { clockAngles, formatClockTime, toIsoDateTime, useCphNow } from "../../datetime";
 import type { CphDateTime } from "../../datetime/types";
 import type { UseCphNowOptions } from "../../datetime/useCphNow";
+import { useDisplayOption } from "../../hooks/useDisplayOption";
 
 const ANALOG_CLOCK_TICKS = Array.from({ length: 60 }, (_, index) => ({
   angle: index * 6,
@@ -32,25 +33,6 @@ export interface CphAnalogClockProps {
   readonly liveLabel?: string;
   readonly clockLabel?: string;
   readonly className?: string;
-}
-
-function useDisplayOption<T>(
-  value: T | undefined,
-  defaultValue: T,
-  onChange?: (next: T) => void,
-): readonly [T, (next: T) => void] {
-  const isControlled = value !== undefined;
-  const [internal, setInternal] = useState<T>(defaultValue);
-  const current = isControlled ? (value as T) : internal;
-  return [
-    current,
-    (next: T) => {
-      if (!isControlled) {
-        setInternal(next);
-      }
-      onChange?.(next);
-    },
-  ];
 }
 
 export function CphAnalogClock(props: Readonly<CphAnalogClockProps>): ReactElement {
@@ -170,27 +152,31 @@ export function CphAnalogClock(props: Readonly<CphAnalogClockProps>): ReactEleme
         </time>
       </div>
       {showControls ? (
-        <fieldset className="cph-analog-clock__options">
+        <fieldset className="cph-clock-options">
           <legend className="cph-sr-only">{clockLabel} options</legend>
-          <Checkbox
+          <CheckboxField
             isSelected={showSeconds}
             onChange={setShowSeconds}
             isDisabled={isDisabled}
-            className="cph-analog-clock__option"
+            className="cph-clock-option-field"
           >
-            <span className="cph-analog-clock__option-box" aria-hidden="true" />
-            <span className="cph-analog-clock__option-label">{secondsLabel}</span>
-          </Checkbox>
+            <CheckboxButton className="cph-clock-option">
+              <span className="cph-clock-option-box" aria-hidden="true" />
+              <span className="cph-clock-option-label">{secondsLabel}</span>
+            </CheckboxButton>
+          </CheckboxField>
           {value === undefined ? (
-            <Checkbox
+            <CheckboxField
               isSelected={isLive}
               onChange={setIsLive}
               isDisabled={isDisabled}
-              className="cph-analog-clock__option"
+              className="cph-clock-option-field"
             >
-              <span className="cph-analog-clock__option-box" aria-hidden="true" />
-              <span className="cph-analog-clock__option-label">{liveLabel}</span>
-            </Checkbox>
+              <CheckboxButton className="cph-clock-option">
+                <span className="cph-clock-option-box" aria-hidden="true" />
+                <span className="cph-clock-option-label">{liveLabel}</span>
+              </CheckboxButton>
+            </CheckboxField>
           ) : null}
         </fieldset>
       ) : null}

@@ -37,8 +37,7 @@ export function CphDateTimeSection(props: Readonly<CphDateTimeSectionProps>): Re
     defaultValue === undefined ? startOfToday() : defaultValue,
   );
   const [focused, setFocused] = useState<CphDateTime>(
-    (value === undefined ? (defaultValue === undefined ? startOfToday() : defaultValue) : value) ??
-      startOfToday(),
+    (value ?? defaultValue ?? startOfToday()) as CphDateTime,
   );
   const datePickerContainerRef = useRef<HTMLDivElement>(null);
 
@@ -80,66 +79,52 @@ export function CphDateTimeSection(props: Readonly<CphDateTimeSectionProps>): Re
   return (
     <section className={`cph-datetime-section ${className}`.trim()} aria-labelledby={titleId}>
       <div className="cph-datetime-section__header">
-        {density !== "dense" && eyebrow !== undefined ? (
+        {density !== "dense" && eyebrow !== undefined && (
           <span className="cph-datetime-section__eyebrow">{eyebrow}</span>
-        ) : null}
+        )}
         <h2 id={titleId} className="cph-datetime-section__title">
           {title}
         </h2>
-        {density === "comfortable" && description !== undefined ? (
+        {density === "comfortable" && description !== undefined && (
           <p id={descriptionId} className="cph-datetime-section__description">
             {description}
           </p>
-        ) : null}
+        )}
       </div>
       <div className="cph-datetime-section__grid">
         <article className="cph-datetime-card">
-          {density !== "compact" && density !== "dense" ? (
-            <div className="cph-datetime-card__header">
+          <div className="cph-datetime-card__header">
+            {density === "comfortable" && (
               <span className="cph-datetime-card__index">A / Dial</span>
-              <h3 className="cph-datetime-card__title">Analog clock</h3>
-            </div>
-          ) : (
-            <div className="cph-datetime-card__header">
-              <h3 className="cph-datetime-card__title">Analog clock</h3>
-            </div>
-          )}
+            )}
+            <h3 className="cph-datetime-card__title">Analog clock</h3>
+          </div>
           <div className="cph-datetime-card__body">
             <CphAnalogClock />
           </div>
         </article>
 
         <article className="cph-datetime-card">
-          {density !== "compact" && density !== "dense" ? (
-            <div className="cph-datetime-card__header">
+          <div className="cph-datetime-card__header">
+            {density === "comfortable" && (
               <span className="cph-datetime-card__index">B / Readout</span>
-              <h3 className="cph-datetime-card__title">Digital clock</h3>
-            </div>
-          ) : (
-            <div className="cph-datetime-card__header">
-              <h3 className="cph-datetime-card__title">Digital clock</h3>
-            </div>
-          )}
+            )}
+            <h3 className="cph-datetime-card__title">Digital clock</h3>
+          </div>
           <div className="cph-datetime-card__body">
             <CphDigitalClock />
           </div>
         </article>
 
         <article className="cph-datetime-card">
-          {density !== "compact" && density !== "dense" ? (
-            <div className="cph-datetime-card__header">
+          <div className="cph-datetime-card__header">
+            {density === "comfortable" && (
               <span className="cph-datetime-card__index">C / Month grid</span>
-              <h3 id={calendarHeadingId} className="cph-datetime-card__title">
-                Calendar
-              </h3>
-            </div>
-          ) : (
-            <div className="cph-datetime-card__header">
-              <h3 id={calendarHeadingId} className="cph-datetime-card__title">
-                Calendar
-              </h3>
-            </div>
-          )}
+            )}
+            <h3 id={calendarHeadingId} className="cph-datetime-card__title">
+              Calendar
+            </h3>
+          </div>
           <div className="cph-datetime-card__body">
             <CphCalendar
               aria-labelledby={calendarHeadingId}
@@ -152,16 +137,12 @@ export function CphDateTimeSection(props: Readonly<CphDateTimeSectionProps>): Re
         </article>
 
         <article className="cph-datetime-card">
-          {density !== "compact" && density !== "dense" ? (
-            <div className="cph-datetime-card__header">
+          <div className="cph-datetime-card__header">
+            {density === "comfortable" && (
               <span className="cph-datetime-card__index">D / Date input</span>
-              <h3 className="cph-datetime-card__title">Date picker</h3>
-            </div>
-          ) : (
-            <div className="cph-datetime-card__header">
-              <h3 className="cph-datetime-card__title">Date picker</h3>
-            </div>
-          )}
+            )}
+            <h3 className="cph-datetime-card__title">Date picker</h3>
+          </div>
           <div className="cph-datetime-card__body">
             <div ref={datePickerContainerRef}>
               <CphDatePicker

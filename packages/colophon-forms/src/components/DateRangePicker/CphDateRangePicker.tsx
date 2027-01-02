@@ -4,6 +4,7 @@ import {
   composeClassName,
   useCphDensityValue,
   type CphDateRange,
+  type CphDateTime,
 } from "@nickrobison/colophon";
 import { CalendarIcon, TriangleAlert } from "lucide-react";
 import { useMemo, type ComponentProps, type ReactElement } from "react";
@@ -24,6 +25,27 @@ import { dateFromRac, dateToRac } from "../DateTime/bridge";
 import type { CphDateRangeFieldProps } from "../DateTime/types";
 
 export interface CphDateRangePickerProps extends CphDateRangeFieldProps {}
+
+function toRacRangeValue(
+  value: CphDateRange | null | undefined,
+): { start: DateValue; end: DateValue } | null | undefined {
+  if (value === undefined) return undefined;
+  return value === null ? null : { start: dateToRac(value.start), end: dateToRac(value.end) };
+}
+
+function toRacRangeDefaultValue(
+  value: CphDateRange | null | undefined,
+  defaultValue: CphDateRange | null | undefined,
+): { start: DateValue; end: DateValue } | null | undefined {
+  if (value !== undefined || defaultValue === undefined) return undefined;
+  return defaultValue === null
+    ? null
+    : { start: dateToRac(defaultValue.start), end: dateToRac(defaultValue.end) };
+}
+
+function toRacDateValue(value: CphDateTime | undefined): DateValue | undefined {
+  return value === undefined ? undefined : dateToRac(value);
+}
 
 export function CphDateRangePicker(props: Readonly<CphDateRangePickerProps>): ReactElement {
   const {
@@ -59,34 +81,15 @@ export function CphDateRangePicker(props: Readonly<CphDateRangePickerProps>): Re
     className = "",
   } = props;
 
-  const racValue = useMemo(() => {
-    if (value === undefined) return undefined;
-    return value === null
-      ? null
-      : {
-          start: dateToRac(value.start),
-          end: dateToRac(value.end),
-        };
-  }, [value]);
+  const racValue = useMemo(() => toRacRangeValue(value), [value]);
 
-  const racDefaultValue = useMemo(() => {
-    if (value !== undefined || defaultValue === undefined) return undefined;
-    return defaultValue === null
-      ? null
-      : {
-          start: dateToRac(defaultValue.start),
-          end: dateToRac(defaultValue.end),
-        };
-  }, [value, defaultValue]);
+  const racDefaultValue = useMemo(
+    () => toRacRangeDefaultValue(value, defaultValue),
+    [value, defaultValue],
+  );
 
-  const racMinValue = useMemo(
-    () => (minValue === undefined ? undefined : dateToRac(minValue)),
-    [minValue],
-  );
-  const racMaxValue = useMemo(
-    () => (maxValue === undefined ? undefined : dateToRac(maxValue)),
-    [maxValue],
-  );
+  const racMinValue = useMemo(() => toRacDateValue(minValue), [minValue]);
+  const racMaxValue = useMemo(() => toRacDateValue(maxValue), [maxValue]);
   const racPlaceholderValue = useMemo(
     () => (placeholderValue === undefined ? undefined : dateToRac(placeholderValue)),
     [placeholderValue],
@@ -128,44 +131,43 @@ export function CphDateRangePicker(props: Readonly<CphDateRangePickerProps>): Re
   }, [isDateUnavailable]);
 
   const forwarded = {
-    ...(racValue !== undefined && { value: racValue }),
-    ...(racDefaultValue !== undefined && { defaultValue: racDefaultValue }),
-    ...(onChange !== undefined && {
-      onChange: (next: { start: DateValue; end: DateValue } | null) => {
-        if (next === null) {
-          onChange(null);
-        } else {
-          onChange({
-            start: dateFromRac(next.start),
-            end: dateFromRac(next.end),
-          });
-        }
-      },
-    }),
-    ...(onBlur !== undefined && { onBlur }),
+    value: racValue,
+    defaultValue: racDefaultValue,
+    onChange:
+      onChange === undefined
+        ? undefined
+        : (next: { start: DateValue; end: DateValue } | null) => {
+            if (next === null) {
+              onChange(null);
+            } else {
+              onChange({
+                start: dateFromRac(next.start),
+                end: dateFromRac(next.end),
+              });
+            }
+          },
+    onBlur,
     validate: wrappedValidate,
-    ...(isDisabled !== undefined && { isDisabled }),
-    ...(isRequired !== undefined && { isRequired }),
-    ...(isInvalid !== undefined && { isInvalid }),
-    ...(isReadOnly !== undefined && { isReadOnly }),
-    ...(startName !== undefined && { startName }),
-    ...(endName !== undefined && { endName }),
-    ...(form !== undefined && { form }),
-    ...(id !== undefined && { id }),
-    ...(racMinValue !== undefined && { minValue: racMinValue }),
-    ...(racMaxValue !== undefined && { maxValue: racMaxValue }),
-    ...(wrappedUnavailable !== undefined && {
-      isDateUnavailable: wrappedUnavailable,
-    }),
-    ...(allowsNonContiguousRanges !== undefined && { allowsNonContiguousRanges }),
-    ...(commitBehavior !== undefined && { commitBehavior }),
-    ...(racPlaceholderValue !== undefined && { placeholderValue: racPlaceholderValue }),
-    ...(shouldForceLeadingZeros !== undefined && { shouldForceLeadingZeros }),
-    ...(isOpen !== undefined && { isOpen }),
-    ...(defaultOpen !== undefined && { defaultOpen }),
-    ...(onOpenChange !== undefined && { onOpenChange }),
-    ...(shouldCloseOnSelect !== undefined && { shouldCloseOnSelect }),
-    ...(placement !== undefined && { placement }),
+    isDisabled,
+    isRequired,
+    isInvalid,
+    isReadOnly,
+    startName,
+    endName,
+    form,
+    id,
+    minValue: racMinValue,
+    maxValue: racMaxValue,
+    isDateUnavailable: wrappedUnavailable,
+    allowsNonContiguousRanges,
+    commitBehavior,
+    placeholderValue: racPlaceholderValue,
+    shouldForceLeadingZeros,
+    isOpen,
+    defaultOpen,
+    onOpenChange,
+    shouldCloseOnSelect,
+    placement,
   } as Partial<ComponentProps<typeof DateRangePicker>>;
 
   return (

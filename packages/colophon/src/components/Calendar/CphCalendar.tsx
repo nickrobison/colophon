@@ -36,6 +36,25 @@ export interface CphCalendarProps {
   readonly "aria-describedby"?: string;
 }
 
+
+function toOptionalRacValue(value: CphDateTime | null | undefined): CalendarDate | null | undefined {
+  if (value === undefined) return undefined;
+  return value === null ? null : toRacDate(value);
+}
+
+function createCalendarUnavailable(
+  isDateUnavailable: ((date: CphDateTime) => boolean) | undefined,
+): ((date: CalendarDate) => boolean) | undefined {
+  if (isDateUnavailable === undefined) return undefined;
+  return (date: CalendarDate) => {
+    try {
+      return isDateUnavailable(fromRacDate(date));
+    } catch {
+      return false;
+    }
+  };
+}
+
 export function CphCalendar(props: Readonly<CphCalendarProps>): ReactElement {
   const {
     value,
@@ -60,75 +79,53 @@ export function CphCalendar(props: Readonly<CphCalendarProps>): ReactElement {
     "aria-describedby": ariaDescribedBy,
   } = props;
 
-  const racValue = useMemo(() => {
-    if (value === undefined) return undefined;
-    return value === null ? null : toRacDate(value);
-  }, [value]);
-
-  const racDefaultValue = useMemo(() => {
-    if (value !== undefined || defaultValue === undefined) return undefined;
-    return defaultValue === null ? null : toRacDate(defaultValue);
-  }, [value, defaultValue]);
-
-  const racFocusedValue = useMemo(() => {
-    if (focusedValue === undefined) return undefined;
-    return focusedValue === null ? null : toRacDate(focusedValue);
-  }, [focusedValue]);
-
-  const racDefaultFocusedValue = useMemo(() => {
-    if (focusedValue !== undefined || defaultFocusedValue === undefined) return undefined;
-    return defaultFocusedValue === null ? null : toRacDate(defaultFocusedValue);
-  }, [focusedValue, defaultFocusedValue]);
-
-  const racMinValue = useMemo(
-    () => (minValue === undefined ? undefined : toRacDate(minValue)),
-    [minValue],
+  const racValue = useMemo(() => toOptionalRacValue(value), [value]);
+  const racDefaultValue = useMemo(
+    () => toOptionalRacValue(value === undefined ? defaultValue : undefined),
+    [value, defaultValue],
   );
-  const racMaxValue = useMemo(
-    () => (maxValue === undefined ? undefined : toRacDate(maxValue)),
-    [maxValue],
+  const racFocusedValue = useMemo(() => toOptionalRacValue(focusedValue), [focusedValue]);
+  const racDefaultFocusedValue = useMemo(
+    () => toOptionalRacValue(focusedValue === undefined ? defaultFocusedValue : undefined),
+    [focusedValue, defaultFocusedValue],
   );
-
-  const wrappedUnavailable = useMemo(() => {
-    if (isDateUnavailable === undefined) return undefined;
-    return (date: CalendarDate) => {
-      try {
-        return isDateUnavailable(fromRacDate(date));
-      } catch {
-        return false;
-      }
-    };
-  }, [isDateUnavailable]);
+  const racMinValue = useMemo(() => (minValue === undefined ? undefined : toRacDate(minValue)), [minValue]);
+  const racMaxValue = useMemo(() => (maxValue === undefined ? undefined : toRacDate(maxValue)), [maxValue]);
+  const wrappedUnavailable = useMemo(
+    () => createCalendarUnavailable(isDateUnavailable),
+    [isDateUnavailable],
+  );
 
   const calendarProps = {
-    ...(id !== undefined ? { id } : {}),
-    ...(ariaLabel !== undefined || ariaLabelledBy === undefined
-      ? { "aria-label": ariaLabel ?? "Calendar" }
-      : {}),
-    ...(ariaLabelledBy !== undefined ? { "aria-labelledby": ariaLabelledBy } : {}),
-    ...(ariaDescribedBy !== undefined ? { "aria-describedby": ariaDescribedBy } : {}),
-    ...(racValue !== undefined ? { value: racValue } : {}),
-    ...(racDefaultValue !== undefined ? { defaultValue: racDefaultValue } : {}),
-    ...(onChange !== undefined
-      ? { onChange: (next: DateValue) => onChange(fromRacDate(next)) }
-      : {}),
-    ...(racFocusedValue !== undefined ? { focusedValue: racFocusedValue } : {}),
-    ...(racDefaultFocusedValue !== undefined
-      ? { defaultFocusedValue: racDefaultFocusedValue }
-      : {}),
-    ...(onFocusChange !== undefined
-      ? { onFocusChange: (next: DateValue) => onFocusChange(fromRacDate(next)) }
-      : {}),
-    ...(racMinValue !== undefined ? { minValue: racMinValue } : {}),
-    ...(racMaxValue !== undefined ? { maxValue: racMaxValue } : {}),
-    ...(wrappedUnavailable !== undefined ? { isDateUnavailable: wrappedUnavailable } : {}),
-    ...(isDisabled !== undefined ? { isDisabled } : {}),
-    ...(isReadOnly !== undefined ? { isReadOnly } : {}),
-    ...(isInvalid !== undefined ? { isInvalid } : {}),
-    ...(firstDayOfWeek !== undefined ? { firstDayOfWeek } : {}),
+    id,
+    "aria-label":
+      ariaLabel !== undefined || ariaLabelledBy === undefined
+        ? (ariaLabel ?? "Calendar")
+        : undefined,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+    value: racValue,
+    defaultValue: racDefaultValue,
+    onChange:
+      onChange === undefined
+        ? undefined
+        : (next: DateValue) => onChange(fromRacDate(next)),
+    focusedValue: racFocusedValue,
+    defaultFocusedValue: racDefaultFocusedValue,
+    onFocusChange:
+      onFocusChange === undefined
+        ? undefined
+        : (next: DateValue) => onFocusChange(fromRacDate(next)),
+    minValue: racMinValue,
+    maxValue: racMaxValue,
+    isDateUnavailable: wrappedUnavailable,
+    isDisabled,
+    isReadOnly,
+    isInvalid,
+    firstDayOfWeek,
     weeksInMonth,
     className: composeClassName("cph-calendar", className),
-  } as ReactComponentProps<typeof Calendar>;
+  } as Partial<ReactComponentProps<typeof Calendar>> as ReactComponentProps<typeof Calendar>;
 
   return (
     <Calendar {...calendarProps}>

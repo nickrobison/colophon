@@ -1,8 +1,9 @@
 import { ChevronDown } from "lucide-react";
-import { useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import {
   Button,
-  Checkbox,
+  CheckboxButton,
+  CheckboxField,
   Label,
   ListBox,
   ListBoxItem,
@@ -15,6 +16,7 @@ import {
 import { formatClockTime, formatFullDate, toIsoDateTime, useCphNow } from "../../datetime";
 import type { CphDateTime } from "../../datetime/types";
 import type { UseCphNowOptions } from "../../datetime/useCphNow";
+import { useDisplayOption } from "../../hooks/useDisplayOption";
 
 export interface CphDigitalClockProps {
   readonly value?: CphDateTime;
@@ -37,25 +39,6 @@ export interface CphDigitalClockProps {
   readonly twentyFourHourLabel?: string;
   readonly localTimeLabel?: string;
   readonly className?: string;
-}
-
-function useDisplayOption<T>(
-  value: T | undefined,
-  defaultValue: T,
-  onChange?: (next: T) => void,
-): readonly [T, (next: T) => void] {
-  const isControlled = value !== undefined;
-  const [internal, setInternal] = useState<T>(defaultValue);
-  const current = isControlled ? (value as T) : internal;
-  return [
-    current,
-    (next: T) => {
-      if (!isControlled) {
-        setInternal(next);
-      }
-      onChange?.(next);
-    },
-  ];
 }
 
 export function CphDigitalClock(props: Readonly<CphDigitalClockProps>): ReactElement {
@@ -126,32 +109,36 @@ export function CphDigitalClock(props: Readonly<CphDigitalClockProps>): ReactEle
         <span className="cph-digital-clock__date">{formatFullDate(displayTime, locale)}</span>
       </div>
       {showControls ? (
-        <fieldset className="cph-digital-clock__options">
+        <fieldset className="cph-clock-options">
           <legend className="cph-sr-only">Digital clock options</legend>
-          <Checkbox
+          <CheckboxField
             isSelected={showSeconds}
             onChange={setShowSeconds}
             isDisabled={isDisabled}
-            className="cph-digital-clock__option"
+            className="cph-clock-option-field"
           >
-            <span className="cph-digital-clock__option-box" aria-hidden="true" />
-            <span className="cph-digital-clock__option-label">{secondsLabel}</span>
-          </Checkbox>
+            <CheckboxButton className="cph-clock-option">
+              <span className="cph-clock-option-box" aria-hidden="true" />
+              <span className="cph-clock-option-label">{secondsLabel}</span>
+            </CheckboxButton>
+          </CheckboxField>
           {value === undefined ? (
-            <Checkbox
+            <CheckboxField
               isSelected={isLive}
               onChange={setIsLive}
               isDisabled={isDisabled}
-              className="cph-digital-clock__option"
+              className="cph-clock-option-field"
             >
-              <span className="cph-digital-clock__option-box" aria-hidden="true" />
-              <span className="cph-digital-clock__option-label">{liveLabel}</span>
-            </Checkbox>
+              <CheckboxButton className="cph-clock-option">
+                <span className="cph-clock-option-box" aria-hidden="true" />
+                <span className="cph-clock-option-label">{liveLabel}</span>
+              </CheckboxButton>
+            </CheckboxField>
           ) : null}
           <Select
             aria-label={hourCycleLabel}
-            selectedKey={hourCycle}
-            onSelectionChange={(key) => {
+            value={hourCycle}
+            onChange={(key) => {
               if (key === 12 || key === 24) {
                 setHourCycle(key);
               }

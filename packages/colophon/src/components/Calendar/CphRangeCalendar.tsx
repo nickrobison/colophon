@@ -38,6 +38,17 @@ export interface CphRangeCalendarProps {
   readonly "aria-describedby"?: string;
 }
 
+
+function toOptionalRacRangeValue(value: CphDateRange | null | undefined): { start: CalendarDate; end: CalendarDate } | null | undefined {
+  if (value === undefined) return undefined;
+  return value === null ? null : { start: toRacDate(value.start), end: toRacDate(value.end) };
+}
+
+function toOptionalRacValue(value: CphDateTime | null | undefined): CalendarDate | null | undefined {
+  if (value === undefined) return undefined;
+  return value === null ? null : toRacDate(value);
+}
+
 export function CphRangeCalendar(props: Readonly<CphRangeCalendarProps>): ReactElement {
   const {
     value,
@@ -64,93 +75,72 @@ export function CphRangeCalendar(props: Readonly<CphRangeCalendarProps>): ReactE
     "aria-describedby": ariaDescribedBy,
   } = props;
 
-  const racValue = useMemo(() => {
-    if (value === undefined) return undefined;
-    return value === null
-      ? null
-      : {
-          start: toRacDate(value.start),
-          end: toRacDate(value.end),
-        };
-  }, [value]);
+  const racValue = useMemo(() => toOptionalRacRangeValue(value), [value]);
 
-  const racDefaultValue = useMemo(() => {
-    if (value !== undefined || defaultValue === undefined) return undefined;
-    return defaultValue === null
-      ? null
-      : {
-          start: toRacDate(defaultValue.start),
-          end: toRacDate(defaultValue.end),
-        };
-  }, [value, defaultValue]);
-
-  const racFocusedValue = useMemo(() => {
-    if (focusedValue === undefined) return undefined;
-    return focusedValue === null ? null : toRacDate(focusedValue);
-  }, [focusedValue]);
-
-  const racDefaultFocusedValue = useMemo(() => {
-    if (focusedValue !== undefined || defaultFocusedValue === undefined) return undefined;
-    return defaultFocusedValue === null ? null : toRacDate(defaultFocusedValue);
-  }, [focusedValue, defaultFocusedValue]);
-
-  const racMinValue = useMemo(
-    () => (minValue === undefined ? undefined : toRacDate(minValue)),
-    [minValue],
-  );
-  const racMaxValue = useMemo(
-    () => (maxValue === undefined ? undefined : toRacDate(maxValue)),
-    [maxValue],
+  const racDefaultValue = useMemo(
+    () => toOptionalRacRangeValue(value === undefined ? defaultValue : undefined),
+    [value, defaultValue],
   );
 
-  const wrappedUnavailable = useMemo(() => {
-    if (isDateUnavailable === undefined) return undefined;
-    return (date: CalendarDate, anchorDate: CalendarDate | null) => {
-      try {
-        return isDateUnavailable(
-          fromRacDate(date),
-          anchorDate === null ? null : fromRacDate(anchorDate),
-        );
-      } catch {
-        return false;
-      }
-    };
-  }, [isDateUnavailable]);
+  const racFocusedValue = useMemo(() => toOptionalRacValue(focusedValue), [focusedValue]);
+  const racDefaultFocusedValue = useMemo(
+    () => toOptionalRacValue(focusedValue === undefined ? defaultFocusedValue : undefined),
+    [focusedValue, defaultFocusedValue],
+  );
+
+  const racMinValue = useMemo(() => (minValue === undefined ? undefined : toRacDate(minValue)), [minValue]);
+  const racMaxValue = useMemo(() => (maxValue === undefined ? undefined : toRacDate(maxValue)), [maxValue]);
+
+  const wrappedUnavailable = useMemo(
+    () =>
+      isDateUnavailable === undefined
+        ? undefined
+        : (date: CalendarDate, anchorDate: CalendarDate | null) => {
+            try {
+              return isDateUnavailable(
+                fromRacDate(date),
+                anchorDate === null ? null : fromRacDate(anchorDate),
+              );
+            } catch {
+              return false;
+            }
+          },
+    [isDateUnavailable],
+  );
 
   const rangeCalendarProps = {
-    ...(id !== undefined ? { id } : {}),
-    ...(ariaLabel !== undefined || ariaLabelledBy === undefined
-      ? { "aria-label": ariaLabel ?? "Calendar range" }
-      : {}),
-    ...(ariaLabelledBy !== undefined ? { "aria-labelledby": ariaLabelledBy } : {}),
-    ...(ariaDescribedBy !== undefined ? { "aria-describedby": ariaDescribedBy } : {}),
-    ...(racValue !== undefined ? { value: racValue } : {}),
-    ...(racDefaultValue !== undefined ? { defaultValue: racDefaultValue } : {}),
-    ...(onChange !== undefined
-      ? {
-          onChange: (next: { start: DateValue; end: DateValue }) =>
+    id,
+    "aria-label":
+      ariaLabel !== undefined || ariaLabelledBy === undefined
+        ? (ariaLabel ?? "Calendar range")
+        : undefined,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+    value: racValue,
+    defaultValue: racDefaultValue,
+    onChange:
+      onChange === undefined
+        ? undefined
+        : (next: { start: DateValue; end: DateValue }) =>
             onChange({ start: fromRacDate(next.start), end: fromRacDate(next.end) }),
-        }
-      : {}),
-    ...(racFocusedValue !== undefined ? { focusedValue: racFocusedValue } : {}),
-    ...(racDefaultFocusedValue !== undefined
-      ? { defaultFocusedValue: racDefaultFocusedValue }
-      : {}),
-    ...(onFocusChange !== undefined
-      ? { onFocusChange: (next: DateValue) => onFocusChange(fromRacDate(next)) }
-      : {}),
-    ...(racMinValue !== undefined ? { minValue: racMinValue } : {}),
-    ...(racMaxValue !== undefined ? { maxValue: racMaxValue } : {}),
-    ...(wrappedUnavailable !== undefined ? { isDateUnavailable: wrappedUnavailable } : {}),
-    ...(allowsNonContiguousRanges !== undefined ? { allowsNonContiguousRanges } : {}),
-    ...(commitBehavior !== undefined ? { commitBehavior } : {}),
-    ...(isDisabled !== undefined ? { isDisabled } : {}),
-    ...(isReadOnly !== undefined ? { isReadOnly } : {}),
-    ...(isInvalid !== undefined ? { isInvalid } : {}),
-    ...(firstDayOfWeek !== undefined ? { firstDayOfWeek } : {}),
+    focusedValue: racFocusedValue,
+    defaultFocusedValue: racDefaultFocusedValue,
+    onFocusChange:
+      onFocusChange === undefined
+        ? undefined
+        : (next: DateValue) => onFocusChange(fromRacDate(next)),
+    minValue: racMinValue,
+    maxValue: racMaxValue,
+    isDateUnavailable: wrappedUnavailable,
+    allowsNonContiguousRanges,
+    commitBehavior,
+    isDisabled,
+    isReadOnly,
+    isInvalid,
+    firstDayOfWeek,
     weeksInMonth,
     className: composeClassName("cph-calendar cph-range-calendar", className),
-  } as ReactComponentProps<typeof RangeCalendar>;
+  } as Partial<ReactComponentProps<typeof RangeCalendar>> as ReactComponentProps<typeof RangeCalendar>;
 
   return (
     <RangeCalendar {...rangeCalendarProps}>

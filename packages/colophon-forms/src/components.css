@@ -40,7 +40,7 @@
   .cph-field__marker {
     color: var(--cph-ink-faint);
     font-family: var(--cph-font-mono);
-    font-size: 0.58rem;
+    font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
@@ -163,22 +163,30 @@
   .cph-field__date-group {
     display: flex;
     align-items: center;
-    gap: var(--cph-space-1);
-    padding-inline: var(--cph-space-2);
-  }
-
-  .cph-field__date-input {
-    width: 100%;
+    min-height: var(--cph-field-h);
     border: 1px solid var(--cph-line-dark);
     border-radius: var(--cph-radius-sm);
     background: var(--cph-paper-raised);
+    padding: 0 var(--cph-space-2);
+    gap: var(--cph-space-2);
+  }
+
+  .cph-field__date-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 2.5rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+    outline: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cph-space-1);
     color: var(--cph-ink);
     font-family: var(--cph-font-mono);
     font-size: 0.85rem;
-    padding: 0 var(--cph-space-2);
-    transition:
-      border-color var(--cph-motion-sm) var(--cph-ease-out),
-      background var(--cph-motion-sm) var(--cph-ease-out);
   }
 
   .cph-field__date-input::placeholder {
@@ -188,16 +196,15 @@
 
   .cph-field__date-input[data-focus-visible],
   .cph-field__date-input:focus-visible {
-    border-color: var(--cph-orange);
-    outline: 2px solid var(--cph-orange);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+    outline: none;
+    box-shadow: none;
   }
 
   .cph-field__date-segment {
     color: var(--cph-ink);
     font-family: var(--cph-font-mono);
     font-size: 0.85rem;
+    min-height: 2.5rem;
   }
 
   .cph-field__date-segment[data-placeholder] {
@@ -693,15 +700,6 @@
   }
 
   /* Shared date/time field group */
-  .cph-field__date-group {
-    min-height: var(--cph-field-h);
-    border: 1px solid var(--cph-line-dark);
-    border-radius: var(--cph-radius-sm);
-    background: var(--cph-paper-raised);
-    padding: 0 var(--cph-space-2);
-    gap: var(--cph-space-2);
-  }
-
   .cph-field__date-group:has([data-focus-visible]) {
     border-color: var(--cph-orange);
     outline: 2px solid var(--cph-orange);
@@ -716,37 +714,6 @@
 
   .cph-field__date-group[data-invalid]:has([data-focus-visible]) {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-error) 24%, transparent);
-  }
-
-  .cph-field__date-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 2.5rem;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    padding: 0;
-    box-shadow: none;
-    outline: none;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--cph-space-1);
-    color: var(--cph-ink);
-    font-family: var(--cph-font-mono);
-    font-size: 0.85rem;
-  }
-
-  .cph-field__date-input[data-focus-visible] {
-    outline: none;
-    box-shadow: none;
-  }
-
-  .cph-field__date-segment {
-    min-height: 2.5rem;
-  }
-
-  .cph-field__marker {
-    font-size: 0.75rem;
   }
 
   /* Date picker */

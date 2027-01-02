@@ -1,6 +1,6 @@
-import { DateTime } from "luxon";
+import { DateTime, Interval } from "luxon";
 
-import type { CphDateRange, CphDateTime, CphParseResult } from "./types";
+import type { CphDateRange, CphDateTime, CphInterval, CphParseResult } from "./types";
 
 export function addCalendarDays(value: CphDateTime, days: number): CphDateTime {
   if (!Number.isInteger(days)) {
@@ -158,4 +158,18 @@ export function dateRangeDayCount(range: {
   return (
     Math.round(range.end.startOf("day").diff(range.start.startOf("day"), "days").as("days")) + 1
   );
+}
+
+export function toHalfOpenInterval(range: {
+  readonly start: CphDateTime;
+  readonly end: CphDateTime;
+}): CphParseResult<CphInterval> {
+  if (compareCalendarDates(range.end, range.start) < 0) {
+    return { ok: false, error: "inverted-range" };
+  }
+  const interval = Interval.fromDateTimes(range.start, addCalendarDays(range.end, 1));
+  if (!interval.isValid) {
+    return { ok: false, error: "invalid-date" };
+  }
+  return { ok: true, value: interval };
 }
