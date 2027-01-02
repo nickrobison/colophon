@@ -55,7 +55,9 @@ export function CphConfigOverride<P extends keyof CphConfigRegistry>(
   }, [context, props.domain, props.value]);
 
   if (scoped === null) {
-    if (process.env.NODE_ENV !== "production") {
+    const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
+      ?.NODE_ENV;
+    if (nodeEnv !== "production") {
       console.warn(
         "CphConfigOverride used outside a CphConfigProvider; the override will not apply.",
       );

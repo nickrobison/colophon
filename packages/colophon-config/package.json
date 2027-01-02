@@ -37,7 +37,6 @@
     "stryker": "stryker run"
   },
   "dependencies": {
-    "@types/node": "catalog:",
     "deepmerge-ts": "catalog:",
     "immer": "catalog:",
     "zod": "catalog:"
@@ -46,6 +45,7 @@
     "@nickrobison/colophon-tools": "workspace:*",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "catalog:",
