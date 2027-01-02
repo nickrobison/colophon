@@ -1,16 +1,14 @@
 import { TriangleAlert } from "lucide-react";
-import {
-  useMemo,
-  type ComponentProps as ReactComponentProps,
-  type ReactElement,
-  type ReactNode,
-} from "react";
-import { Calendar, Text, type DateValue } from "react-aria-components";
+import { useMemo, type ReactElement, type ReactNode } from "react";
+import { Calendar, Text } from "react-aria-components";
 
 import { fromRacDate, toRacDate } from "../../datetime/rac";
 import type { CphDateTime } from "../../datetime/types";
-import { composeClassName } from "../../utils/composeClassName";
-import { createCalendarUnavailable, toOptionalRacValue } from "./calendarHelpers";
+import {
+  buildCalendarProps,
+  createCalendarUnavailable,
+  toOptionalRacValue,
+} from "./calendarHelpers";
 import { CalendarHeaderBar, CalendarGridContent } from "./CalendarInternals";
 
 export interface CphCalendarProps {
@@ -78,38 +76,28 @@ export function CphCalendar(props: Readonly<CphCalendarProps>): ReactElement {
     () => (maxValue === undefined ? undefined : toRacDate(maxValue)),
     [maxValue],
   );
-  const wrappedUnavailable = useMemo(
-    () => createCalendarUnavailable(isDateUnavailable),
-    [isDateUnavailable],
-  );
-
-  const calendarProps = {
+  const calendarProps = buildCalendarProps({
     id,
-    "aria-label":
-      ariaLabel !== undefined || ariaLabelledBy === undefined
-        ? (ariaLabel ?? "Calendar")
-        : undefined,
-    "aria-labelledby": ariaLabelledBy,
-    "aria-describedby": ariaDescribedBy,
-    value: racValue,
-    defaultValue: racDefaultValue,
-    onChange: onChange === undefined ? undefined : (next: DateValue) => onChange(fromRacDate(next)),
-    focusedValue: racFocusedValue,
-    defaultFocusedValue: racDefaultFocusedValue,
-    onFocusChange:
-      onFocusChange === undefined
-        ? undefined
-        : (next: DateValue) => onFocusChange(fromRacDate(next)),
-    minValue: racMinValue,
-    maxValue: racMaxValue,
-    isDateUnavailable: wrappedUnavailable,
+    ariaLabel,
+    ariaLabelledBy,
+    ariaDescribedBy,
+    racValue,
+    racDefaultValue,
+    onChange,
+    fromRacDate,
+    racFocusedValue,
+    racDefaultFocusedValue,
+    onFocusChange,
+    racMinValue,
+    racMaxValue,
+    isDateUnavailable: createCalendarUnavailable(isDateUnavailable),
     isDisabled,
     isReadOnly,
     isInvalid,
     firstDayOfWeek,
     weeksInMonth,
-    className: composeClassName("cph-calendar", className),
-  } as Partial<ReactComponentProps<typeof Calendar>> as ReactComponentProps<typeof Calendar>;
+    className,
+  } as Parameters<typeof buildCalendarProps>[0]);
 
   return (
     <Calendar {...calendarProps}>

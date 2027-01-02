@@ -1,16 +1,11 @@
 import { TriangleAlert } from "lucide-react";
-import {
-  useMemo,
-  type ComponentProps as ReactComponentProps,
-  type ReactElement,
-  type ReactNode,
-} from "react";
-import { RangeCalendar, Text, type DateValue } from "react-aria-components";
+import { useMemo, type ReactElement, type ReactNode } from "react";
+import { RangeCalendar, Text } from "react-aria-components";
 
 import { fromRacDate, toRacDate } from "../../datetime/rac";
 import type { CphDateRange, CphDateTime } from "../../datetime/types";
-import { composeClassName } from "../../utils/composeClassName";
 import {
+  buildRangeCalendarProps,
   createRangeUnavailable,
   toOptionalRacRangeValue,
   toOptionalRacValue,
@@ -90,35 +85,21 @@ export function CphRangeCalendar(props: Readonly<CphRangeCalendarProps>): ReactE
     [maxValue],
   );
 
-  const wrappedUnavailable = useMemo(
-    () => createRangeUnavailable(isDateUnavailable),
-    [isDateUnavailable],
-  );
-
-  const rangeCalendarProps = {
+  const rangeCalendarProps = buildRangeCalendarProps({
     id,
-    "aria-label":
-      ariaLabel !== undefined || ariaLabelledBy === undefined
-        ? (ariaLabel ?? "Calendar range")
-        : undefined,
-    "aria-labelledby": ariaLabelledBy,
-    "aria-describedby": ariaDescribedBy,
-    value: racValue,
-    defaultValue: racDefaultValue,
-    onChange:
-      onChange === undefined
-        ? undefined
-        : (next: { start: DateValue; end: DateValue }) =>
-            onChange({ start: fromRacDate(next.start), end: fromRacDate(next.end) }),
-    focusedValue: racFocusedValue,
-    defaultFocusedValue: racDefaultFocusedValue,
-    onFocusChange:
-      onFocusChange === undefined
-        ? undefined
-        : (next: DateValue) => onFocusChange(fromRacDate(next)),
-    minValue: racMinValue,
-    maxValue: racMaxValue,
-    isDateUnavailable: wrappedUnavailable,
+    ariaLabel,
+    ariaLabelledBy,
+    ariaDescribedBy,
+    racValue,
+    racDefaultValue,
+    onChange,
+    fromRacDate,
+    racFocusedValue,
+    racDefaultFocusedValue,
+    onFocusChange,
+    racMinValue,
+    racMaxValue,
+    isDateUnavailable: createRangeUnavailable(isDateUnavailable),
     allowsNonContiguousRanges,
     commitBehavior,
     isDisabled,
@@ -126,10 +107,8 @@ export function CphRangeCalendar(props: Readonly<CphRangeCalendarProps>): ReactE
     isInvalid,
     firstDayOfWeek,
     weeksInMonth,
-    className: composeClassName("cph-calendar cph-range-calendar", className),
-  } as Partial<ReactComponentProps<typeof RangeCalendar>> as ReactComponentProps<
-    typeof RangeCalendar
-  >;
+    className,
+  } as Parameters<typeof buildRangeCalendarProps>[0]);
 
   return (
     <RangeCalendar {...rangeCalendarProps}>
