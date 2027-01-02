@@ -93,6 +93,18 @@ the demo entry, but their unit tests must keep passing.
 `src/` in its `files` list instead of shipping unused build output.
 -->
 
+## Testing conventions
+
+- Read [`docs/testing-conventions.md`](docs/testing-conventions.md) before changing
+  component behavior, stories, hooks, CSS, or UI tests.
+- Use the `component-testing` skill for test design and level selection.
+- A component behavior change needs a story with a play function; a new visual
+  state needs a story; a bug fix needs a failing test first.
+- Playwright specs target play-free stories so initial state and geometry remain
+  deterministic.
+- CI recursively runs every package that defines a script; check `package.json`
+  instead of assuming scope.
+
 ## Commands
 
 The recursive scripts cover every workspace package.
@@ -212,10 +224,8 @@ you touch E2E specs or the stories they drive.
   `composeClassName` in `colophon-forms` handles this.
 - `FieldError` renders only while React Aria considers the field invalid, and
   only the **first** `slot="description"` in a component is registered.
-- **Storybook 8.6 always runs a story's `play` in the iframe** — `autoplay` is
-  hardcoded on with no URL or preview override. A story carrying a `play`
-  mutates itself about a second after load, so Playwright specs must target
-  stories that have no `play` function.
+- **A story carrying a `play` function mutates after load.** Playwright specs
+  must target play-free stories, or explicitly account for that mutation.
 
 ## Working on a package
 

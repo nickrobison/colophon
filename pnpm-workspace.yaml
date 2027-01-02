@@ -72,6 +72,8 @@ permissions:
     skills: true
   "@nickrobison/colophon-pdf":
     skills: true
+  "@nickrobison/colophon-tools":
+    skills: [component-testing]
   "@tanstack/react-table":
     skills: [getting-started, table-state]
 
