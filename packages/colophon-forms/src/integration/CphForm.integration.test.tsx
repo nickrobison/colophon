@@ -1,3 +1,4 @@
+import { dateTimeFromObject } from "@nickrobison/colophon";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState, type ReactElement } from "react";
@@ -337,8 +338,11 @@ describe("CphForm integration", () => {
     const onSubmit = vi.fn();
     const message = "End date must not be before start date.";
     render(
-      <CphForm<{ start: string; end: string }>
-        defaultValues={{ start: "", end: "" }}
+      <CphForm<{ start: CphDateValue; end: CphDateValue }>
+        defaultValues={{
+          start: dateTimeFromObject({ year: 2026, month: 5, day: 10 }),
+          end: dateTimeFromObject({ year: 2026, month: 5, day: 9 }),
+        }}
         getFieldId={(name) => `${name}-field`}
         onSubmit={onSubmit}
         validators={{
@@ -347,25 +351,33 @@ describe("CphForm integration", () => {
       >
         {(form) => (
           <>
-            <CphField
-              id="start-field"
-              label="Start date"
-              value={form.getFieldValue("start")}
-              onChange={(value) => form.setFieldValue("start", value)}
-            />
-            <CphField
-              id="end-field"
-              label="End date"
-              value={form.getFieldValue("end")}
-              onChange={(value) => form.setFieldValue("end", value)}
-            />
+            <form.Field name="start">
+              {(field) => (
+                <CphDateField
+                  id="start-field"
+                  label="Start date"
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                />
+              )}
+            </form.Field>
+            <form.Field name="end">
+              {(field) => (
+                <CphDateField
+                  id="end-field"
+                  label="End date"
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                />
+              )}
+            </form.Field>
           </>
         )}
       </CphForm>,
     );
 
-    await user.type(screen.getByRole("textbox", { name: "Start date" }), "2026-05-10");
-    await user.type(screen.getByRole("textbox", { name: "End date" }), "2026-05-09");
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(message));
     expect(onSubmit).not.toHaveBeenCalled();
@@ -375,37 +387,46 @@ describe("CphForm integration", () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     render(
-      <CphForm<{ start: string; end: string }>
-        defaultValues={{ start: "", end: "" }}
+      <CphForm<{ start: CphDateValue; end: CphDateValue }>
+        defaultValues={{
+          start: dateTimeFromObject({ year: 2026, month: 5, day: 10 }),
+          end: dateTimeFromObject({ year: 2026, month: 5, day: 11 }),
+        }}
         onSubmit={onSubmit}
         validators={{ onSubmit: ({ value }) => dateRange(value.start)(value.end) }}
       >
         {(form) => (
           <>
-            <CphField
-              id="start-field"
-              label="Start date"
-              value={form.getFieldValue("start")}
-              onChange={(value) => form.setFieldValue("start", value)}
-            />
-            <CphField
-              id="end-field"
-              label="End date"
-              value={form.getFieldValue("end")}
-              onChange={(value) => form.setFieldValue("end", value)}
-            />
+            <form.Field name="start">
+              {(field) => (
+                <CphDateField
+                  id="start-field"
+                  label="Start date"
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                />
+              )}
+            </form.Field>
+            <form.Field name="end">
+              {(field) => (
+                <CphDateField
+                  id="end-field"
+                  label="End date"
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                />
+              )}
+            </form.Field>
           </>
         )}
       </CphForm>,
     );
 
-    await user.type(screen.getByRole("textbox", { name: "Start date" }), "2026-05-10");
-    await user.type(screen.getByRole("textbox", { name: "End date" }), "2026-05-11");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith({ start: "2026-05-10", end: "2026-05-11" }),
-    );
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 

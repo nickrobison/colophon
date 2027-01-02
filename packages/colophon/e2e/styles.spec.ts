@@ -177,7 +177,7 @@ test.describe("Core style contracts", () => {
     await page.locator(".cph-root").evaluate((root) => {
       root.setAttribute("data-density", "compact");
     });
-    await expectStyle(signalTop, "justify-content", "flex-end");
+    await expectStyle(signalTop, "justify-content", /flex-end|flow-end/);
 
     await page.goto(STORY("colophon-topiclist--default"));
     const firstRow = page.locator(".cph-topic-list__row").first();

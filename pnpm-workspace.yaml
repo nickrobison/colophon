@@ -7,6 +7,7 @@ catalog:
   deepmerge-ts: ^8.0.3
   immer: ^11.2.26
   zod: ^4.6.7
+  "@internationalized/date": ^3.12.4
   "@storybook/addon-a11y": 11.1.0
   "@storybook/addon-docs": 11.1.0
   "@storybook/addon-vitest": 11.1.0
@@ -61,6 +62,7 @@ permissions:
         card,
         collapsiblesidebar,
         countbadge,
+        datetime,
         disclosure,
         search,
         sheet,

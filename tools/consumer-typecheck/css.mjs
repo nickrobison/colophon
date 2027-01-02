@@ -2,8 +2,13 @@ export const CANONICAL_LAYER_ORDER = ["properties", "theme", "base", "components
 
 const REQUIRED_PACKED_FEATURES = [
   ".cph-badge",
+  ".cph-calendar",
+  ".cph-date-picker",
+  ".cph-date-range-picker",
+  ".cph-datetime-section",
   ".cph-field",
   ".cph-table-root",
+  ".cph-time-field",
   ".cph-toast",
   ".cph-pdf-viewer",
   ".gap-cph-3",

@@ -1,3 +1,4 @@
+import { dateTimeFromObject } from "@nickrobison/colophon";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -18,9 +19,11 @@ describe("public validation API", () => {
     expect(toValidator(range(1, 5))({ value: 0 })).toBe("Enter a value between 1 and 5.");
     expect(toValidator(minLength(3))({ value: "ab" })).toBe("Enter at least 3 characters.");
     expect(toValidator(maxLength(3))({ value: "abcd" })).toBe("Enter at most 3 characters.");
-    expect(toValidator(dateRange("2025-01-02"))({ value: "2025-01-01" })).toBe(
-      "Choose an end date that falls on or after the start date.",
-    );
+    expect(
+      toValidator(dateRange(dateTimeFromObject({ year: 2025, month: 1, day: 2 })))({
+        value: dateTimeFromObject({ year: 2025, month: 1, day: 1 }),
+      }),
+    ).toBe("Choose an end date that falls on or after the start date.");
     expect(toValidator(pastYear())({ value: "1399" })).toBe("Enter a year between 1400 and 2025.");
 
     expect(toValidator(required())({ value: "present" })).toBeUndefined();
@@ -28,7 +31,11 @@ describe("public validation API", () => {
     expect(toValidator(range(1, 5))({ value: 3 })).toBeUndefined();
     expect(toValidator(minLength(3))({ value: "abc" })).toBeUndefined();
     expect(toValidator(maxLength(3))({ value: "abc" })).toBeUndefined();
-    expect(toValidator(dateRange("2025-01-02"))({ value: "2025-01-02" })).toBeUndefined();
+    expect(
+      toValidator(dateRange(dateTimeFromObject({ year: 2025, month: 1, day: 2 })))({
+        value: dateTimeFromObject({ year: 2025, month: 1, day: 2 }),
+      }),
+    ).toBeUndefined();
     expect(toValidator(pastYear())({ value: "2025" })).toBeUndefined();
   });
 });
@@ -162,18 +169,18 @@ describe("maxLength", () => {
 });
 
 describe("dateRange", () => {
-  const endsAfter = dateRange("2025-06-12");
+  const endsAfter = dateRange(dateTimeFromObject({ year: 2025, month: 6, day: 12 }));
 
   it("returns undefined when end equals start", () => {
-    expect(endsAfter("2025-06-12")).toBeUndefined();
+    expect(endsAfter(dateTimeFromObject({ year: 2025, month: 6, day: 12 }))).toBeUndefined();
   });
 
   it("returns undefined when end is after start", () => {
-    expect(endsAfter("2025-06-13")).toBeUndefined();
+    expect(endsAfter(dateTimeFromObject({ year: 2025, month: 6, day: 13 }))).toBeUndefined();
   });
 
   it("returns the message when end is before start", () => {
-    expect(endsAfter("2025-06-10")).toBe(
+    expect(endsAfter(dateTimeFromObject({ year: 2025, month: 6, day: 10 }))).toBe(
       "Choose an end date that falls on or after the start date.",
     );
   });
@@ -183,7 +190,7 @@ describe("dateRange", () => {
   });
 
   it("returns undefined when end is empty", () => {
-    expect(endsAfter("")).toBeUndefined();
+    expect(endsAfter(undefined)).toBeUndefined();
   });
 
   it("returns undefined when end is null", () => {
@@ -191,7 +198,7 @@ describe("dateRange", () => {
   });
 
   it("returns undefined when start is missing and end is filled", () => {
-    expect(dateRange(null)("2025-06-12")).toBeUndefined();
+    expect(dateRange(null)(dateTimeFromObject({ year: 2025, month: 6, day: 12 }))).toBeUndefined();
   });
 });
 

@@ -2414,4 +2414,456 @@
   /* ─── Information density: layout-only adjustments ───
      Content omission is component policy via useCphDensityValue(); the
      density-boundary custom properties above scope spacing and alignment. */
+
+  /* ─── Analog clock ─── */
+  .cph-analog-clock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cph-space-3);
+    align-items: center;
+  }
+
+  .cph-analog-clock__display {
+    display: grid;
+    place-items: center;
+    gap: var(--cph-space-2);
+    width: 100%;
+    max-width: 13rem;
+    min-height: 14rem;
+    border: 1px solid var(--cph-line);
+    border-radius: var(--cph-radius-sm);
+    background: var(--cph-paper);
+    padding: var(--cph-space-3);
+  }
+
+  .cph-analog-clock__face {
+    width: 11rem;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .cph-analog-clock__ring {
+    fill: var(--cph-paper-raised);
+    stroke: var(--cph-line-dark);
+    stroke-width: 1;
+  }
+
+  .cph-analog-clock__tick {
+    stroke: var(--cph-line-dark);
+    stroke-width: 1;
+  }
+
+  .cph-analog-clock__tick--major {
+    stroke: var(--cph-ink-soft);
+    stroke-width: 1.5;
+  }
+
+  .cph-analog-clock__numeral {
+    fill: var(--cph-ink);
+    font-family: var(--cph-font-mono);
+    font-size: 0.875rem;
+  }
+
+  .cph-analog-clock__hand {
+    stroke-linecap: round;
+  }
+
+  .cph-analog-clock__hand--hour {
+    stroke: var(--cph-ink);
+    stroke-width: 4;
+  }
+
+  .cph-analog-clock__hand--minute {
+    stroke: var(--cph-ink);
+    stroke-width: 2.5;
+  }
+
+  .cph-analog-clock__hand--second {
+    stroke: var(--cph-orange-dark);
+    stroke-width: 1.5;
+  }
+
+  .cph-analog-clock__hub {
+    fill: var(--cph-ink);
+  }
+
+  .cph-analog-clock__hub--second {
+    fill: var(--cph-orange-dark);
+  }
+
+  .cph-analog-clock__caption {
+    color: var(--cph-ink-soft);
+    font-family: var(--cph-font-mono);
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+
+  .cph-analog-clock__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cph-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .cph-analog-clock__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cph-space-2);
+    min-height: 2.75rem;
+    cursor: pointer;
+    color: var(--cph-ink);
+    font-family: var(--cph-font-sans);
+    font-size: 0.875rem;
+  }
+
+  .cph-analog-clock__option-box {
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--cph-line-dark);
+    border-radius: var(--cph-radius-sm);
+    background: var(--cph-paper-raised);
+  }
+
+  .cph-analog-clock__option[data-selected] .cph-analog-clock__option-box {
+    border-color: var(--cph-orange-fill);
+    background: var(--cph-orange-fill);
+  }
+
+  .cph-analog-clock__option[data-selected] .cph-analog-clock__option-box::after {
+    width: 0.3rem;
+    height: 0.55rem;
+    border-right: 2px solid var(--cph-on-accent);
+    border-bottom: 2px solid var(--cph-on-accent);
+    content: "";
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .cph-analog-clock__option[data-focus-visible] .cph-analog-clock__option-box {
+    outline: 2px solid var(--cph-orange);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+  }
+
+  /* ─── Digital clock ─── */
+  .cph-digital-clock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cph-space-3);
+  }
+
+  .cph-digital-clock__display {
+    display: grid;
+    place-items: center;
+    gap: var(--cph-space-2);
+    min-height: 14rem;
+    border: 1px solid var(--cph-line);
+    border-radius: var(--cph-radius-sm);
+    background: var(--cph-paper);
+    padding: var(--cph-space-4);
+  }
+
+  .cph-digital-clock__eyebrow {
+    color: var(--cph-ink-soft);
+    font-family: var(--cph-font-mono);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .cph-digital-clock__readout {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--cph-space-1);
+    color: var(--cph-ink);
+    font-family: var(--cph-font-mono);
+    font-size: clamp(1.5rem, 5vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cph-digital-clock__period {
+    color: var(--cph-ink-soft);
+    font-size: 0.875rem;
+    letter-spacing: 0;
+  }
+
+  .cph-digital-clock__date {
+    color: var(--cph-ink-soft);
+    font-family: var(--cph-font-mono);
+    font-size: 0.875rem;
+  }
+
+  .cph-digital-clock__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cph-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .cph-digital-clock__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cph-space-2);
+    min-height: 2.75rem;
+    cursor: pointer;
+    color: var(--cph-ink);
+    font-family: var(--cph-font-sans);
+    font-size: 0.875rem;
+  }
+
+  .cph-digital-clock__option-box {
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--cph-line-dark);
+    border-radius: var(--cph-radius-sm);
+    background: var(--cph-paper-raised);
+  }
+
+  .cph-digital-clock__option[data-selected] .cph-digital-clock__option-box {
+    border-color: var(--cph-orange-fill);
+    background: var(--cph-orange-fill);
+  }
+
+  .cph-digital-clock__option[data-selected] .cph-digital-clock__option-box::after {
+    width: 0.3rem;
+    height: 0.55rem;
+    border-right: 2px solid var(--cph-on-accent);
+    border-bottom: 2px solid var(--cph-on-accent);
+    content: "";
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .cph-digital-clock__option[data-focus-visible] .cph-digital-clock__option-box {
+    outline: 2px solid var(--cph-orange);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+  }
+
+  .cph-digital-clock__format {
+    margin-inline-start: auto;
+  }
+
+  .cph-digital-clock__format-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cph-space-2);
+    min-height: 2.75rem;
+    padding: 0 var(--cph-space-3);
+    border: 1px solid var(--cph-line-dark);
+    border-radius: var(--cph-radius-sm);
+    background: var(--cph-paper-raised);
+    color: var(--cph-ink);
+    font-family: var(--cph-font-sans);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .cph-digital-clock__format-trigger[data-hovered]:not([data-disabled]),
+  .cph-digital-clock__format-trigger[data-pressed]:not([data-disabled]) {
+    border-color: var(--cph-ink-soft);
+    background: var(--cph-paper-deep);
+  }
+
+  .cph-digital-clock__format-trigger[data-focus-visible] {
+    outline: 2px solid var(--cph-orange);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+  }
+
+  .cph-digital-clock__format-popover {
+    min-width: 10rem;
+  }
+
+  .cph-digital-clock__format-option {
+    min-height: 2.75rem;
+  }
+
+  /* ─── Calendar ─── */
+  .cph-calendar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cph-space-3);
+    width: 100%;
+    max-width: 28rem;
+    color: var(--cph-ink);
+    font-family: var(--cph-font-serif);
+  }
+
+  .cph-calendar__header {
+    display: flex;
+    align-items: center;
+    gap: var(--cph-space-2);
+    min-height: 2.75rem;
+  }
+
+  .cph-calendar__nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--cph-line-dark);
+    border-radius: var(--cph-radius-sm);
+    background: var(--cph-paper-raised);
+    color: var(--cph-ink);
+    cursor: pointer;
+  }
+
+  .cph-calendar__nav-button[data-hovered]:not([data-disabled]),
+  .cph-calendar__nav-button[data-pressed]:not([data-disabled]) {
+    border-color: var(--cph-ink-soft);
+    background: var(--cph-paper-deep);
+  }
+
+  .cph-calendar__nav-button[data-focus-visible] {
+    outline: 2px solid var(--cph-orange);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+  }
+
+  .cph-calendar__heading {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--cph-ink);
+    font-family: var(--cph-font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .cph-calendar__grid {
+    width: 100%;
+    min-width: calc(7 * 2.75rem);
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .cph-calendar__scroller {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .cph-calendar__weekday {
+    height: 2rem;
+    color: var(--cph-ink-soft);
+    font-family: var(--cph-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .cph-calendar__cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border-radius: var(--cph-radius-sm);
+    color: var(--cph-ink);
+    font-family: var(--cph-font-mono);
+    font-size: 0.875rem;
+    cursor: pointer;
+    outline: none;
+    position: relative;
+  }
+
+  .cph-calendar__cell[data-today] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .cph-calendar__cell[data-selected] {
+    background: var(--cph-orange-soft);
+    color: var(--cph-orange-dark);
+    font-weight: 700;
+    outline: 1px solid var(--cph-orange-dark);
+    outline-offset: -1px;
+  }
+
+  .cph-calendar__cell[data-hovered]:not([data-disabled]):not([data-unavailable]),
+  .cph-calendar__cell[data-pressed]:not([data-disabled]) {
+    background: var(--cph-paper-deep);
+  }
+
+  .cph-calendar__cell[data-focus-visible] {
+    outline: 2px solid var(--cph-orange);
+    outline-offset: -2px;
+  }
+
+  .cph-calendar__cell[data-outside-month]:not([data-disabled]) {
+    color: var(--cph-ink-soft);
+  }
+
+  .cph-calendar__cell[data-disabled] {
+    color: var(--cph-ink-faint);
+    cursor: default;
+  }
+
+  .cph-calendar__cell[data-unavailable] {
+    color: var(--cph-ink);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+
+  .cph-calendar__day {
+    line-height: 1;
+  }
+
+  .cph-calendar__error {
+    display: flex;
+    align-items: center;
+    gap: var(--cph-space-2);
+    color: var(--cph-error);
+    font-family: var(--cph-font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  /* ─── Range calendar refinements ─── */
+  .cph-range-calendar
+    .cph-calendar__cell[data-selected]:not([data-selection-start]):not([data-selection-end]) {
+    background: var(--cph-orange-whisper);
+    color: var(--cph-ink);
+    outline: none;
+    font-weight: 400;
+  }
+
+  .cph-range-calendar .cph-calendar__cell[data-selection-start],
+  .cph-range-calendar .cph-calendar__cell[data-selection-end] {
+    background: var(--cph-orange-soft);
+    color: var(--cph-orange-dark);
+    font-weight: 700;
+    outline: 1px solid var(--cph-orange-dark);
+    outline-offset: -1px;
+  }
+
+  @media (forced-colors: active) {
+    .cph-calendar__cell[data-selected] {
+      outline-color: Highlight;
+      color: HighlightText;
+      background: Highlight;
+    }
+
+    .cph-calendar__cell[data-focus-visible] {
+      outline-color: Highlight;
+    }
+  }
 }

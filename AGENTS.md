@@ -19,10 +19,10 @@ demo app. Keep changes focused on the package or app they affect.
 Workspace globs live in `pnpm-workspace.yaml` (`packages/*`, `apps/*`), so any
 new package under either directory is picked up automatically.
 
-`apps/demo/src/main.tsx` mounts `App.tsx`. `DashboardPage`, `DocumentPage`,
-`FormsPage`, and `TablesPage` under `apps/demo/src/pages` are legacy, unrouted
-Figma-parity reference pages kept for design comparison; they are not mounted by
-the demo entry, but their unit tests must keep passing.
+`apps/demo/src/main.tsx` mounts `App.tsx`. `DashboardPage`, `DocumentPage`, `FormsPage`, `TablesPage`, and `ChartsPage`
+under `apps/demo/src/pages` are Figma-parity reference pages. `ChartsPage`
+is routed for `#charts`; the others remain legacy reference pages, but their
+unit tests must keep passing.
 
 ## Development setup
 

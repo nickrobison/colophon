@@ -189,6 +189,9 @@ catalogs:
     '@embedpdf/react':
       specifier: 3.10.0
       version: 3.10.0
+    '@internationalized/date':
+      specifier: ^3.12.4
+      version: 3.12.4
     '@playwright/test':
       specifier: 1.66.1
       version: 1.66.1
@@ -474,6 +477,9 @@ importers:
       '@fontsource/newsreader':
         specifier: ^5.3.1
         version: 5.3.1
+      '@internationalized/date':
+        specifier: 'catalog:'
+        version: 3.12.4
       '@nickrobison/colophon-config':
         specifier: workspace:*
         version: link:../colophon-config

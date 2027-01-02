@@ -691,4 +691,328 @@
   .cph-number-field input[type="number"] {
     -moz-appearance: textfield;
   }
+
+  /* Shared date/time field group */
+  .cph-field__date-group {
+    min-height: var(--cph-field-h);
+    border: 1px solid var(--cph-line-dark);
+    border-radius: var(--cph-radius-sm);
+    background: var(--cph-paper-raised);
+    padding: 0 var(--cph-space-2);
+    gap: var(--cph-space-2);
+  }
+
+  .cph-field__date-group:has([data-focus-visible]) {
+    border-color: var(--cph-orange);
+    outline: 2px solid var(--cph-orange);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+  }
+
+  .cph-field__date-group[data-invalid],
+  .cph-field[data-invalid] .cph-field__date-group {
+    border-color: var(--cph-error);
+  }
+
+  .cph-field__date-group[data-invalid]:has([data-focus-visible]) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-error) 24%, transparent);
+  }
+
+  .cph-field__date-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 2.5rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+    outline: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cph-space-1);
+    color: var(--cph-ink);
+    font-family: var(--cph-font-mono);
+    font-size: 0.85rem;
+  }
+
+  .cph-field__date-input[data-focus-visible] {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .cph-field__date-segment {
+    min-height: 2.5rem;
+  }
+
+  .cph-field__marker {
+    font-size: 0.75rem;
+  }
+
+  /* Date picker */
+  .cph-date-picker__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: var(--cph-radius-sm);
+    background: transparent;
+    color: var(--cph-ink-soft);
+    cursor: pointer;
+  }
+
+  .cph-date-picker__trigger[data-hovered]:not([data-disabled]) {
+    color: var(--cph-ink);
+    background: var(--cph-paper-deep);
+  }
+
+  .cph-date-picker__trigger[data-focus-visible] {
+    outline: 2px solid var(--cph-orange);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+  }
+
+  .cph-date-picker__popover {
+    padding: var(--cph-space-3);
+    border: 1px solid var(--cph-line);
+    border-radius: var(--cph-radius-md);
+    background: var(--cph-paper-raised);
+    box-shadow: var(--cph-shadow-l2);
+    z-index: var(--cph-z-popover);
+    outline: none;
+    max-width: calc(100vw - 2 * var(--cph-space-4));
+  }
+
+  /* Date range picker */
+  .cph-date-range-picker__group {
+    display: flex;
+    align-items: center;
+    gap: var(--cph-space-2);
+    min-width: 0;
+  }
+
+  .cph-date-range-picker__inputs {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--cph-space-2);
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .cph-date-range-picker__input {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .cph-date-range-picker__separator {
+    flex: 0 0 auto;
+    color: var(--cph-ink-soft);
+    font-family: var(--cph-font-mono);
+    font-size: 0.875rem;
+  }
+
+  .cph-date-range-picker__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: var(--cph-radius-sm);
+    background: transparent;
+    color: var(--cph-ink-soft);
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+
+  .cph-date-range-picker__trigger[data-hovered]:not([data-disabled]) {
+    color: var(--cph-ink);
+    background: var(--cph-paper-deep);
+  }
+
+  .cph-date-range-picker__trigger[data-focus-visible] {
+    outline: 2px solid var(--cph-orange);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+  }
+
+  /* Time field */
+  .cph-time-field {
+    max-width: 18rem;
+  }
+
+  /* Date/time section */
+  .cph-datetime-section {
+    margin-top: var(--cph-space-8);
+  }
+
+  .cph-datetime-section__header {
+    margin-bottom: var(--cph-space-4);
+  }
+
+  .cph-datetime-section__eyebrow {
+    display: block;
+    color: var(--cph-ink-faint);
+    font-family: var(--cph-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .cph-datetime-section__title {
+    margin: var(--cph-space-1) 0 0;
+    color: var(--cph-ink);
+    font-family: var(--cph-font-serif);
+    font-size: 2rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .cph-datetime-section__description {
+    max-width: 38rem;
+    margin: var(--cph-space-2) 0 0;
+    color: var(--cph-ink-soft);
+    font-family: var(--cph-font-sans);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .cph-datetime-section__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cph-space-4);
+  }
+
+  @media (min-width: 768px) {
+    .cph-datetime-section__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .cph-datetime-card {
+    min-width: 0;
+    border: 1px solid var(--cph-line);
+    border-radius: var(--cph-radius-md);
+    background: var(--cph-paper-raised);
+    box-shadow: var(--cph-shadow-l1);
+    padding: var(--cph-space-4);
+  }
+
+  @media (min-width: 640px) {
+    .cph-datetime-card {
+      padding: var(--cph-space-6);
+    }
+  }
+
+  .cph-datetime-card__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cph-space-1);
+    margin-bottom: var(--cph-space-4);
+    padding-bottom: var(--cph-space-3);
+    border-bottom: 1px solid var(--cph-line);
+  }
+
+  .cph-datetime-card__index {
+    color: var(--cph-ink-faint);
+    font-family: var(--cph-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cph-datetime-card__title {
+    margin: 0;
+    color: var(--cph-ink);
+    font-family: var(--cph-font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .cph-datetime-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cph-space-4);
+  }
+
+  .cph-datetime-card__body .cph-field {
+    max-width: 20rem;
+  }
+
+  .cph-datetime-summary {
+    margin-block: var(--cph-space-5);
+    border: 1px solid var(--cph-line);
+    border-radius: var(--cph-radius-sm);
+    background: var(--cph-paper);
+    padding: var(--cph-space-4);
+  }
+
+  .cph-datetime-summary__label {
+    display: block;
+    color: var(--cph-ink-soft);
+    font-family: var(--cph-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cph-datetime-summary__value {
+    display: block;
+    margin-top: var(--cph-space-1);
+    color: var(--cph-ink);
+    font-family: var(--cph-font-serif);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .cph-datetime-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cph-space-2);
+  }
+
+  .cph-datetime-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 var(--cph-space-3);
+    border: 1px solid var(--cph-line-dark);
+    border-radius: var(--cph-radius-sm);
+    background: var(--cph-paper-raised);
+    color: var(--cph-ink);
+    font-family: var(--cph-font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .cph-datetime-action[data-hovered]:not([data-disabled]),
+  .cph-datetime-action[data-pressed]:not([data-disabled]) {
+    border-color: var(--cph-ink-soft);
+    background: var(--cph-paper-deep);
+  }
+
+  .cph-datetime-action[data-focus-visible] {
+    outline: 2px solid var(--cph-orange);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cph-orange) 24%, transparent);
+  }
+
+  .cph-datetime-action:disabled,
+  .cph-datetime-action[data-disabled] {
+    color: var(--cph-ink-faint);
+    background: var(--cph-paper-deep);
+    cursor: not-allowed;
+  }
 }

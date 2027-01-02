@@ -1,3 +1,4 @@
+import { durationFromMillis } from "@nickrobison/colophon";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -95,7 +96,11 @@ describe("CphToaster meta and timer", () => {
 
   it("treats duration zero as persistent with Manual copy and no timer bar", async () => {
     render(<CphToaster />);
-    notify.success("Persistent toast", { id: "meta-persistent", duration: 0, body: CphToastBody });
+    notify.success("Persistent toast", {
+      id: "meta-persistent",
+      duration: durationFromMillis(0),
+      body: CphToastBody,
+    });
     await screen.findByText("Persistent toast");
     expect(screen.getByText("success · Manual")).toBeVisible();
     const body = screen.getByText("Persistent toast").closest(".cph-toast__body");
@@ -104,7 +109,11 @@ describe("CphToaster meta and timer", () => {
 
   it("reflects a custom numeric duration in the meta copy", async () => {
     render(<CphToaster />);
-    notify.success("Timed toast", { id: "meta-timed", duration: 3000, body: CphToastBody });
+    notify.success("Timed toast", {
+      id: "meta-timed",
+      duration: durationFromMillis(3000),
+      body: CphToastBody,
+    });
     await screen.findByText("Timed toast");
     expect(screen.getByText("success · Closes in 3s")).toBeVisible();
   });

@@ -139,9 +139,20 @@ from the second render-prop argument:
 ## Components
 
 `CphField`, `CphTextarea`, `CphCheckbox`, `CphCheckboxGroup`, `CphRadio`,
-`CphSelect`, `CphDateField`, `CphTabs`, `CphForm`, `CphFormSection`,
+`CphSelect`, `CphDateField`, `CphDatePicker`, `CphDateRangePicker`,
+`CphTimeField`, `CphDateTimeSection`, `CphTabs`, `CphForm`, `CphFormSection`,
 `CphFieldRow`, `CphStepIndicator`, `CphErrorSummary`, `CphSaveIndicator`, and
 `CphFormActions`.
+
+Date and time fields use Luxon `CphDateTime` (`DateTime<true>`) for date
+values and `CphDateRange` for inclusive ranges. `CphDateField`,
+`CphDatePicker`, `CphDateRangePicker`, and `CphTimeField` accept standard
+field props and can be spread from `useCphField`. `dateRange` now takes and
+returns `CphDateTime` values; use `dateTimeFromObject` or `parseIsoDate` at
+boundaries instead of ISO strings. `CphTimeField` edits time of day while
+preserving the Luxon date and zone; its hidden form value is `HH:mm:ss`.
+`CphDateRangePicker` exposes `startName` and `endName` for HTML forms, not
+`name`.
 
 `CphCheckbox` accepts a `description` for quiet explanatory copy under the
 label (clickable with the control and included in its accessible description)

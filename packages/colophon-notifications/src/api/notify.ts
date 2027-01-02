@@ -1,3 +1,4 @@
+import { durationFromMillis, isValidDuration, type CphDuration } from "@nickrobison/colophon";
 import type { ReactNode } from "react";
 import { toast, type ExternalToast } from "sonner";
 
@@ -8,16 +9,16 @@ export interface CphNotifyAction {
   onClick: (payload?: unknown) => void;
 }
 
-/** Default auto-dismiss delay in ms for toasts without an explicit duration. */
-export const DEFAULT_TOAST_DURATION = 5000;
+/** Default auto-dismiss delay for toasts without an explicit duration. */
+export const DEFAULT_TOAST_DURATION = durationFromMillis(5_000);
 
 /** Render context passed to a custom toast body renderer. */
 export interface CphToastContent {
   tone: CphNotificationTone;
   title: string;
   message?: string;
-  /** Auto-dismiss delay in ms; `Infinity` means the toast is persistent. */
-  duration: number;
+  /** Auto-dismiss delay; `"manual"` means persistent. */
+  duration: CphDuration | "manual";
 }
 
 /** Custom toast body renderer, e.g. `CphToastBody`, opted in per toast. */
@@ -27,7 +28,7 @@ export interface CphNotifyOptions {
   description?: string;
   action?: CphNotifyAction;
   id?: string;
-  duration?: number | "manual";
+  duration?: CphDuration | "manual";
   record?: boolean;
   /**
    * Opt in to a custom toast body (such as `CphToastBody`, which adds the
@@ -38,11 +39,29 @@ export interface CphNotifyOptions {
 
 type NotifyFn = (title: string, options?: CphNotifyOptions) => void;
 
+interface ResolvedDuration {
+  readonly sonnerMs: number;
+  readonly content: CphDuration | "manual";
+}
+
 /** Resolves the sonner duration; manual and zero durations are persistent. */
-function resolveDuration(duration: CphNotifyOptions["duration"]): number {
-  if (duration === "manual") return Number.POSITIVE_INFINITY;
-  if (duration === undefined) return DEFAULT_TOAST_DURATION;
-  return duration === 0 ? Number.POSITIVE_INFINITY : duration;
+function resolveDuration(duration: CphNotifyOptions["duration"]): ResolvedDuration {
+  if (duration === "manual") {
+    return { sonnerMs: Number.POSITIVE_INFINITY, content: "manual" };
+  }
+  if (duration === undefined) {
+    return {
+      sonnerMs: DEFAULT_TOAST_DURATION.toMillis(),
+      content: DEFAULT_TOAST_DURATION,
+    };
+  }
+  if (!isValidDuration(duration)) {
+    throw new RangeError("Notification duration must be a valid Luxon Duration.");
+  }
+  if (duration.toMillis() <= 0) {
+    return { sonnerMs: Number.POSITIVE_INFINITY, content: "manual" };
+  }
+  return { sonnerMs: duration.toMillis(), content: duration };
 }
 
 function emitNotify(tone: CphNotificationTone, title: string, options: CphNotifyOptions = {}) {
@@ -55,8 +74,8 @@ function emitNotify(tone: CphNotificationTone, title: string, options: CphNotify
     });
   }
 
-  const duration = resolveDuration(options.duration);
-  const data: ExternalToast = { duration };
+  const resolved = resolveDuration(options.duration);
+  const data: ExternalToast = { duration: resolved.sonnerMs };
   if (options.action !== undefined) {
     data.action = {
       label: options.action.label,
@@ -72,7 +91,7 @@ function emitNotify(tone: CphNotificationTone, title: string, options: CphNotify
     content = options.body({
       tone,
       title,
-      duration,
+      duration: resolved.content,
       ...(options.description === undefined ? {} : { message: options.description }),
     });
     data.className = "cph-toast--meta";

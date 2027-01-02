@@ -34,8 +34,13 @@ test("findCascadeOrderErrors rejects missing or import-order-dependent layer dec
 test("findPackedFeatureErrors reports missing component, utility, and token output", () => {
   const complete = [
     ".cph-badge",
+    ".cph-calendar",
+    ".cph-date-picker",
+    ".cph-date-range-picker",
+    ".cph-datetime-section",
     ".cph-field",
     ".cph-table-root",
+    ".cph-time-field",
     ".cph-toast",
     ".cph-pdf-viewer",
     ".gap-cph-3",
@@ -45,8 +50,13 @@ test("findPackedFeatureErrors reports missing component, utility, and token outp
   ].join(" ");
   assert.deepEqual(findPackedFeatureErrors(complete), []);
   assert.deepEqual(findPackedFeatureErrors(".cph-badge"), [
+    "missing packed CSS feature .cph-calendar",
+    "missing packed CSS feature .cph-date-picker",
+    "missing packed CSS feature .cph-date-range-picker",
+    "missing packed CSS feature .cph-datetime-section",
     "missing packed CSS feature .cph-field",
     "missing packed CSS feature .cph-table-root",
+    "missing packed CSS feature .cph-time-field",
     "missing packed CSS feature .cph-toast",
     "missing packed CSS feature .cph-pdf-viewer",
     "missing packed CSS feature .gap-cph-3",
